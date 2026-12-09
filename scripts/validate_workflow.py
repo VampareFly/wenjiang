@@ -48,6 +48,14 @@ XHS_COPY_BANNED_TERMS = (
     "二维码",
     "微信",
     "加V",
+    "私信",
+    "主页",
+    "长文",
+    "完整版",
+    "去翻一下",
+    "其他平台",
+    "跨平台",
+    "站外",
     "底层逻辑",
     "完整真相",
     "颠覆认知",
@@ -64,6 +72,8 @@ XHS_COPY_BANNED_PATTERNS = (
     re.compile(r"这篇只是把.{0,40}拎了出来"),
     re.compile(r"完整版我写在同名主页那篇长文里了"),
     re.compile(r"想.{0,20}底层逻辑.{0,10}去翻一下"),
+    re.compile(r"(?:详情|详细|完整).{0,10}(?:移步|去翻|去看看|点击|见主页|见长文|放在|整理在|收录在)"),
+    re.compile(r"(?:移步|前往|去翻|翻阅|点击|查看|整理在|放在|收录在).{0,8}(?:主页|长文|同名|其他平台|站外)"),
 )
 SOURCE_EXPOSURE_PATTERNS = (
     re.compile(r"字幕(?:里|中)"),
@@ -105,6 +115,19 @@ TOUTIAO_BANNED_TERMS = (
     "保证有效",
     "根治",
     "科学清除",
+)
+TOUTIAO_THROTTLE_RISK_TERMS = (
+    "能硬",
+    "中途疲软",
+    "提前交卷",
+    "阳痿",
+    "早泄",
+    "勃起功能障碍",
+    "房事",
+    "性生活时间",
+    "延时喷剂",
+    "壮阳",
+    "一夜多次",
 )
 
 
@@ -224,6 +247,34 @@ def validate_prompts(article_dir: Path | str) -> list[str]:
             errors.append(f"cover_prompt.md 缺少今日头条专属三图封面提示词【头条封面{i}】")
     if "Simplified Chinese" not in prompt_text and "纯中文" not in prompt_text:
         errors.append("cover_prompt.md 缺少全域纯中文生图约束（提示词必须声明 Simplified Chinese 或 纯中文 说明）")
+
+    # 检查每个英文提示词块是否存在“扁平图解混入摄影词”或“英文正文意外混入中文字符”
+    prompt_block_re = re.compile(
+        r"(#{2,3}\s+英文提示词[^\n]*)\n+(.*?)(?=\n#{2,3}\s+|\n---|\Z)",
+        re.DOTALL,
+    )
+    flat_diagram_re = re.compile(r"\b(?:infographic|flat illustration|schematic|diagram|vector-style)\b", re.I)
+    photo_style_re = re.compile(r"\b(?:editorial photography|photorealistic|lifestyle documentary)\b", re.I)
+    quoted_re = re.compile(r"'[^']*'|\"[^\"]*\"|「[^」]*」|“[^”]*”")
+    stray_cjk_re = re.compile(r"[A-Za-z]+[\u4e00-\u9fff]+|[\u4e00-\u9fff]+[A-Za-z]+|[\u4e00-\u9fff]{2,}")
+
+    for idx, match in enumerate(prompt_block_re.finditer(prompt_text), start=1):
+        en_block = match.group(2).strip()
+        if not en_block:
+            continue
+        if flat_diagram_re.search(en_block) and photo_style_re.search(en_block):
+            errors.append(
+                f"cover_prompt.md 第 {idx} 段英文提示词存在风格冲突："
+                "扁平图解（infographic/diagram/flat illustration）中严禁混入摄影词（editorial photography/photorealistic）"
+            )
+        # 剔除引号内合法中文标签以及括号内纯中文说明后再检查中英混写失误
+        unquoted = quoted_re.sub(" ", en_block)
+        unquoted = re.sub(r"\[[^\]]*\]", " ", unquoted)
+        stray = stray_cjk_re.findall(unquoted)
+        if stray:
+            errors.append(
+                f"cover_prompt.md 第 {idx} 段英文提示词存在未加引号的中文混写残留：{', '.join(stray[:3])}"
+            )
     return errors
 
 
@@ -571,8 +622,8 @@ def validate_xiaohongshu_strategy(article_dir: Path | str) -> list[str]:
     if payload.get("external_facts_used") is not False:
         errors.append("小红书策略 external_facts_used 必须为 false")
     cta_mode = payload.get("cta_mode")
-    if cta_mode not in {"include", "omit"}:
-        errors.append("小红书策略 cta_mode 必须为 include 或 omit")
+    if cta_mode != "omit":
+        errors.append("小红书策略 cta_mode 必须固定为 omit（严禁引导主页或跨平台）")
     evidence = payload.get("trend_evidence")
     if not isinstance(evidence, list):
         errors.append("小红书策略 trend_evidence 必须为数组")
@@ -682,15 +733,8 @@ def validate_xiaohongshu_copy(article_dir: Path | str) -> list[str]:
         if isinstance(primary, str) and primary not in searchable_prefix:
             errors.append("小红书主关键词必须自然出现在标题或正文前 120 字")
         cta_mode = strategy.get("cta_mode")
-        has_cta = "主页" in text or "长文" in text or "完整版" in text or "去翻一下" in text
-        if cta_mode == "include":
-            if "主页" not in text or "长文" not in text:
-                errors.append("策略要求长文引导时，文案需自然提到主页里的长文")
-            cta_lines = [line for line in lines if "主页" in line or "长文" in line]
-            if sum(len(line) for line in cta_lines) > 60:
-                errors.append("小红书长文引导超过 60 字")
-        elif cta_mode == "omit" and has_cta:
-            errors.append("策略要求省略长文引导，但文案仍包含主页/长文引流")
+        if cta_mode != "omit":
+            errors.append("小红书策略 cta_mode 必须固定为 omit（严禁引导主页或跨平台）")
     return errors
 
 
@@ -705,6 +749,12 @@ def validate_toutiao_article(article_dir: Path | str) -> list[str]:
     for term in TOUTIAO_BANNED_TERMS:
         if term in text:
             errors.append(f"今日头条文章包含违规/AI词：{term}")
+    for term in TOUTIAO_THROTTLE_RISK_TERMS:
+        if term in text:
+            errors.append(
+                f"今日头条文章包含高限流风险词（易触发审核限流/零阅读）：{term}，"
+                "建议改用盆底肌、排尿顺畅度、血管微循环或精力状态等克制医学表述"
+            )
     if "标题候选" not in text and "候选标题" not in text:
         errors.append("今日头条文章需包含三段式标题候选")
 
@@ -734,16 +784,27 @@ def validate_toutiao_micro(article_dir: Path | str) -> list[str]:
     clean_text = text.strip()
     if not clean_text:
         return ["微头条.txt 为空"]
-    if len(clean_text) < 100:
-        errors.append(f"微头条字数过少（少于 100 字）：当前为 {len(clean_text)} 字")
-    if len(clean_text) > 1000:
-        errors.append(f"微头条字数过多（超过 1000 字）：当前为 {len(clean_text)} 字")
+    visible_length = len(re.sub(r"\s+", "", clean_text))
+    if not 300 <= visible_length <= 500:
+        errors.append(f"微头条须为 300~500 字（含标签，不计空白）：当前为 {visible_length} 字")
     topics = re.findall(r"(?<!\w)#[^\s#]+", text)
     if len(topics) < 1:
         errors.append("微头条文案应包含至少 1 个话题标签（如 #健康#）")
+    if re.search(r"【(?:附图|配图)[^】]*】", clean_text):
+        errors.append("微头条文案不得残留【附图：...】或【配图...】占位标记")
+    if re.search(r"(?m)^\s*[-*•]\s+", clean_text) or "**" in clean_text:
+        errors.append("微头条为纯文本格式，请改用 1. 2. 3. 序号清单，勿保留 Markdown 符号（* / - / **）")
+    if re.search(r"#(?:\s+[^#\r\n]+|[^#\r\n]+\s+)#", clean_text):
+        errors.append("微头条话题标签内部不得包含多余空格（请用 #健康科普# 格式）")
     for term in TOUTIAO_BANNED_TERMS:
         if term in text:
             errors.append(f"微头条包含违规/AI词：{term}")
+    for term in TOUTIAO_THROTTLE_RISK_TERMS:
+        if term in text:
+            errors.append(
+                f"微头条包含高限流风险词（易触发审核限流/零阅读）：{term}，"
+                "建议改用盆底肌、排尿顺畅度、血管微循环或精力状态等克制医学表述"
+            )
     return errors
 
 
@@ -820,6 +881,28 @@ def validate_skills(
     return errors
 
 
+def validate_image_ocr(article_dir: Path | str) -> list[str]:
+    try:
+        from scripts.ocr_check import check_generated_images_chinese_only
+    except ImportError:
+        from ocr_check import check_generated_images_chinese_only  # type: ignore[no-redef]
+    try:
+        return check_generated_images_chinese_only(article_dir)
+    except RuntimeError as exc:
+        return [str(exc)]
+
+
+def validate_card_ocr(article_dir: Path | str) -> list[str]:
+    try:
+        from scripts.ocr_check import check_xhs_cards_no_redirect
+    except ImportError:
+        from ocr_check import check_xhs_cards_no_redirect  # type: ignore[no-redef]
+    try:
+        return check_xhs_cards_no_redirect(article_dir)
+    except RuntimeError as exc:
+        return [str(exc)]
+
+
 def run_checks(article_dir: Path | str) -> list[str]:
     article_dir = Path(article_dir)
     errors = validate_article(article_dir)
@@ -872,10 +955,12 @@ def build_parser() -> argparse.ArgumentParser:
             "article",
             "prompts",
             "images",
+            "image-ocr",
             "html",
             "wechat-layout",
             "xhs-strategy",
             "cards",
+            "card-ocr",
             "xhs-card-check",
             "xhs-copy",
             "toutiao-article",
@@ -910,10 +995,12 @@ def main(argv: list[str] | None = None) -> int:
         "article": validate_article,
         "prompts": validate_prompts,
         "images": validate_images,
+        "image-ocr": validate_image_ocr,
         "html": validate_html,
         "wechat-layout": validate_wechat_layout,
         "xhs-strategy": validate_xiaohongshu_strategy,
         "cards": validate_cards,
+        "card-ocr": validate_card_ocr,
         "xhs-card-check": validate_xiaohongshu_card_check,
         "xhs-copy": validate_xiaohongshu_copy,
         "toutiao-article": validate_toutiao_article,

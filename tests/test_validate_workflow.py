@@ -410,6 +410,42 @@ class ValidatorTests(unittest.TestCase):
         self.assertTrue(any("完全安全" in error for error in errors))
         self.assertTrue(any("固定 AI/引流模板" in error for error in errors))
 
+    def test_xiaohongshu_copy_and_strategy_reject_homepage_and_offplatform_redirect(self):
+        for bad_line in (
+            "详细的激素协同机制，我整理在主页的长文里了。",
+            "更多详情见主页，欢迎点击主页查看。",
+            "完整内容已同步其他平台，私信了解更多。",
+        ):
+            self.write(
+                "小红书文案.txt",
+                f"咖啡什么时候喝\n正常科普内容。\n{bad_line}\n#咖啡 #睡眠 #健康",
+            )
+            errors = validator.validate_xiaohongshu_copy(self.root)
+            self.assertTrue(errors, f"应当拦截引导文案：{bad_line}")
+
+        self.write(
+            "xiaohongshu-strategy.json",
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "mode": "evergreen",
+                    "researched_at": None,
+                    "primary_keyword": "咖啡什么时候喝",
+                    "secondary_keywords": ["咖啡因", "睡眠"],
+                    "search_intent": "了解咖啡时间",
+                    "content_angle": "从时间切入",
+                    "trend_evidence": [],
+                    "external_facts_used": False,
+                    "fact_boundaries": ["不新增事实"],
+                    "cta_mode": "include",
+                    "cta_reason": "想引导去主页",
+                },
+                ensure_ascii=False,
+            ),
+        )
+        strategy_errors = validator.validate_xiaohongshu_strategy(self.root)
+        self.assertTrue(any("omit" in error for error in strategy_errors))
+
     def test_evergreen_strategy_cannot_claim_live_evidence(self):
         self.write(
             "xiaohongshu-strategy.json",
@@ -611,6 +647,246 @@ class ValidatorTests(unittest.TestCase):
         (self.root / "toutiao-cover-1.png").write_bytes(bad_data)
         errors = validator.validate_toutiao_covers(self.root)
         self.assertTrue(any("比例不是 16:9" in e for e in errors))
+
+    def test_toutiao_micro_validation(self):
+        self.write(
+            "微头条.txt",
+            "很多男士30岁后总觉得精力下滑，其实可能是训练顺序搞反了。\n\n"
+            "记住这 3 点：\n" + "用于验证篇幅的示例文字。" * 16 +
+            "1. 同场训练先力量后有氧，避免皮质醇过度飙升；\n"
+            "2. 清晨户外自然光照 2~10 分钟唤醒节律；\n"
+            "3. 白天尽量保持鼻呼吸减少夜间打鼾缺氧。\n\n"
+            "你平时运动先跑步还是先撸铁？欢迎评论区聊聊。\n\n"
+            "#男性健康# #健康科普#\n",
+        )
+        self.assertEqual([], validator.validate_toutiao_micro(self.root))
+
+        for size in (299, 300, 500, 501):
+            with self.subTest(size=size):
+                self.write("微头条.txt", "文" * (size - 4) + "\n\n #健康#")
+                errors = validator.validate_toutiao_micro(self.root)
+                self.assertEqual(size not in (300, 500), bool(errors))
+
+        # 残留附图标记、Markdown 列表符、标签空格
+        self.write(
+            "微头条.txt",
+            "很多男士30岁后总觉得精力下滑，其实可能是训练顺序搞反了。\n\n"
+            "* 先力量后有氧，避免皮质醇飙升，保护恢复节奏。\n"
+            "* 清晨户外自然光照唤醒生物钟，减少夜间蓝光干扰。\n\n"
+            "【附图：配图1.png、配图2.png】\n\n"
+            "#男性健康# #健康科普 #\n",
+        )
+        errors = validator.validate_toutiao_micro(self.root)
+        self.assertTrue(any("占位标记" in e for e in errors))
+        self.assertTrue(any("Markdown 符号" in e for e in errors))
+        self.assertTrue(any("多余空格" in e for e in errors))
+
+    def test_toutiao_rejects_throttle_risk_terms(self):
+        self.write(
+            "今日头条文章.md",
+            "# 合规短标题\n\n很多男士遇到能硬但中途疲软，担心是不是阳痿。\n\n## 标题候选\n1. 正常标题\n",
+        )
+        article_errors = validator.validate_toutiao_article(self.root)
+        self.assertTrue(any("高限流风险词" in e for e in article_errors))
+
+        self.write(
+            "微头条.txt",
+            "为什么很多男士总是提前交卷？" + "补充示例文字用于达到三百字门槛要求。" * 18 + "\n\n#男性健康#",
+        )
+        micro_errors = validator.validate_toutiao_micro(self.root)
+        self.assertTrue(any("高限流风险词" in e for e in micro_errors))
+
+    def test_ocr_check_detects_english_and_xhs_redirect_terms(self):
+        from scripts import ocr_check
+
+        self.write_png("cover.png", 235, 100)
+        self.write_png("配图1.png", 16, 9)
+        self.write_png("小红书卡片-01.png", 1080, 1440)
+
+        def fake_ocr_bad(paths):
+            return {
+                str((self.root / "cover.png").resolve()): ["40岁增肌避坑"],
+                str((self.root / "配图1.png").resolve()): ["肩袖", "DOPAMINE"],
+                str((self.root / "小红书卡片-01.png").resolve()): ["完整版见主页长文"],
+            }
+
+        img_errors = ocr_check.check_generated_images_chinese_only(self.root, ocr_fn=fake_ocr_bad)
+        self.assertEqual(1, len(img_errors))
+        self.assertIn("DOPAMINE", img_errors[0])
+
+        card_errors = ocr_check.check_xhs_cards_no_redirect(self.root, ocr_fn=fake_ocr_bad)
+        self.assertEqual(1, len(card_errors))
+        self.assertIn("主页", card_errors[0])
+
+        def fake_ocr_clean(paths):
+            return {str(Path(p).resolve()): ["纯中文健康科普内容"] for p in paths}
+
+        self.assertEqual([], ocr_check.check_generated_images_chinese_only(self.root, ocr_fn=fake_ocr_clean))
+        self.assertEqual([], ocr_check.check_xhs_cards_no_redirect(self.root, ocr_fn=fake_ocr_clean))
+
+    def test_render_xhs_cards_validates_redirect_p1_image_and_builds_all_layouts(self):
+        from scripts import render_xhs_cards
+
+        bad_redirect = {
+            "theme": "forest-ink",
+            "pages": [
+                {
+                    "layout": "cover",
+                    "title": "标题",
+                    "image": "配图1.png",
+                    "subtitle": "完整版见主页",
+                }
+            ],
+        }
+        errs = render_xhs_cards.validate_spec(bad_redirect, allow_missing_images=True)
+        self.assertTrue(any("引流/主页词" in e for e in errs))
+
+        bad_no_image = {
+            "theme": "midnight-bio",
+            "pages": [{"layout": "cover", "title": "纯文字首图"}],
+        }
+        errs_no_img = render_xhs_cards.validate_spec(bad_no_image, allow_missing_images=True)
+        self.assertTrue(any("至少 1 张真实配图" in e for e in errs_no_img))
+
+        full_spec = {
+            "theme": "graphite-kinetic",
+            "pages": [
+                {"layout": "cover", "title": "首图标题", "image": "配图1.png", "badges": ["要点"]},
+                {
+                    "layout": "contrast",
+                    "title": "误区对撞",
+                    "pairs": [{"myth": "误区", "truth": "真相"}],
+                },
+                {
+                    "layout": "timeline",
+                    "title": "节律时间轴",
+                    "steps": [{"time": "07:00", "heading": "晨光", "detail": "户外光照"}],
+                },
+                {
+                    "layout": "matrix",
+                    "title": "四宫格自查",
+                    "cards": [
+                        {"tag": "维度1", "heading": "力量", "body": "稳态负荷", "tone": "accent"},
+                        {"tag": "维度2", "heading": "恢复", "body": "留出休息日", "tone": "ok"},
+                    ],
+                },
+                {
+                    "layout": "checklist",
+                    "title": "行动清单",
+                    "items": [{"step": "01", "heading": "热身", "detail": "先激活再加重"}],
+                    "closing_prompt": "你平时怎么热身？评论区聊聊。",
+                },
+            ],
+        }
+        self.assertEqual([], render_xhs_cards.validate_spec(full_spec, allow_missing_images=True))
+        html_out = render_xhs_cards.build_html(full_spec, allow_missing_images=True)
+        self.assertIn("layout-timeline", html_out)
+        self.assertIn("layout-matrix", html_out)
+        self.assertIn("bg-layer", html_out)
+
+    def test_prompts_reject_style_conflict_and_stray_cjk(self):
+        self.write("article.md", VALID_ARTICLE)
+        self.write(
+            "cover_prompt.md",
+            "# 封面图提示词\n\n"
+            "## 英文提示词\n"
+            "WeChat Official Account article cover, primary crop 2.35:1, editorial photography, Simplified Chinese.\n\n"
+            "## 【配图1：久坐后的身体变化】\n\n"
+            "### 英文提示词\n"
+            "16:9 flat illustration infographic with editorial photography lighting, scientific运动 diagram, "
+            "Clearly label in Simplified Chinese: '久坐代谢'.\n\n"
+            "## 【头条封面1：痛点】\n\n## 【头条封面2：反差】\n\n## 【头条封面3：赋能】\n",
+        )
+        errors = validator.validate_prompts(self.root)
+        self.assertTrue(any("风格冲突" in e for e in errors), errors)
+        self.assertTrue(any("中文混写残留" in e for e in errors), errors)
+
+        # Clean decoupled prompt with single-quoted Simplified Chinese labels should pass
+        self.write(
+            "cover_prompt.md",
+            "# 封面图提示词\n\n"
+            "## 英文提示词\n"
+            "WeChat Official Account article cover, primary crop 2.35:1, editorial photography, clean visual.\n\n"
+            "## 【配图1：久坐后的身体变化】\n\n"
+            "### 英文提示词\n"
+            "16:9 minimalist editorial scientific infographic, flat vector-style diagram on warm paper. "
+            "All text exclusively in Simplified Chinese: '久坐代谢', '下肢循环'.\n\n"
+            "## 【头条封面1：痛点】\n\n## 【头条封面2：反差】\n\n## 【头条封面3：赋能】\n",
+        )
+        self.assertEqual([], validator.validate_prompts(self.root))
+
+    def test_render_infographics_validates_chinese_only_and_builds_all_types(self):
+        from scripts import render_infographics
+
+        bad = {
+            "palette": "warm-paper",
+            "items": [
+                {
+                    "output": "配图2.png",
+                    "type": "steps",
+                    "title": "包含 English 单词的标题",
+                    "steps": [{"step": "01", "heading": "步骤一", "detail": "说明"}],
+                }
+            ],
+        }
+        errs = render_infographics.validate_spec(bad)
+        self.assertTrue(any("English" in e for e in errs))
+
+        good = {
+            "palette": "forest-paper",
+            "items": render_infographics.EXAMPLE_SPEC["items"]
+            + [
+                {
+                    "output": "配图1.png",
+                    "type": "compare",
+                    "title": "左右对照标题",
+                    "left": {"badge": "误区", "heading": "旧做法", "points": ["要点一"]},
+                    "right": {"badge": "稳妥", "heading": "新做法", "points": ["要点二"]},
+                },
+                {
+                    "output": "配图4.png",
+                    "type": "steps",
+                    "title": "步骤流程",
+                    "steps": [{"step": "01", "heading": "先热身", "detail": "轻重量激活"}],
+                },
+            ],
+        }
+        self.assertEqual([], render_infographics.validate_spec(good))
+        out_html = render_infographics.build_html(good)
+        for cls in ("layout-triage", "layout-rhythm", "layout-compare", "layout-steps"):
+            self.assertIn(cls, out_html)
+
+    def test_image_pipeline_parse_batch_and_smart_crop_math(self):
+        from scripts import image_pipeline
+
+        self.write(
+            "cover_prompt.md",
+            "# 本篇视觉锚点\n- 色盘：暖白 + 翡翠绿\n\n---\n\n"
+            "# 封面图提示词\n\n## 英文提示词\n"
+            "WeChat Official Account article cover, primary crop 2.35:1, editorial photography.\n\n---\n\n"
+            "## 【配图1：深蹲对比】\n\n### 英文提示词\n"
+            "16:9 scientific infographic.\n\n---\n\n"
+            "## 【头条封面1：痛点】\n\n### 英文提示词\n16:9 photo 1.\n\n---\n\n"
+            "## 【头条封面2：反差】\n\n### 英文提示词\n16:9 photo 2.\n\n---\n\n"
+            "## 【头条封面3：正向】\n\n### 英文提示词\n16:9 photo 3.\n",
+        )
+        self.write_png("cover.png", 235, 100)  # already valid -> skipped by missing_only
+        self.write_png("配图1.png", 100, 100)  # wrong ratio -> included for regeneration
+
+        parsed = image_pipeline.parse_cover_prompt(self.root)
+        self.assertIn("暖白", parsed["style_anchor"])
+        self.assertEqual(5, len(parsed["tasks"]))
+
+        batch = image_pipeline.build_batch_payload(self.root, missing_only=True, jobs=2)
+        ids = [t["id"] for t in batch["tasks"]]
+        self.assertNotIn("cover", ids)
+        self.assertIn("body-01", ids)
+        self.assertIn("toutiao-cover-1", ids)
+
+        ox, oy_upper, cw, ch = image_pipeline.compute_smart_crop_box(1376, 768, 2.35, focus="upper")
+        _, oy_center, _, _ = image_pipeline.compute_smart_crop_box(1376, 768, 2.35, focus="center")
+        self.assertEqual((0, 1376, 586), (ox, cw, ch))
+        self.assertLess(oy_upper, oy_center)
 
 
 if __name__ == "__main__":

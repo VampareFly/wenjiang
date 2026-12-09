@@ -17,14 +17,11 @@ xiaohongshu-card-check.json
 ## 内容一致性与爆款首图
 
 - 封面必须围绕策略中的 `primary_keyword` 和 `content_angle`，但不得复制公众号标题。
-- **首图大标题必须采用小红书爆款标题 5 大公式之一**（反直觉冲突/扎心痛点/避坑警告/权威背书/极简自救），字号醒目、带有强烈情绪反差或疑问冲击力，自动选取契合模式，不需向用户过问。
+- 标题使用读者会问的一句话，主图直接呈现被问到的对象或关系。
 - 卡片只使用字幕、`article.md` 和 `article.plan.md` 中已有事实，不使用热点搜索结果补充事实。
+- **严禁主页与跨平台引导文字（防审核拦截）**：所有卡片页面（包括首图及尾页底部导流条/footer）**严禁出现**“主页”“主页有详情”“主页长文”“点击主页阅读”“同名长文”“完整版在主页”“移步主页”“公众号”“微信”“私信”或任何引导跳转至其他平台/主页的文字。尾页底部收尾栏统一改为本篇笔记内部的实用行动提示或评论区互动提问（如“收藏备用 · 评论区聊聊你的日常习惯”），不得制造向主页或站外跳转的按钮或提示。
 - `小红书卡片-01.png` 固定为首图，**强制执行“首图必须含图”与“自然杂志美学”铁律，严禁交付任何纯文字/纯数字封面，严禁使用科幻发光浮夸插图**。
-- **首图统一采用【画报三段流（方案 A 标准）】**：
-  - **顶部**：领域胶囊标签 + 爆款扎心反问大标题；
-  - **中部（核心视觉区）**：置入高度 480~540px 的自然质感视觉大图（优先复用正文最精彩的自然光食材特写、生活方式抓拍或极简科学图解；亦可在生图阶段专门针对**真实生活静物、自然光食材、舒适生活场景**重新生成专属大图，严禁发光器官/霓虹光效/夸张惊悚表情），带 20px 圆角、微光阴影与底部结论浮层；
-  - **底部**：3 组结构化数据柱 + 底部行动提示条，全幅纵向撑满；
-- 备选版式仅允许【全屏杂志画报流】（生成自然质感艺术大图铺满全屏背景并压衬线大标题），现有素材不适合 3:4 构图时才新增竖版素材。
+- 根据素材选实物特写、对照或极简图解。允许题目与大图占满首屏。胶囊、浮层、数据柱只在能帮助回答题目时使用；数据须在字幕中逐项有据。
 
 ## 视觉系统
 
@@ -73,10 +70,20 @@ xiaohongshu-card-check.json
 
 程序报告与实际 PNG 文件名、尺寸必须完全一致。不得手工填写通过结果来替代真实测量。
 
-完成后运行：
+## 模板化渲染工具（推荐）
+
+可直接使用参数化渲染脚本 `scripts/render_xhs_cards.py`，支持 `midnight-bio`、`forest-ink`、`graphite-kinetic`、`warm-academic` 四套主题色系与 `cover` / `contrast` / `timeline` / `matrix` / `checklist` 五种动态版式；渲染前自动拦截主页/跨平台引流词，采用 Playwright Chrome 高视口 `clip` 截图输出精确 1080×1440 PNG，并自动写入真实 DOM 测量的 `xiaohongshu-card-check.json`：
+
+```bash
+python3 scripts/render_xhs_cards.py --example  # 查看配置 schema
+python3 scripts/render_xhs_cards.py <cards-spec.json> --out-dir articles/<YYYYMMDD-HHMMSS>
+```
+
+渲染后需人工或视觉核验首图（再更新 `cover_review` 字段），随后运行：
 
 ```bash
 python3 scripts/validate_workflow.py cards articles/<YYYYMMDD-HHMMSS>
+python3 scripts/validate_workflow.py card-ocr articles/<YYYYMMDD-HHMMSS>
 python3 scripts/validate_workflow.py xhs-card-check articles/<YYYYMMDD-HHMMSS>
 python3 scripts/workflow_state.py pass articles/<YYYYMMDD-HHMMSS> step_8
 ```

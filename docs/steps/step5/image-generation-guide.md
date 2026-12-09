@@ -34,7 +34,8 @@
 - **全域生图纯中文铁律**：所有生成图片（公众号封面、全部正文配图、头条专属三图）画面内出现的文字、解剖标签、机制箭头、产品包装（如无糖饮料罐）必须 100% 在生图时直接渲染为规范简体中文，严禁出现任何英文单词或英文字母。若图片出现英文残留，属于不合格产物，必须针对该图片重生成纠正。
 - **逐张生成**：每次调用只传当前图片的 prompt 和目标比例，按公众号封面、正文配图（1~N）、头条三图封面（1~3）的顺序依次生成。
 - **失败重试策略**：若某张图片在 Gemini 路径生成失败，针对该图片切换到 GPT 兜底生成，已成功的图片无需重复生成。
-- **只做客观门禁**：生成后通过程序检查文件存在、PNG 可识别、编号匹配、尺寸和比例正确。不得使用 AI 读图、`view_image`、截图目检或主观审美判断来重复生成图片。
+- 先检查 PNG、编号和比例，再以信息流缩略尺寸查看一次。对照视觉任务检查主体、关系、中文、裁切与三图差异，发现具体错误时仅返工对应图片。
+
 
 ---
 
@@ -46,9 +47,9 @@
 | :--- | :--- | :--- | :--- |
 | **公众号主封面** | `articles/<YYYYMMDD-HHMMSS>/cover.png` | `2.35:1` | 公众号大图封面 |
 | **正文插图** | `articles/<YYYYMMDD-HHMMSS>/配图1.png` ~ `配图N.png` | `16:9` | 对应文章内各配图点位 |
-| **头条封面 1** | `articles/<YYYYMMDD-HHMMSS>/toutiao-cover-1.png` | `16:9` | 痛点共鸣 / 场景人物写实摄影 |
-| **头条封面 2** | `articles/<YYYYMMDD-HHMMSS>/toutiao-cover-2.png` | `16:9` | 食物反差 / 饮食细节微距特写 |
-| **头条封面 3** | `articles/<YYYYMMDD-HHMMSS>/toutiao-cover-3.png` | `16:9` | 科学赋能 / 健康生活饱满特写 |
+| **头条封面 1** | `articles/<YYYYMMDD-HHMMSS>/toutiao-cover-1.png` | `16:9` | 拟用标题的核心对象 |
+| **头条封面 2** | `articles/<YYYYMMDD-HHMMSS>/toutiao-cover-2.png` | `16:9` | 正文支持的对照或细节 |
+| **头条封面 3** | `articles/<YYYYMMDD-HHMMSS>/toutiao-cover-3.png` | `16:9` | 另一动作、对象或应用 |
 
 ---
 
@@ -74,23 +75,28 @@ python3 scripts/validate_workflow.py skills skills.lock.json
 
 ### 2. 执行生图（Gemini 优先 ➔ GPT 兜底）
 
-#### 步骤 2A：优先使用 Gemini
-- 调用可调用的原生 `generate_image` 工具或 Gemini 生图通道，逐张传入 prompt 与 `AspectRatio`（如 `16:9`）。
-- 将生成的图片移入文章目录对应文件名。
+#### 步骤 2A：结构化图解优先本地直出 + 摄影/动作图优先 Gemini
+- **纯文字结构化图解**（分流三卡、对比表、步骤流、节律波形）：优先运行 `python3 scripts/render_infographics.py <infographics.json> --out-dir articles/<YYYYMMDD-HHMMSS>`，3 秒直出 1920×1080 纯中文 PNG（零错字、零英文残留）。
+- **写实摄影与复杂人体动作/解剖图**：调用可调用的原生 `generate_image` 工具或 Gemini 生图通道，逐张传入 prompt 与 `AspectRatio`（如 `16:9`），保存至文章目录对应文件名。
 
-#### 步骤 2B：若 Gemini 失败，使用 GPT 兜底
-- 自动切换到 GPT 渠道（如 `baoyu-image-gen` 或 OpenAI 接口），补齐未成功生成的图片。
+#### 步骤 2B：若 Gemini 失败，使用 `image_pipeline.py` 一键 GPT 兜底断点补跑
+- 自动切换到 GPT 渠道（`codex-cli` / `baoyu-image-gen`，并发已配置为 `2`），仅补跑缺失或比例未通过的图片：
+```bash
+python3 scripts/image_pipeline.py run-fallback articles/<YYYYMMDD-HHMMSS> --jobs 2
+```
 
-### 3. 运行客观校验
+### 3. 自动后处理与客观校验
 
-生成完成后运行客观门禁检查：
+生成完成后，先对 `cover.png` 执行防切头 `2.35:1` 智能裁切与尺寸规范化（可选），再运行双门禁校验：
 
 ```bash
+python3 scripts/image_pipeline.py postprocess articles/<YYYYMMDD-HHMMSS> --cover-focus upper --normalize-size
 python3 scripts/validate_workflow.py images articles/<YYYYMMDD-HHMMSS>
+python3 scripts/validate_workflow.py image-ocr articles/<YYYYMMDD-HHMMSS>
 python3 scripts/workflow_state.py pass articles/<YYYYMMDD-HHMMSS> step_5
 ```
 
-校验器会严格核对 `cover.png`（2.35:1）、全部 `配图N.png`（16:9）与 `toutiao-cover-1~3.png`（16:9）是否存在、比例是否精准、格式是否有效。
+校验器会严格核对 `cover.png`（2.35:1）、全部 `配图N.png`（16:9）与 `toutiao-cover-1~3.png`（16:9）是否存在、比例是否精准、格式是否有效；`image-ocr` 使用 macOS 原生 Vision OCR 自动扫描全部生成图，拦截任何英文单词残留。也可以用 `python3 scripts/image_pipeline.py verify articles/<YYYYMMDD-HHMMSS>` 一次性查看全套图片像素尺寸、体积与双校验结果。
 
 ### 4. 清理临时文件
 

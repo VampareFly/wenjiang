@@ -132,6 +132,101 @@ class TestYouTubeWorkflow(unittest.TestCase):
         self.assertIn("12:00", text)
         self.assertIn("https://youtu.be/vid12345678", text)
 
+    def test_collect_processed_video_ids_scans_registry_and_articles(self):
+        (self.project_root / "link-registry.json").write_text(
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "entries": [{"url_normalized": "https://youtu.be/RegVid00001"}],
+                }
+            ),
+            encoding="utf-8",
+        )
+        art_dir = self.project_root / "articles" / "20261206-084206"
+        art_dir.mkdir(parents=True)
+        (art_dir / "source-link.txt").write_text(
+            "https://www.youtube.com/watch?v=ArtVid00002&t=15s\n",
+            encoding="utf-8",
+        )
+        seen = discover_youtube.collect_processed_video_ids(self.project_root)
+        self.assertIn("RegVid00001", seen)
+        self.assertIn("ArtVid00002", seen)
+
+    def test_filter_candidates_enforces_shorts_duration_and_views(self):
+        items = [
+            {
+                "video_id": "short1",
+                "title": "Quick Tip",
+                "url": "https://www.youtube.com/shorts/short1",
+                "duration": 240,
+                "views": 90000,
+            },
+            {
+                "video_id": "tooshort",
+                "title": "Too Short",
+                "url": "https://youtu.be/tooshort",
+                "duration": 120,
+                "views": 50000,
+            },
+            {
+                "video_id": "lowviews",
+                "title": "Low Views",
+                "url": "https://youtu.be/lowviews",
+                "duration": 600,
+                "views": 2000,
+            },
+            {
+                "video_id": "valid01",
+                "title": "40+ Strength Training Shoulder Safety",
+                "url": "https://youtu.be/valid01",
+                "duration": 720,
+                "views": 85000,
+            },
+        ]
+        filtered = discover_youtube.filter_candidates(
+            items,
+            min_duration=180,
+            max_duration=3600,
+            min_views=10000,
+            exclude_shorts=True,
+        )
+        self.assertEqual(["valid01"], [c["video_id"] for c in filtered])
+
+    def test_score_and_rank_candidates_prefers_proven_tracks_and_penalizes_throttle_terms(self):
+        rows = [
+            {
+                "类型": "微头条",
+                "内容摘要": "很多男性过了40岁健身肩膀疼练力量怎么保护关节",
+                "展现量": "8000",
+                "阅读量": "760",
+                "收藏量": "20",
+                "点击率(%)": "9.5",
+            }
+        ]
+        candidates = [
+            {
+                "video_id": "risky1",
+                "channel_name": "Ch1",
+                "title": "Fix Erectile Dysfunction and Premature Ejaculation Fast",
+                "url": "https://youtu.be/risky1",
+                "views": 200000,
+                "duration": 600,
+                "published_at": "2026-12-05",
+            },
+            {
+                "video_id": "proven1",
+                "channel_name": "ATHLEAN-X",
+                "title": "Build Muscle After 40 Without Joint Pain (Shoulder Fix)",
+                "url": "https://youtu.be/proven1",
+                "views": 180000,
+                "duration": 780,
+                "published_at": "2026-12-06",
+            },
+        ]
+        ranked = discover_youtube.select_ranked_candidates(candidates, 2, rows)
+        self.assertEqual("proven1", ranked[0]["video_id"])
+        self.assertGreater(ranked[0]["radar_score"], ranked[1]["radar_score"])
+
 
 if __name__ == "__main__":
     unittest.main()

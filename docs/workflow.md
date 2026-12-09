@@ -1,5 +1,7 @@
 # 文章生产工作流
 
+头条单篇复盘从作品实际发布时起算。下一批 6 条微头条用 3 对相近题材测试开头，每对先发场景式，再发问题式。在发布后 72 小时及第 7 天各记一次：作品链接、体裁、题材、开头原文、首图、实际发布时间、抓取时间、展现、阅读、收藏、评论、新增粉丝（不可见留空）。同体裁、同窗口且展现相近时比较，展现为零时比率留空。记录于 `scratch/头条单篇复盘.csv`，不可见指标留空，采样过晚须注明实际时间，归档无需等待数据回流。
+
 仅在收到“根据字幕生成公众号/小红书内容”任务时读取本文件。字幕必须先本地清洗，所有产物集中在 `articles/<YYYYMMDD-HHMMSS>/`。
 
 本文件是步骤、产物和门禁的唯一事实源；专项指南只补充当前阶段细节。恢复已有任务时，先运行以下命令获取当前步骤的最小上下文，不要重新读取全部指南：
@@ -104,6 +106,8 @@ python3 scripts/workflow_state.py pass articles/<YYYYMMDD-HHMMSS> step_1
 
 ### Step 2：三轮生成文章与配图提示词
 
+雷达选题进入写作前，先在字幕里找一个能画清楚的对象、动作或对照，记入写作蓝图。回看本号相近题材时，记录哪张历史图有助于回答这次的问题；同赛道案例只借构图和信息顺序。选择理由与发布后的点击、收藏结果分别记录。
+
 ```bash
 python3 scripts/workflow_state.py start articles/<YYYYMMDD-HHMMSS> step_2
 ```
@@ -183,11 +187,11 @@ python3 scripts/validate_workflow.py xhs-strategy articles/<YYYYMMDD-HHMMSS>
 python3 scripts/workflow_state.py pass articles/<YYYYMMDD-HHMMSS> step_7
 ```
 
-外部搜索结果只允许影响标题角度、主关键词、次关键词、搜索意图、标签和是否加入长文引导；内容事实仍以字幕为唯一基准。
+外部搜索结果只允许影响标题角度、主关键词、次关键词、搜索意图和标签；内容事实仍以字幕为唯一基准。
 
 ### Step 8：生成小红书卡片
 
-按 `docs/steps/step8/xiaohongshu-card-guide.md` 调用 `guizang-social-card-skill`，生成连续编号卡片和 `xiaohongshu-card-check.json`。**小红书首图（P1）强制含图铁律**：严禁纯文字大字报，统一采用【画报三段流（方案 A 标准）】——顶部扎心大标题 + 中部 480~540px 高清大图（复用机理图或封面大图）+ 底部数据柱/行动条全幅撑满：
+按 `docs/steps/step8/xiaohongshu-card-guide.md` 调用 `guizang-social-card-skill` 生成连续编号卡片和检查记录。首图用一个具体问题搭配一个可辨认的核心对象，按素材选特写、对照或图解。保留站内闭环要求。
 
 ```bash
 python3 scripts/workflow_state.py start articles/<YYYYMMDD-HHMMSS> step_8
@@ -199,7 +203,7 @@ python3 scripts/workflow_state.py pass articles/<YYYYMMDD-HHMMSS> step_8
 ### Step 9：生成多平台分发文案（小红书 + 今日头条）
 
 按 `docs/steps/step9/xiaohongshu-copy-guide.md` 和 `docs/steps/step9/toutiao-guide.md` 完成小红书与今日头条专属资产生成与独立质检：
-1. **小红书**：生成 `小红书文案.txt`（爆款标题 + 标签 + 条件式长文引导）；
+1. **小红书**：生成 `小红书文案.txt`（爆款标题 + 精炼干货 + 站内互动收尾与标签；**严禁出现主页、长文、完整版或引导至其他平台的引流文案**）；
 2. **今日头条**：生成 `今日头条文章.md`（大白话、超短段落、痛点前置、3 个三段式标题候选）与 `微头条.txt`（300~500 字短平快干货）。
 
 ```bash

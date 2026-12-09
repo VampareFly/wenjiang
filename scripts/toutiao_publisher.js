@@ -119,9 +119,40 @@ async function interactiveLogin(force = false) {
   }
 }
 
+async function tryUploadArticleThreeCovers(page, covers = []) {
+  const validCovers = (covers || []).filter(f => fs.existsSync(f)).slice(0, 3);
+  if (validCovers.length < 3) {
+    console.log('  ℹ 封面不足 3 张，跳过三图封面自动上传。');
+    return false;
+  }
+  try {
+    console.log('  正在尝试切换三图封面并上传 toutiao-cover-1~3.png...');
+    const threeRadio = page.locator('label, span').filter({ hasText: /^三图$/ }).first();
+    if (await threeRadio.count()) {
+      await threeRadio.click({ force: true });
+      await page.waitForTimeout(1000);
+    }
+    const coverInputs = page.locator('.article-cover input[type="file"], .cover-container input[type="file"], input[type="file"][accept*="image"]');
+    const inputCount = await coverInputs.count();
+    if (inputCount >= 3) {
+      for (let i = 0; i < 3; i++) {
+        await coverInputs.nth(i).setInputFiles(validCovers[i]);
+        await page.waitForTimeout(1500);
+      }
+      console.log('  ✓ 已尝试提交 3 张长文三图封面（请发布前在后台复核预览）');
+      return true;
+    }
+    console.warn(`  ⚠ 未匹配到 3 个独立封面上传控件（当前 ${inputCount} 个），保留纯文本草稿供后台手动补传。`);
+    return false;
+  } catch (err) {
+    console.warn('  ⚠ 长文封面自动上传未完成，已安全回退为纯文本草稿:', err.message);
+    return false;
+  }
+}
+
 async function postArticle(payloadPath) {
   const payload = JSON.parse(fs.readFileSync(payloadPath, 'utf8'));
-  const { title, body, covers = [], images = [] } = payload;
+  const { title, body, covers = [], images = [], upload_media = false } = payload;
 
   console.log(`\n==> [1/2] 正在自动推送今日头条深度长文: 《${title}》`);
   // 必须使用 non-headless 或正常窗口绕过 SecSDK 7050 限流
@@ -184,16 +215,19 @@ async function postArticle(payloadPath) {
           const trimmed = p.trim();
           if (!trimmed) continue;
 
-          if (trimmed.startsWith('### ')) {
-            const h3 = document.createElement('h3');
-            h3.textContent = trimmed.replace('### ', '');
-            el.appendChild(h3);
-          } else {
-            const pElem = document.createElement('p');
-            let formatted = trimmed.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-            pElem.innerHTML = formatted;
-            el.appendChild(pElem);
+          const heading = /^(#{2,3})\s+/.exec(trimmed);
+          const block = document.createElement(heading ? 'h' + heading[1].length : 'p');
+          const inline = heading ? trimmed.slice(heading[0].length) : trimmed;
+          for (const part of inline.split(/(\*\*[^*]+\*\*)/g)) {
+            if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+              const strong = document.createElement('strong');
+              strong.textContent = part.slice(2, -2);
+              block.appendChild(strong);
+            } else {
+              block.appendChild(document.createTextNode(part));
+            }
           }
+          el.appendChild(block);
         }
         el.dispatchEvent(new Event('input', { bubbles: true }));
       }
@@ -204,6 +238,10 @@ async function postArticle(payloadPath) {
     await page.keyboard.type(' ');
     await page.keyboard.press('Backspace');
     await page.waitForTimeout(2000);
+
+    if (upload_media) {
+      await tryUploadArticleThreeCovers(page, covers);
+    }
 
     // 3. 等待自动保存响应
     console.log('3. 正在确认头条云端草稿同步...');
@@ -380,6 +418,102 @@ async function postWeitoutiao(payloadPath) {
   }
 }
 
+async function fetchStatsPage(page, genreType, pageNum) {
+  return await page.evaluate(async ({ type, pageNo }) => {
+    const url = `https://mp.toutiao.com/mp/agw/statistic/v2/item/list?type=${type}&page_num=${pageNo}&page_size=30&app_id=1231`;
+    const res = await fetch(url, { credentials: 'include' });
+    return await res.json();
+  }, { type: genreType, pageNo: pageNum });
+}
+
+async function fetchAllItemsByType(page, genreType, label) {
+  const items = [];
+  const seenIds = new Set();
+  for (let pageNum = 1; pageNum <= 50; pageNum++) {
+    const res = await fetchStatsPage(page, genreType, pageNum);
+    if (res?.code !== 0) {
+      throw new Error(`拉取${label}数据失败 (code=${res?.code}): ${res?.message || '未知错误'}`);
+    }
+    const batch = res?.item_datas || [];
+    let added = 0;
+    for (const item of batch) {
+      const id = String(item?.item_id || '');
+      if (id && !seenIds.has(id)) {
+        seenIds.add(id);
+        items.push(item);
+        added++;
+      }
+    }
+    console.log(`  - ${label} 第 ${pageNum} 页: ${batch.length} 条 (累计 ${items.length} 条)`);
+    if (batch.length < 30 || added === 0) break;
+    await page.waitForTimeout(250);
+  }
+  return items;
+}
+
+async function fetchStats(outPath, typeFilter = 'all') {
+  if (!outPath) {
+    throw new Error('请指定输出 JSON 路径');
+  }
+  console.log(`\n==> 正在读取今日头条后台作品数据 (范围: ${typeFilter})...`);
+  const context = await getBrowserContext(false);
+  const page = context.pages()[0] || await context.newPage();
+
+  let accountData = {};
+  page.on('response', async res => {
+    if (res.url().includes('/user/profile/auth/info/v2/')) {
+      try {
+        const json = await res.json();
+        if (json?.data?.user_name) {
+          accountData = json.data;
+        }
+      } catch (e) {}
+    }
+  });
+
+  try {
+    await page.goto('https://mp.toutiao.com/profile_v4/analysis/works-single/weitoutiao', {
+      waitUntil: 'networkidle',
+      timeout: 45000
+    });
+    await page.waitForTimeout(2500);
+
+    const currentUrl = page.url();
+    if (currentUrl.includes('/auth/page/login') || currentUrl.includes('/login')) {
+      throw new Error('登录态失效，请先运行 --login 进行扫码登录');
+    }
+
+    const weitoutiao = (typeFilter === 'all' || typeFilter === 'weitoutiao')
+      ? await fetchAllItemsByType(page, 3, '微头条')
+      : [];
+    const articles = (typeFilter === 'all' || typeFilter === 'article')
+      ? await fetchAllItemsByType(page, 1, '长文')
+      : [];
+
+    const payload = {
+      fetched_at: new Date().toISOString(),
+      account: accountData,
+      type_filter: typeFilter,
+      weitoutiao_count: weitoutiao.length,
+      weitoutiao,
+      article_count: articles.length,
+      articles,
+    };
+
+    const resolvedOut = path.resolve(outPath);
+    fs.mkdirSync(path.dirname(resolvedOut), { recursive: true });
+    fs.writeFileSync(resolvedOut, JSON.stringify(payload, null, 2), 'utf8');
+    console.log(`✓ 数据已写入: ${resolvedOut}`);
+
+    await context.close();
+    return payload;
+  } catch (err) {
+    console.error('❌ 读取头条后台数据失败:', err.message);
+    try { await context.close(); } catch (e) {}
+    throw err;
+  }
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const cmd = args[0];
@@ -397,8 +531,13 @@ async function main() {
   } else if (cmd === 'post-weitoutiao') {
     const payloadPath = args[1];
     await postWeitoutiao(payloadPath);
+  } else if (cmd === 'fetch-stats') {
+    const outPath = args[1];
+    const typeIdx = args.indexOf('--type');
+    const typeFilter = (typeIdx !== -1 && args[typeIdx + 1]) ? args[typeIdx + 1] : 'all';
+    await fetchStats(outPath, typeFilter);
   } else {
-    console.log('用法: node toutiao_publisher.js [login|check-login|post-article <payload.json>|post-weitoutiao <payload.json>]');
+    console.log('用法: node toutiao_publisher.js [login|check-login|post-article <payload.json>|post-weitoutiao <payload.json>|fetch-stats <out.json> [--type weitoutiao|article|all]]');
     process.exit(1);
   }
 }

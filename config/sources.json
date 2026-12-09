@@ -1,16 +1,40 @@
 {
   "channels": [
     {
-      "name": "Huberman Lab (Andrew Huberman)",
-      "channel_id": "UC2D2CMWXMOVWx7giW1n3LIg",
-      "custom_url": "https://www.youtube.com/@hubermanlab",
-      "category": "神经科学与睡眠精力"
+      "name": "ATHLEAN-X™ (Jeff Cavaliere)",
+      "channel_id": "UCe0TLA0EsQbE-MjuHXevj2A",
+      "custom_url": "https://www.youtube.com/channel/UCe0TLA0EsQbE-MjuHXevj2A",
+      "category": "40岁+力量训练与关节防伤"
+    },
+    {
+      "name": "Squat University (Dr. Aaron Horschig)",
+      "channel_id": "UCyPYQTT20IgzVw92LDvtClw",
+      "custom_url": "https://www.youtube.com/channel/UCyPYQTT20IgzVw92LDvtClw",
+      "category": "膝肩腰背痛与动作康复"
+    },
+    {
+      "name": "Rena Malik, M.D.",
+      "channel_id": "UCV66hp0qxx2Xq273N0bo7uQ",
+      "custom_url": "https://www.youtube.com/channel/UCV66hp0qxx2Xq273N0bo7uQ",
+      "category": "男性泌尿与盆底健康"
+    },
+    {
+      "name": "Jeff Nippard",
+      "channel_id": "UC68TLK0mAEzUyHx5x5k-S1Q",
+      "custom_url": "https://www.youtube.com/channel/UC68TLK0mAEzUyHx5x5k-S1Q",
+      "category": "循证增肌与科学减脂"
     },
     {
       "name": "Dr. Eric Berg DC",
       "channel_id": "UC3w193M5tYPJqF0Hi-7U-2g",
       "custom_url": "https://www.youtube.com/@DrBerg",
       "category": "肝脏代谢与饮食避坑"
+    },
+    {
+      "name": "Huberman Lab (Andrew Huberman)",
+      "channel_id": "UC2D2CMWXMOVWx7giW1n3LIg",
+      "custom_url": "https://www.youtube.com/@hubermanlab",
+      "category": "神经科学与睡眠精力"
     },
     {
       "name": "ZOE Science & Nutrition (Tim Spector)",
@@ -39,36 +63,43 @@
   ],
   "keywords": [
     {
-      "query": "glucose spike hacks diet science",
-      "category": "控糖曲线与饮食顺序",
+      "query": "build muscle over 40 strength training mistakes science",
+      "category": "40岁+力量训练与关节防伤",
+      "max_results": 4
+    },
+    {
+      "query": "knee pain shoulder pain lower back pain fix physical therapy",
+      "category": "膝肩腰背痛与动作康复",
+      "max_results": 4
+    },
+    {
+      "query": "pelvic floor kegel prostate urinary men urologist",
+      "category": "男性泌尿与盆底健康",
+      "max_results": 4
+    },
+    {
+      "query": "walking vs running cardio fat loss mistakes science",
+      "category": "低门槛运动与减脂纠偏",
+      "max_results": 4
+    },
+    {
+      "query": "fatty liver visceral fat diet evidence",
+      "category": "肝脏代谢与内脏脂肪",
       "max_results": 3
     },
     {
-      "query": "visceral fat loss diet evidence",
-      "category": "内脏脂肪与代谢逆转",
-      "max_results": 3
-    },
-    {
-      "query": "deep sleep optimization science protocol",
-      "category": "睡眠改善与精力管理",
-      "max_results": 3
-    },
-    {
-      "query": "gut microbiome inflammation foods",
-      "category": "肠道抗炎与免疫健康",
-      "max_results": 3
-    },
-    {
-      "query": "autophagy intermittent fasting longevity",
-      "category": "间歇性断食与细胞抗衰",
+      "query": "glucose spike hacks deep sleep science",
+      "category": "控糖稳态与睡眠精力",
       "max_results": 3
     }
   ],
   "filters": {
     "min_duration_seconds": 180,
-    "max_duration_seconds": 5400,
-    "published_within_days": 21,
+    "max_duration_seconds": 3600,
+    "min_views": 10000,
+    "exclude_shorts": true,
+    "published_within_days": 30,
     "preferred_languages": ["en", "zh-Hans", "zh"],
-    "default_recommend_count": 4
+    "default_recommend_count": 5
   }
 }
