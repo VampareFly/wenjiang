@@ -701,8 +701,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     )
     parser.add_argument(
         "--upload-article-media",
-        action="store_true",
-        help="Experimental: attempt to upload 3-cover images for long articles in addition to text draft.",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Automatically insert inline body images at 【配图N】 markers and upload 3-image covers for long articles (default: True; use --no-upload-article-media to disable).",
     )
     parser.add_argument(
         "--weitoutiao-images",

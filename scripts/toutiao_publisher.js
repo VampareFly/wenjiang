@@ -119,6 +119,143 @@ async function interactiveLogin(force = false) {
   }
 }
 
+async function dismissDrawers(page) {
+  await page.evaluate(() => {
+    document.querySelectorAll('.byte-drawer-mask, .publish-assistant-old-drawer').forEach(el => {
+      el.style.display = 'none';
+    });
+  }).catch(() => {});
+}
+
+async function clickModalConfirmIfVisible(page) {
+  const selectors = [
+    'button.byte-btn-primary:has-text("确定")',
+    'button.byte-btn-primary:has-text("完成")',
+    'button.byte-btn-primary:has-text("确认")',
+    'button:has-text("确定")',
+  ];
+  for (const sel of selectors) {
+    const btn = page.locator(sel).last();
+    if (await btn.count()) {
+      const vis = await btn.isVisible().catch(() => false);
+      const en = await btn.isEnabled().catch(() => false);
+      if (vis && en) {
+        await btn.click({ force: true });
+        await page.waitForTimeout(1200);
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+async function insertArticleBodyImages(page, images = []) {
+  const imageByNum = new Map();
+  for (const imgPath of images || []) {
+    if (!fs.existsSync(imgPath)) continue;
+    const m = path.basename(imgPath).match(/^配图(\d+)\./);
+    if (m) {
+      imageByNum.set(Number(m[1]), imgPath);
+    }
+  }
+  if (imageByNum.size === 0) {
+    console.log('  ℹ 未找到可插入的正文配图文件，保留文字锚点。');
+    return 0;
+  }
+
+  const placeholders = await page.evaluate(() => {
+    const pm = document.querySelector('.ProseMirror');
+    if (!pm) return [];
+    const found = [];
+    pm.querySelectorAll('p').forEach(p => {
+      const txt = (p.innerText || '').trim();
+      const m = txt.match(/^【配图(\d+)：([^】]+)】$/);
+      if (m) {
+        found.push({ num: Number(m[1]), caption: m[2].trim(), raw: txt });
+      }
+    });
+    return found;
+  });
+
+  if (placeholders.length === 0) {
+    console.log('  ℹ 正文中未检测到【配图N：...】标记，跳过正文插图。');
+    return 0;
+  }
+
+  console.log(`  正在原位插入 ${placeholders.length} 张正文配图...`);
+  let insertedCount = 0;
+
+  for (const ph of placeholders) {
+    const imgFile = imageByNum.get(ph.num);
+    if (!imgFile) {
+      console.warn(`  ⚠ 缺少配图${ph.num}，保留原标记`);
+      continue;
+    }
+
+    try {
+      const beforeImgs = await page.locator('.ProseMirror img').count();
+      const selected = await page.evaluate((targetRaw) => {
+        const pm = document.querySelector('.ProseMirror');
+        const ps = Array.from(pm.querySelectorAll('p'));
+        const target = ps.find(p => (p.innerText || '').trim() === targetRaw);
+        if (!target) return false;
+        target.scrollIntoView({ block: 'center' });
+        const range = document.createRange();
+        range.selectNodeContents(target);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        pm.focus();
+        return true;
+      }, ph.raw);
+
+      if (!selected) {
+        console.warn(`  ⚠ 未定位到标记 ${ph.raw}，跳过`);
+        continue;
+      }
+
+      await page.waitForTimeout(300);
+      await page.keyboard.press('Backspace');
+      await page.waitForTimeout(400);
+
+      await page.locator('.syl-toolbar-tool.image button, .syl-toolbar-tool.image').first().click();
+      await page.waitForTimeout(1000);
+
+      const uploadTab = page.locator('.byte-tabs-header-title, [role="tab"]').filter({ hasText: /上传图片|本地上传/ }).first();
+      if (await uploadTab.count() && await uploadTab.isVisible().catch(() => false)) {
+        await uploadTab.click({ force: true });
+        await page.waitForTimeout(500);
+      }
+
+      const fileInput = page.locator('.btn-upload-handle input[type="file"], .upload-handler input[type="file"], input[type="file"][accept*="image"]').first();
+      await fileInput.setInputFiles(imgFile);
+
+      const deadline = Date.now() + 25000;
+      let inserted = false;
+      while (Date.now() < deadline) {
+        if ((await page.locator('.ProseMirror img').count()) > beforeImgs) {
+          inserted = true;
+          break;
+        }
+        await clickModalConfirmIfVisible(page);
+        await page.waitForTimeout(700);
+      }
+
+      if (!inserted) {
+        await page.keyboard.press('Escape');
+      } else {
+        insertedCount += 1;
+      }
+      await page.waitForTimeout(1000);
+      console.log(`  ${inserted ? '✓' : '⚠'} 配图${ph.num}.png 原位插入${inserted ? '成功' : '未确认'}`);
+    } catch (err) {
+      console.warn(`  ⚠ 配图${ph.num}.png 插入异常（已跳过不影响正文）:`, err.message);
+      await page.keyboard.press('Escape').catch(() => {});
+    }
+  }
+  return insertedCount;
+}
+
 async function tryUploadArticleThreeCovers(page, covers = []) {
   const validCovers = (covers || []).filter(f => fs.existsSync(f)).slice(0, 3);
   if (validCovers.length < 3) {
@@ -126,33 +263,55 @@ async function tryUploadArticleThreeCovers(page, covers = []) {
     return false;
   }
   try {
-    console.log('  正在尝试切换三图封面并上传 toutiao-cover-1~3.png...');
-    const threeRadio = page.locator('label, span').filter({ hasText: /^三图$/ }).first();
+    console.log('  正在切换展示封面为【三图】并上传 toutiao-cover-1~3.png...');
+    await dismissDrawers(page);
+    const threeRadio = page.locator('label.byte-radio, label, span').filter({ hasText: /^三图$/ }).first();
     if (await threeRadio.count()) {
+      await threeRadio.scrollIntoViewIfNeeded();
       await threeRadio.click({ force: true });
-      await page.waitForTimeout(1000);
+      await page.waitForTimeout(1200);
     }
-    const coverInputs = page.locator('.article-cover input[type="file"], .cover-container input[type="file"], input[type="file"][accept*="image"]');
-    const inputCount = await coverInputs.count();
-    if (inputCount >= 3) {
-      for (let i = 0; i < 3; i++) {
-        await coverInputs.nth(i).setInputFiles(validCovers[i]);
-        await page.waitForTimeout(1500);
+
+    for (let i = 0; i < 3; i++) {
+      const addSlots = page.locator('.article-cover-add');
+      const addCount = await addSlots.count();
+      if (addCount === 0) break;
+
+      await addSlots.first().scrollIntoViewIfNeeded();
+      await addSlots.first().click({ force: true });
+      await page.waitForTimeout(1200);
+
+      const localTab = page.locator('.byte-tabs-header-title, [role="tab"], .tab-item, li').filter({ hasText: /本地上传|上传图片/ }).first();
+      if (await localTab.count() && await localTab.isVisible().catch(() => false)) {
+        await localTab.click({ force: true });
+        await page.waitForTimeout(600);
       }
-      console.log('  ✓ 已尝试提交 3 张长文三图封面（请发布前在后台复核预览）');
-      return true;
+
+      const coverInput = page.locator('.btn-upload-handle input[type="file"], .upload-handler input[type="file"], input[type="file"][accept*="image"]').first();
+      await coverInput.setInputFiles(validCovers[i]);
+      await page.waitForTimeout(2500);
+
+      const deadline = Date.now() + 18000;
+      while (Date.now() < deadline) {
+        await clickModalConfirmIfVisible(page);
+        if ((await page.locator('.article-cover-add').count()) < addCount) {
+          break;
+        }
+        await page.waitForTimeout(700);
+      }
+      await page.waitForTimeout(1000);
+      console.log(`  ✓ 已上传封面 ${i + 1}/3: ${path.basename(validCovers[i])}`);
     }
-    console.warn(`  ⚠ 未匹配到 3 个独立封面上传控件（当前 ${inputCount} 个），保留纯文本草稿供后台手动补传。`);
-    return false;
+    return (await page.locator('.article-cover-add').count()) === 0;
   } catch (err) {
-    console.warn('  ⚠ 长文封面自动上传未完成，已安全回退为纯文本草稿:', err.message);
+    console.warn('  ⚠ 长文封面自动上传未完成，已安全回退保留已填内容:', err.message);
     return false;
   }
 }
 
 async function postArticle(payloadPath) {
   const payload = JSON.parse(fs.readFileSync(payloadPath, 'utf8'));
-  const { title, body, covers = [], images = [], upload_media = false } = payload;
+  const { title, body, covers = [], images = [], upload_media = true } = payload;
 
   console.log(`\n==> [1/2] 正在自动推送今日头条深度长文: 《${title}》`);
   // 必须使用 non-headless 或正常窗口绕过 SecSDK 7050 限流
@@ -240,17 +399,23 @@ async function postArticle(payloadPath) {
     await page.waitForTimeout(2000);
 
     if (upload_media) {
+      await dismissDrawers(page);
+      await insertArticleBodyImages(page, images);
       await tryUploadArticleThreeCovers(page, covers);
     }
 
-    // 3. 等待自动保存响应
+    // 3. 触发云端草稿同步并等待响应（确保正文配图与三图封面一并落盘）
     console.log('3. 正在确认头条云端草稿同步...');
+    saveSuccess = false;
+    await titleTextarea.click();
+    await titleTextarea.press('End');
+    await titleTextarea.press('Space');
+    await page.waitForTimeout(400);
+    await titleTextarea.press('Backspace');
+
     const startTime = Date.now();
-    while (!saveSuccess && Date.now() - startTime < 15000) {
-      await page.keyboard.press('End');
-      await page.keyboard.type(' ');
-      await page.keyboard.press('Backspace');
-      await page.waitForTimeout(2000);
+    while (!saveSuccess && Date.now() - startTime < 20000) {
+      await page.waitForTimeout(1000);
     }
 
     await page.waitForTimeout(2000);

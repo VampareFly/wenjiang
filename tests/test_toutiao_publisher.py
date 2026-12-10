@@ -95,6 +95,12 @@ class TestToutiaoPublisher(unittest.TestCase):
         ret = post_to_toutiao.main([str(self.article_dir), "--dry-run"])
         self.assertEqual(ret, 0)
 
+    def test_upload_article_media_default_and_toggle(self):
+        args_default = post_to_toutiao.parse_args([str(self.article_dir)])
+        self.assertTrue(args_default.upload_article_media)
+        args_disabled = post_to_toutiao.parse_args([str(self.article_dir), "--no-upload-article-media"])
+        self.assertFalse(args_disabled.upload_article_media)
+
     def test_sanitize_weitoutiao_text_and_parse(self):
         (self.article_dir / "微头条.txt").write_text(
             "很多男士30岁后总觉得精力下降？\n\n"
