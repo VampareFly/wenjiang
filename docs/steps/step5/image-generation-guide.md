@@ -75,9 +75,18 @@ python3 scripts/validate_workflow.py skills skills.lock.json
 
 ### 2. 执行生图（Gemini 优先 ➔ GPT 兜底）
 
-#### 步骤 2A：结构化图解优先本地直出 + 摄影/动作图优先 Gemini
-- **纯文字结构化图解**（分流三卡、对比表、步骤流、节律波形）：优先运行 `python3 scripts/render_infographics.py <infographics.json> --out-dir articles/<YYYYMMDD-HHMMSS>`，3 秒直出 1920×1080 纯中文 PNG（零错字、零英文残留）。
-- **写实摄影与复杂人体动作/解剖图**：调用可调用的原生 `generate_image` 工具或 Gemini 生图通道，逐张传入 prompt 与 `AspectRatio`（如 `16:9`），保存至文章目录对应文件名。
+#### 步骤 2A：清爽医学编辑插画无字底图（Gemini 优先） + 防截断浅色无缝中文合成（V4 管线）
+- **统一插画路线（彻底告别 AI 写实人物、模板脸与悬浮假场景）**：
+  1. **人物 / 动作教学 / 生理康复机制（默认统一画风）**：由 Gemini 生成**丁香医生 × Monocle 级现代扁平矢量医学编辑插画**（纯暖米 `#F4F3EE` / 浅粉 `#FAF1EF` / 浅绿 `#F1F6F1` 底色、藏青墨线、简化亲和的统一卡通编辑风人物、真实接地墙面门框与动作/呼吸箭头，克制珊瑚红/钴蓝靶肌高亮，**绝不含任何英文或文字**）；
+  2. **营养 / 补剂 / 体检实物对比**：可采用去人物化高质感杂志微距实物对照，或同色系清爽矢量图解；
+- **防截断无接缝铁律（浅色插画全线开启 `surface: "light"` + `contain`）**：
+  - 跨比例容器（2.35:1 公众号封面、16:9 头条分屏/动作对照）必须采样插画角像素精确匹配背景色（`bg_color` / `left_bg` / `right_bg`），使用 `object-fit: contain` 完整缩放 + 独立底部文字区，确保手指、脚尖、门框、弹力带 100% 不裁切、文字不压图；
+  - Step 10 返工重绘预览图时必须输出至新版本目录（如 `preview_<date>_v2/`），避免前端同名缓存显示旧图；
+- **封面合成（`scripts/compose_cover_visuals.py`）**：
+  - **公众号 `cover.png`（2.35:1）**：默认 `magazine-left` + `surface: "light"`（右侧完整无裁切医学插画 + 左侧深墨色极简短标与数字锚点，零黑渐变、零双胶囊）；
+  - **今日头条 `toutiao-cover-1~3.png`（16:9）**：默认 `surface: "light"` 明快三连环——图 1 `toutiao-hook`、图 2 `split-compare`（浅粉/浅绿完整 `contain` 对比 + 独立底部标签带）、图 3 `toutiao-stat`（上方完整插画 + 右上勋章 + 独立底部标题带）；
+- **正文图解合成（`scripts/render_infographics.py`，1920×1080）**：
+  - 优先使用 **`callout-diagram`**（清爽医学插画 + SVG 精准圆点指示线）、**`data-bars`**（巨型核心指标 + 比例柱状图 + 时间轴）、**`photo-compare`（`surface: "light"`）**（浅粉/浅绿完整 `contain` 正反插画对照，角标置底留足间距不压脚 + 底部防代偿线）、**`macro-split`**（实物微距对照）；仅在纯分流/节律步骤时补充 `triage` / `steps` / `rhythm`。
 
 #### 步骤 2B：若 Gemini 失败，使用 `image_pipeline.py` 一键 GPT 兜底断点补跑
 - 自动切换到 GPT 渠道（`codex-cli` / `baoyu-image-gen`，并发已配置为 `2`），仅补跑缺失或比例未通过的图片：

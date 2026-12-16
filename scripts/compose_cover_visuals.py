@@ -32,7 +32,14 @@ DEFAULT_NODE_PATH = (
     PROJECT_ROOT / ".agents" / "skills" / "guizang-social-card-skill" / "node_modules"
 )
 
-SUPPORTED_MODES = ("hero-callout", "split-compare", "anatomy-spotlight")
+SUPPORTED_MODES = (
+    "hero-callout",
+    "magazine-left",
+    "toutiao-hook",
+    "toutiao-stat",
+    "split-compare",
+    "anatomy-spotlight",
+)
 
 PRESET_SIZES: dict[str, tuple[int, int]] = {
     "wechat": (1800, 766),
@@ -62,14 +69,32 @@ def _resolve_img(src: str, search_dirs: list[Path]) -> Path:
     raise FileNotFoundError(f"找不到底图文件：{src}")
 
 
-def _collect_copy(item: dict[str, Any]) -> str:
+def _collect_copy(item: dict[str, Any]) -> list[str]:
     chunks: list[str] = []
-    for k in ("kicker", "headline", "subline", "stat_badge", "left_badge", "left_label", "right_badge", "right_label", "center_tag", "bottom_bar"):
+    for k in (
+        "kicker",
+        "eyebrow",
+        "headline",
+        "headline_hl",
+        "subline",
+        "stat_badge",
+        "stat_big",
+        "stat_lbl",
+        "metric_num",
+        "metric_txt",
+        "corner_badge",
+        "left_badge",
+        "left_label",
+        "right_badge",
+        "right_label",
+        "center_tag",
+        "bottom_bar",
+    ):
         if item.get(k):
             chunks.append(str(item[k]))
     for tag in item.get("tags", []) or []:
         chunks.append(str(tag))
-    return "\n".join(chunks)
+    return chunks
 
 
 def validate_spec(spec: dict[str, Any]) -> list[str]:
@@ -153,11 +178,31 @@ def _render_split_compare(item: dict[str, Any], w: int, h: int, search_dirs: lis
     right_label = _esc(item.get("right_label", ""))
     center_tag = _esc(item.get("center_tag", "对比"))
     bottom_bar = _esc(item.get("bottom_bar", ""))
+    is_light = str(item.get("surface", "dark")).lower() == "light"
+    left_bg = _esc(item.get("left_bg", "#faf1ef"))
+    right_bg = _esc(item.get("right_bg", "#f1f6f1"))
     is_wechat = w / h > 2.0
-    label_px = 42 if is_wechat else 48
-    badge_px = 26 if is_wechat else 30
-
+    label_px = 42 if is_wechat else 52
+    badge_px = 26 if is_wechat else 32
     bar_html = f'<div class="split-bottom-bar">{bottom_bar}</div>' if bottom_bar else ""
+    if is_light:
+        return f"""
+        <div class="frame split-frame split-light" style="width:{w}px;height:{h}px;">
+          <div class="split-half split-left split-light-col" style="background:{left_bg};">
+            <div class="split-badge badge-red" style="font-size:{badge_px}px;">✕ {left_badge}</div>
+            <div class="split-light-stage"><img src="{left_uri}" /></div>
+            <div class="split-light-cap split-cap-red" style="font-size:{label_px}px;">{left_label}</div>
+          </div>
+          <div class="split-half split-right split-light-col" style="background:{right_bg};">
+            <div class="split-badge badge-green" style="font-size:{badge_px}px;">✓ {right_badge}</div>
+            <div class="split-light-stage"><img src="{right_uri}" /></div>
+            <div class="split-light-cap split-cap-green" style="font-size:{label_px}px;">{right_label}</div>
+          </div>
+          <div class="split-divider"></div>
+          <div class="split-vs">{center_tag}</div>
+          {bar_html}
+        </div>
+        """
     return f"""
     <div class="frame split-frame" style="width:{w}px;height:{h}px;">
       <div class="split-half split-left">
@@ -175,6 +220,126 @@ def _render_split_compare(item: dict[str, Any], w: int, h: int, search_dirs: lis
       <div class="split-divider"></div>
       <div class="split-vs">{center_tag}</div>
       {bar_html}
+    </div>
+    """
+
+
+def _render_magazine_left(item: dict[str, Any], w: int, h: int, search_dirs: list[Path]) -> str:
+    """Editorial magazine-left cover (dark cover photo OR seamless uncropped light-paper medical illustration)."""
+    uri = _img_to_data_uri(_resolve_img(item["image"], search_dirs))
+    obj_pos = _esc(item.get("object_position", "62% 20%"))
+    is_light = str(item.get("surface", "dark")).lower() == "light"
+    bg_color = _esc(item.get("bg_color", "#f4f3ee"))
+    eyebrow = _esc(item.get("eyebrow") or item.get("kicker") or "")
+    raw_headline = str(item.get("headline", "")).strip()
+    headline_html = "<br>".join(_esc(line) for line in raw_headline.splitlines() if line.strip())
+    accent = _esc(item.get("accent", "#ea580c"))
+    metric_num = _esc(item.get("metric_num", ""))
+    metric_txt = _esc(item.get("metric_txt", ""))
+    eyebrow_html = f'<div class="mag-eyebrow" style="color:{accent};"><span class="mag-bar" style="background:{accent};"></span>{eyebrow}</div>' if eyebrow else ""
+    metric_html = (
+        f'<div class="mag-metric"><span class="mag-metric-num" style="color:{accent};">{metric_num}</span>'
+        f'<span class="mag-metric-txt">{metric_txt}</span></div>'
+        if metric_num or metric_txt
+        else ""
+    )
+    hl_px = 86 if w / h > 2.0 else 76
+    if is_light:
+        return f"""
+        <div class="frame mag-frame mag-light" style="width:{w}px;height:{h}px;background:{bg_color};">
+          <div class="mag-light-art"><img src="{uri}" /></div>
+          <div class="mag-copy-box">
+            {eyebrow_html}
+            <div class="mag-headline" style="font-size:{hl_px}px;">{headline_html}</div>
+            {metric_html}
+          </div>
+        </div>
+        """
+    return f"""
+    <div class="frame mag-frame" style="width:{w}px;height:{h}px;">
+      <img class="bg-photo" src="{uri}" style="object-position:{obj_pos};" />
+      <div class="mag-vignette"></div>
+      <div class="mag-copy-box">
+        {eyebrow_html}
+        <div class="mag-headline" style="font-size:{hl_px}px;">{headline_html}</div>
+        {metric_html}
+      </div>
+    </div>
+    """
+
+
+def _render_toutiao_hook(item: dict[str, Any], w: int, h: int, search_dirs: list[Path]) -> str:
+    """High-CTR Toutiao Cover 1: giant two-tone bottom hook + top-left corner tag, dark or seamless uncropped light."""
+    uri = _img_to_data_uri(_resolve_img(item["image"], search_dirs))
+    obj_pos = _esc(item.get("object_position", "center 22%"))
+    is_light = str(item.get("surface", "dark")).lower() == "light"
+    bg_color = _esc(item.get("bg_color", "#f4f3ee"))
+    corner = _esc(item.get("corner_badge") or item.get("kicker") or "")
+    headline = _esc(item.get("headline", ""))
+    headline_hl = _esc(item.get("headline_hl", ""))
+    accent = _esc(item.get("accent", "#dc2626"))
+    hl_color = _esc(item.get("hl_color", "#dc2626" if is_light else "#facc15"))
+    corner_html = f'<div class="tth-corner" style="background:{accent};">{corner}</div>' if corner else ""
+    hl_span = f'<span style="color:{hl_color};">{headline_hl}</span>' if headline_hl else ""
+    total_len = len(str(item.get("headline", ""))) + len(str(item.get("headline_hl", "")))
+    title_px = 92 if total_len <= 10 else (80 if total_len <= 13 else 70)
+    if is_light:
+        return f"""
+        <div class="frame tth-light" style="width:{w}px;height:{h}px;background:{bg_color};">
+          <div class="tth-light-art"><img src="{uri}" /></div>
+          {corner_html}
+          <div class="tth-light-title" style="font-size:{title_px}px;">{headline}{hl_span}</div>
+        </div>
+        """
+    return f"""
+    <div class="frame" style="width:{w}px;height:{h}px;">
+      <img class="bg-photo" src="{uri}" style="object-position:{obj_pos};" />
+      <div class="tth-scrim"></div>
+      {corner_html}
+      <div class="tth-title" style="font-size:{title_px}px;">{headline}{hl_span}</div>
+    </div>
+    """
+
+
+def _render_toutiao_stat(item: dict[str, Any], w: int, h: int, search_dirs: list[Path]) -> str:
+    """High-CTR Toutiao Cover 3: top-right bold stat badge card + bottom giant takeaway (uncropped band on light)."""
+    uri = _img_to_data_uri(_resolve_img(item["image"], search_dirs))
+    obj_pos = _esc(item.get("object_position", "center 38%"))
+    is_light = str(item.get("surface", "dark")).lower() == "light"
+    bg_color = _esc(item.get("bg_color", "#f4f3ee"))
+    stat_big = _esc(item.get("stat_big") or item.get("stat_badge") or "")
+    stat_lbl = _esc(item.get("stat_lbl") or item.get("subline") or "")
+    headline = _esc(item.get("headline", ""))
+    headline_hl = _esc(item.get("headline_hl", ""))
+    accent = _esc(item.get("accent", "#ea580c"))
+    hl_color = _esc(item.get("hl_color", "#0f766e" if is_light else "#4ade80"))
+    stat_html = (
+        f'<div class="tts-stat-card" style="border-color:{accent};">'
+        f'  <div class="tts-stat-big" style="color:{accent};">{stat_big}</div>'
+        f'  <div class="tts-stat-lbl">{stat_lbl}</div>'
+        "</div>"
+        if stat_big
+        else ""
+    )
+    hl_span = f'<span style="color:{hl_color};">{headline_hl}</span>' if headline_hl else ""
+    total_len = len(str(item.get("headline", ""))) + len(str(item.get("headline_hl", "")))
+    title_px = 86 if total_len <= 10 else (76 if total_len <= 13 else 66)
+    if is_light:
+        return f"""
+        <div class="frame tth-light tts-light-col" style="width:{w}px;height:{h}px;background:{bg_color};">
+          <div class="tts-light-stage"><img src="{uri}" /></div>
+          {stat_html}
+          <div class="tts-light-footer">
+            <div class="tts-light-title" style="font-size:{title_px}px;">{headline}{hl_span}</div>
+          </div>
+        </div>
+        """
+    return f"""
+    <div class="frame" style="width:{w}px;height:{h}px;">
+      <img class="bg-photo" src="{uri}" style="object-position:{obj_pos};" />
+      <div class="tts-scrim"></div>
+      {stat_html}
+      <div class="tth-title" style="font-size:{title_px}px;">{headline}{hl_span}</div>
     </div>
     """
 
@@ -213,6 +378,12 @@ def build_html(spec: dict[str, Any], search_dirs: list[Path]) -> tuple[str, list
         mode = item["mode"]
         if mode == "hero-callout":
             inner = _render_hero_callout(item, w, h, search_dirs)
+        elif mode == "magazine-left":
+            inner = _render_magazine_left(item, w, h, search_dirs)
+        elif mode == "toutiao-hook":
+            inner = _render_toutiao_hook(item, w, h, search_dirs)
+        elif mode == "toutiao-stat":
+            inner = _render_toutiao_stat(item, w, h, search_dirs)
         elif mode == "split-compare":
             inner = _render_split_compare(item, w, h, search_dirs)
         else:
@@ -508,6 +679,256 @@ def build_html(spec: dict[str, Any], search_dirs: list[Path]) -> tuple[str, list
     height: 100%;
     object-fit: contain;
     display: block;
+  }}
+  /* V2 Editorial Magazine Left (WeChat 2.35:1 default) */
+  .mag-vignette {{
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(16,18,22,0.74) 0%, rgba(16,18,22,0.34) 36%, rgba(16,18,22,0.0) 62%);
+  }}
+  .mag-copy-box {{
+    position: absolute;
+    left: 92px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 720px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }}
+  .mag-eyebrow {{
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+  }}
+  .mag-bar {{
+    width: 38px;
+    height: 4px;
+    border-radius: 2px;
+    display: inline-block;
+  }}
+  .mag-headline {{
+    font-weight: 900;
+    line-height: 1.12;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    text-shadow: 0 6px 28px rgba(0,0,0,0.45);
+  }}
+  .mag-metric {{
+    display: inline-flex;
+    align-items: baseline;
+    gap: 14px;
+    padding-top: 6px;
+  }}
+  .mag-metric-num {{
+    font-size: 56px;
+    font-weight: 900;
+    line-height: 1;
+  }}
+  .mag-metric-txt {{
+    font-size: 28px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.92);
+  }}
+  /* V2 Toutiao High-CTR Hook & Stat Covers */
+  .tth-scrim {{
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.0) 44%, rgba(0,0,0,0.84) 100%);
+  }}
+  .tts-scrim {{
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.10) 42%, rgba(12,15,20,0.88) 100%);
+  }}
+  .tth-corner {{
+    position: absolute;
+    top: 36px;
+    left: 42px;
+    z-index: 3;
+    color: #ffffff;
+    font-size: 38px;
+    font-weight: 900;
+    padding: 12px 28px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.36);
+  }}
+  .tth-title {{
+    position: absolute;
+    left: 42px;
+    right: 42px;
+    bottom: 42px;
+    z-index: 3;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.08;
+    text-shadow: 0 8px 28px rgba(0,0,0,0.78);
+  }}
+  .tts-stat-card {{
+    position: absolute;
+    top: 36px;
+    right: 42px;
+    z-index: 3;
+    background: rgba(15,23,42,0.88);
+    border: 4px solid #f97316;
+    border-radius: 20px;
+    padding: 20px 32px;
+    text-align: center;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.4);
+  }}
+  .tts-stat-big {{
+    font-size: 70px;
+    font-weight: 900;
+    line-height: 1.02;
+  }}
+  .tts-stat-lbl {{
+    font-size: 28px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-top: 8px;
+  }}
+  /* Bright Light-Editorial Illustration Variants (Zero-Clipping Seamless Contain) */
+  .mag-light {{
+    background: #f4f3ee;
+  }}
+  .mag-light-art {{
+    position: absolute;
+    top: 12px;
+    right: 28px;
+    bottom: 0;
+    width: 64%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }}
+  .mag-light-art img {{
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: right bottom;
+    display: block;
+  }}
+  .mag-light .mag-headline {{
+    color: #18181b;
+    text-shadow: none;
+  }}
+  .mag-light .mag-metric-txt {{
+    color: #3f3f46;
+  }}
+  .tth-light {{
+    background: #f4f3ee;
+  }}
+  .tth-light-art {{
+    position: absolute;
+    inset: 10px 10px 0 10px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }}
+  .tth-light-art img {{
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: right bottom;
+    display: block;
+  }}
+  .tth-light-title {{
+    position: absolute;
+    left: 44px;
+    bottom: 44px;
+    z-index: 3;
+    font-weight: 900;
+    color: #18181b;
+    line-height: 1.08;
+  }}
+  .tts-light-col {{
+    display: flex;
+    flex-direction: column;
+  }}
+  .tts-light-stage {{
+    flex: 1;
+    min-height: 0;
+    padding: 16px 24px 0 12px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+  }}
+  .tts-light-stage img {{
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: left bottom;
+    display: block;
+  }}
+  .tts-light-footer {{
+    height: 136px;
+    flex-shrink: 0;
+    padding: 0 44px 12px;
+    display: flex;
+    align-items: center;
+    border-top: 2px solid rgba(24,24,27,0.08);
+    background: rgba(255,255,255,0.55);
+  }}
+  .tts-light-title {{
+    font-weight: 900;
+    color: #18181b;
+    line-height: 1.08;
+  }}
+  .tth-light .tts-stat-card {{
+    background: rgba(255,255,255,0.97);
+    box-shadow: 0 12px 28px rgba(24,24,27,0.12);
+  }}
+  .tth-light .tts-stat-lbl {{
+    color: #27272a;
+  }}
+  .split-light-col {{
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }}
+  .split-light-stage {{
+    flex: 1;
+    min-height: 0;
+    padding: 96px 14px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }}
+  .split-light-stage img {{
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }}
+  .split-light-cap {{
+    height: 112px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+  }}
+  .split-cap-red {{
+    color: #991b1b;
+    background: rgba(220,38,38,0.08);
+    border-top: 2px solid rgba(220,38,38,0.18);
+  }}
+  .split-cap-green {{
+    color: #14532d;
+    background: rgba(22,163,74,0.08);
+    border-top: 2px solid rgba(22,163,74,0.18);
+  }}
+  .split-light .split-divider {{
+    background: #dcdad3;
+  }}
+  .split-light .split-vs {{
+    background: #18181b;
+    color: #ffffff;
   }}
 </style>
 </head>

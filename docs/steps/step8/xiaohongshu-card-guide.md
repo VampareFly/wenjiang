@@ -70,9 +70,13 @@ xiaohongshu-card-check.json
 
 程序报告与实际 PNG 文件名、尺寸必须完全一致。不得手工填写通过结果来替代真实测量。
 
-## 模板化渲染工具（推荐）
+## 模板化渲染工具（推荐，V4 清爽医学插画 + 防截断引擎）
 
-可直接使用参数化渲染脚本 `scripts/render_xhs_cards.py`，支持 `midnight-bio`、`forest-ink`、`graphite-kinetic`、`warm-academic` 四套主题色系与 `cover` / `contrast` / `timeline` / `matrix` / `checklist` 五种动态版式；渲染前自动拦截主页/跨平台引流词，采用 Playwright Chrome 高视口 `clip` 截图输出精确 1080×1440 PNG，并自动写入真实 DOM 测量的 `xiaohongshu-card-check.json`：
+可直接使用参数化渲染脚本 `scripts/render_xhs_cards.py`，支持 `warm-academic`（清爽医学插画默认首选）、`forest-ink`、`midnight-bio`、`graphite-kinetic` 四套主题色系与全部动态版式：
+- **首图优先**：`cover-sticker` + `surface: "light"`（暖米底色与卡通医学插画无缝融合，`object-fit: contain` 完整展示人物手脚与脸部零截断，配合 `sticker_side: "left"` 避开主体 + 底部高对比主标，彻底告别 AI 假人与跨比例截断）；必要时先裁剪插画多余空白边距再传入；
+- **内页优先**：`data-dashboard`（双巨型数字 KPI 卡 + 彩色比例横向柱状图 + 结论条）、`photo-params` + `surface: "light"`（浅粉/浅绿完整 `contain` 正反插画对照，角标置底留足间距不压脚 + 2×2 黄金参数卡 + 警示条）；辅以 `timeline` / `checklist` / `matrix` / `contrast` 自由搭配。
+
+渲染前自动拦截主页/跨平台引流词，采用 Playwright Chrome 高视口 `clip` 截图输出精确 1080×1440 PNG，并自动写入真实 DOM 测量的 `xiaohongshu-card-check.json`：
 
 ```bash
 python3 scripts/render_xhs_cards.py --example  # 查看配置 schema

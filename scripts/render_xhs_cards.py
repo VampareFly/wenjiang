@@ -111,7 +111,19 @@ THEMES: dict[str, dict[str, str]] = {
     },
 }
 
-SUPPORTED_LAYOUTS = ("cover", "cover-poster", "cover-split", "cover-anatomy", "contrast", "timeline", "matrix", "checklist")
+SUPPORTED_LAYOUTS = (
+    "cover",
+    "cover-poster",
+    "cover-sticker",
+    "cover-split",
+    "cover-anatomy",
+    "contrast",
+    "timeline",
+    "matrix",
+    "checklist",
+    "data-dashboard",
+    "photo-params",
+)
 
 EXAMPLE_SPEC: dict[str, Any] = {
     "theme": "warm-academic",
@@ -180,7 +192,27 @@ def _collect_strings(obj: Any) -> list[str]:
         strings.append(obj)
     elif isinstance(obj, dict):
         for key, value in obj.items():
-            if key in {"src", "image", "theme", "layout"}:
+            if key in {
+                "src",
+                "image",
+                "left_image",
+                "right_image",
+                "top_image",
+                "bottom_image",
+                "theme",
+                "layout",
+                "surface",
+                "bg_color",
+                "left_bg",
+                "right_bg",
+                "sticker_side",
+                "color",
+                "accent",
+                "object_position",
+                "left_position",
+                "right_position",
+                "fill_pct",
+            }:
                 continue
             strings.extend(_collect_strings(value))
     elif isinstance(obj, list):
@@ -287,7 +319,7 @@ def _extract_page_images(page: dict[str, Any]) -> list[dict[str, str]]:
                         "caption": str(entry.get("caption", "")).strip(),
                     }
                 )
-    for k in ("top_image", "bottom_image"):
+    for k in ("top_image", "bottom_image", "left_image", "right_image"):
         val = page.get(k)
         if isinstance(val, str) and val.strip():
             result.append({"src": val.strip(), "caption": ""})
@@ -431,6 +463,98 @@ def _render_checklist_body(page: dict[str, Any]) -> str:
     return f'{lead_html}<div class="checklist-group">{"".join(rows)}</div>{prompt_html}'
 
 
+def _render_data_dashboard_body(page: dict[str, Any], t: dict[str, str]) -> str:
+    """V2 Visual data dashboard with giant dual KPIs + proportional color bars + bottom proof card."""
+    kpis = page.get("kpis", [])[:2]
+    bars = page.get("bars", [])[:5]
+    proof_title = _esc(page.get("proof_title", ""))
+    proof_body = _esc(page.get("proof_body", ""))
+    chart_title = _esc(page.get("chart_title", "核心实测变化对比"))
+
+    kpi_html = "".join(
+        '<div class="dd-kpi">'
+        f'  <div class="dd-kpi-lbl">{_esc(k.get("label", ""))}</div>'
+        f'  <div class="dd-kpi-val" style="color:{_esc(k.get("color", t["accent"]))};">{_esc(k.get("value", ""))}<span>{_esc(k.get("unit", ""))}</span></div>'
+        f'  <div class="dd-kpi-note">{_esc(k.get("note", ""))}</div>'
+        "</div>"
+        for k in kpis
+    )
+    bar_html = "".join(
+        '<div class="dd-bar-item">'
+        f'  <div class="dd-bar-top"><span>{_esc(b.get("label", ""))}</span><span style="color:{_esc(b.get("color", t["accent"]))};">{_esc(b.get("value", ""))}</span></div>'
+        f'  <div class="dd-bar-bg"><div class="dd-bar-in" style="width:{max(6, min(100, int(b.get("fill_pct", 50))))}%;background:{_esc(b.get("color", t["accent"]))};"></div></div>'
+        "</div>"
+        for b in bars
+    )
+    proof_html = (
+        '<div class="dd-proof">'
+        f'  <div class="dd-proof-t">{proof_title}</div>'
+        f'  <div class="dd-proof-p">{proof_body}</div>'
+        "</div>"
+        if proof_title or proof_body
+        else ""
+    )
+    return (
+        f'<div class="dd-hero-pair">{kpi_html}</div>'
+        '<div class="dd-chart-box">'
+        f'  <div class="dd-chart-h">{chart_title}</div>'
+        f'  {bar_html}'
+        "</div>"
+        f"{proof_html}"
+    )
+
+
+def _render_photo_params_body(page: dict[str, Any], search_dirs: list[Path], allow_missing: bool) -> str:
+    """V2 Side-by-side action photo comparison (bottom badges avoiding faces!) + 2x2 parameter cards + warning."""
+    left_uri = _resolve_image_uri(str(page.get("left_image", "")), search_dirs, allow_missing=allow_missing)
+    right_uri = _resolve_image_uri(str(page.get("right_image", "")), search_dirs, allow_missing=allow_missing)
+    left_pos = _esc(page.get("left_position", "center 20%"))
+    right_pos = _esc(page.get("right_position", "center 20%"))
+    is_light_art = str(page.get("surface", "")).lower() == "light"
+    left_bg = _esc(page.get("left_bg", "#faf1ef"))
+    right_bg = _esc(page.get("right_bg", "#f1f6f1"))
+    l_style = f' style="background:{left_bg};"' if is_light_art else ""
+    r_style = f' style="background:{right_bg};"' if is_light_art else ""
+    img_cls = "pp-img-contain" if is_light_art else ""
+    params = page.get("params", [])[:4]
+    warn = _esc(page.get("warning", ""))
+
+    params_html = "".join(
+        '<div class="pp-param-card">'
+        f'  <div class="pp-pm-k">{_esc(p.get("label", ""))}</div>'
+        f'  <div class="pp-pm-v">{"<br>".join(_esc(ln) for ln in str(p.get("value", "")).splitlines() if ln.strip())}</div>'
+        "</div>"
+        for p in params
+    )
+    warn_html = f'<div class="pp-warn">{warn}</div>' if warn else ""
+    return (
+        '<div class="pp-photos">'
+        '  <div class="pp-pbox pp-pbox-bad">'
+        f'    <div class="pp-pimg {img_cls}"{l_style}>'
+        f'      <img src="{_esc(left_uri)}" style="object-position:{left_pos};" alt="错误对照" />'
+        f'      <div class="pp-pbadge pp-bad">✕ {_esc(page.get("left_badge", "常见误区"))}</div>'
+        "    </div>"
+        '    <div class="pp-pcap">'
+        f'      <div class="pp-pcap-t pp-t-bad">{_esc(page.get("left_heading", ""))}</div>'
+        f'      <div class="pp-pcap-d">{_esc(page.get("left_detail", ""))}</div>'
+        "    </div>"
+        "  </div>"
+        '  <div class="pp-pbox pp-pbox-good">'
+        f'    <div class="pp-pimg {img_cls}"{r_style}>'
+        f'      <img src="{_esc(right_uri)}" style="object-position:{right_pos};" alt="正确对照" />'
+        f'      <div class="pp-pbadge pp-good">✓ {_esc(page.get("right_badge", "稳妥做法"))}</div>'
+        "    </div>"
+        '    <div class="pp-pcap">'
+        f'      <div class="pp-pcap-t pp-t-good">{_esc(page.get("right_heading", ""))}</div>'
+        f'      <div class="pp-pcap-d">{_esc(page.get("right_detail", ""))}</div>'
+        "    </div>"
+        "  </div>"
+        "</div>"
+        f'<div class="pp-params">{params_html}</div>'
+        f"{warn_html}"
+    )
+
+
 def build_html(
     spec: dict[str, Any],
     *,
@@ -452,6 +576,74 @@ def build_html(
         title = _esc(page.get("title", ""))
         footer_left = _esc(page.get("footer_left", brand))
         footer_right = _esc(page.get("footer_right", f"{idx:02d} / {total:02d}"))
+
+        if layout == "cover-sticker":
+            images = _extract_page_images(page)
+            uri = _resolve_image_uri(images[0]["src"], dirs, allow_missing=allow_missing_images)
+            obj_pos = _esc(page.get("object_position", "56% 24%"))
+            is_light = str(page.get("surface", "dark")).lower() == "light"
+            bg_color = _esc(page.get("bg_color", "#f4f3ee"))
+            subtitle = _esc(page.get("subtitle", ""))
+            highlight = _esc(page.get("highlight", ""))
+            sticker_top = _esc(page.get("sticker_top", ""))
+            sticker_big = _esc(page.get("sticker_big", ""))
+            stk_cls = "stk-badge stk-left" if str(page.get("sticker_side", "right")).lower() == "left" else "stk-badge"
+            sticker_html = (
+                f'<div class="{stk_cls}">'
+                f'  <div class="stk-top">{sticker_top}</div>'
+                f'  <div class="stk-big">{sticker_big}</div>'
+                "</div>"
+                if sticker_big
+                else ""
+            )
+            hl_html = f'<br><span class="stk-mark">{highlight}</span>' if highlight else ""
+            sub_html = f'<p class="stk-sub">{subtitle}</p>' if subtitle else ""
+            if is_light:
+                rendered_pages.append(
+                    f'<section class="card-page layout-cover-sticker stk-light" data-index="{idx:02d}" style="background:{bg_color};">'
+                    '  <div class="bg-layer" aria-hidden="true"></div>'
+                    f'  {sticker_html}'
+                    '  <div class="card-inner stk-light-inner">'
+                    '    <div class="content-fill stk-light-fill">'
+                    '      <div class="stk-light-stage">'
+                    f'        <img src="{_esc(uri)}" alt="封面主图" />'
+                    '      </div>'
+                    '      <div class="stk-bottom-block">'
+                    f'        <h1 class="stk-title">{title}{hl_html}</h1>'
+                    f'        {sub_html}'
+                    '      </div>'
+                    '    </div>'
+                    '    <footer class="card-footer stk-light-footer">'
+                    f'      <span class="footer-left">{footer_left}</span>'
+                    f'      <span class="footer-right">{footer_right}</span>'
+                    '    </footer>'
+                    '  </div>'
+                    "</section>"
+                )
+                continue
+            rendered_pages.append(
+                f'<section class="card-page layout-cover-sticker" data-index="{idx:02d}">'
+                '  <div class="bg-layer poster-bg-layer" aria-hidden="true">'
+                f'    <img class="poster-full-img" src="{_esc(uri)}" style="object-position:{obj_pos};" alt="封面主图" />'
+                '    <div class="stk-scrim"></div>'
+                '  </div>'
+                f'  {sticker_html}'
+                '  <div class="card-inner poster-inner">'
+                '    <div class="content-fill poster-fill">'
+                '      <div></div>'
+                '      <div class="stk-bottom-block">'
+                f'        <h1 class="stk-title">{title}{hl_html}</h1>'
+                f'        {sub_html}'
+                '      </div>'
+                '    </div>'
+                '    <footer class="card-footer poster-footer">'
+                f'      <span class="footer-left">{footer_left}</span>'
+                f'      <span class="footer-right">{footer_right}</span>'
+                '    </footer>'
+                '  </div>'
+                "</section>"
+            )
+            continue
 
         if layout == "cover-poster":
             images = _extract_page_images(page)
@@ -567,6 +759,10 @@ def build_html(
             body_html = _render_timeline_body(page)
         elif layout == "matrix":
             body_html = _render_matrix_body(page, dirs, allow_missing_images)
+        elif layout == "data-dashboard":
+            body_html = _render_data_dashboard_body(page, t)
+        elif layout == "photo-params":
+            body_html = _render_photo_params_body(page, dirs, allow_missing_images)
         else:
             body_html = _render_checklist_body(page)
 
@@ -1169,6 +1365,282 @@ def build_html(
       font-weight: 600;
       color: {t["muted"]};
       flex-shrink: 0;
+    }}
+    /* V2 cover-sticker */
+    .stk-scrim {{
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.06) 0%, rgba(0,0,0,0.0) 48%, rgba(12,14,18,0.92) 100%);
+    }}
+    .stk-badge {{
+      position: absolute;
+      right: 52px;
+      top: 96px;
+      z-index: 3;
+      background: {t["accent"]};
+      color: {t["accent_text"]};
+      padding: 20px 28px;
+      border-radius: 22px;
+      transform: rotate(3deg);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.42);
+      text-align: center;
+    }}
+    .stk-badge.stk-left {{
+      right: auto;
+      left: 52px;
+      top: 84px;
+      transform: rotate(-3deg);
+    }}
+    .stk-top {{
+      font-size: 25px;
+      font-weight: 800;
+    }}
+    .stk-big {{
+      font-size: 62px;
+      font-weight: 900;
+      line-height: 1.05;
+    }}
+    .stk-bottom-block {{
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-bottom: 12px;
+    }}
+    .stk-title {{
+      font-size: 82px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.16;
+      text-shadow: 0 8px 28px rgba(0,0,0,0.62);
+    }}
+    .stk-mark {{
+      background: {t["accent"]};
+      color: {t["accent_text"]};
+      padding: 2px 16px;
+      border-radius: 12px;
+      display: inline-block;
+      margin-top: 6px;
+    }}
+    .stk-sub {{
+      font-size: 34px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.92);
+      line-height: 1.4;
+    }}
+    .stk-light .bg-layer {{
+      background: radial-gradient(circle at 12% 88%, rgba(153, 27, 27, 0.04) 0%, transparent 48%);
+    }}
+    .stk-light-inner {{
+      padding: 40px 48px 34px;
+    }}
+    .stk-light-fill {{
+      justify-content: space-between;
+      gap: 16px;
+    }}
+    .stk-light-stage {{
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 0 0;
+    }}
+    .stk-light-stage img {{
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }}
+    .stk-light .stk-title {{
+      color: #18181b;
+      text-shadow: none;
+    }}
+    .stk-light .stk-sub {{
+      color: #3f3f46;
+    }}
+    .stk-light-footer {{
+      border-top-color: rgba(24,24,27,0.16);
+      color: #52525b;
+    }}
+    /* V2 data-dashboard */
+    .dd-hero-pair {{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }}
+    .dd-kpi {{
+      background: {t["surface"]};
+      border: 2px solid {t["border"]};
+      border-radius: 24px;
+      padding: 30px 28px;
+    }}
+    .dd-kpi-lbl {{
+      font-size: 25px;
+      color: {t["muted"]};
+      font-weight: 700;
+    }}
+    .dd-kpi-val {{
+      font-size: 80px;
+      font-weight: 900;
+      line-height: 1.05;
+      margin: 12px 0 8px;
+    }}
+    .dd-kpi-val span {{
+      font-size: 34px;
+      margin-left: 4px;
+    }}
+    .dd-kpi-note {{
+      font-size: 24px;
+      color: {t["text"]};
+      opacity: 0.88;
+      line-height: 1.4;
+    }}
+    .dd-chart-box {{
+      flex: 1;
+      background: {t["surface"]};
+      border: 2px solid {t["border"]};
+      border-radius: 26px;
+      padding: 32px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 22px;
+    }}
+    .dd-chart-h {{
+      font-size: 30px;
+      font-weight: 800;
+      color: {t["text"]};
+    }}
+    .dd-bar-item {{
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }}
+    .dd-bar-top {{
+      display: flex;
+      justify-content: space-between;
+      font-size: 25px;
+      font-weight: 700;
+      color: {t["text"]};
+    }}
+    .dd-bar-bg {{
+      height: 26px;
+      background: {t["surface_alt"]};
+      border-radius: 10px;
+      overflow: hidden;
+    }}
+    .dd-bar-in {{
+      height: 100%;
+      border-radius: 10px;
+    }}
+    .dd-proof {{
+      background: {t["ok_soft"]};
+      border: 2px solid {t["ok"]};
+      border-radius: 22px;
+      padding: 24px 30px;
+    }}
+    .dd-proof-t {{
+      font-size: 27px;
+      font-weight: 900;
+      color: {t["ok"]};
+      margin-bottom: 8px;
+    }}
+    .dd-proof-p {{
+      font-size: 24px;
+      color: {t["text"]};
+      line-height: 1.5;
+    }}
+    /* V2 photo-params */
+    .pp-photos {{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }}
+    .pp-pbox {{
+      background: {t["surface"]};
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid {t["border"]};
+    }}
+    .pp-pbox-bad {{ border-color: {t["danger"]}; }}
+    .pp-pbox-good {{ border-color: {t["ok"]}; }}
+    .pp-pimg {{
+      position: relative;
+      height: 390px;
+      overflow: hidden;
+    }}
+    .pp-pimg img {{
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }}
+    .pp-img-contain {{
+      padding: 12px 10px 64px;
+    }}
+    .pp-img-contain img {{
+      object-fit: contain;
+    }}
+    .pp-pbadge {{
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-size: 24px;
+      font-weight: 900;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    }}
+    .pp-bad {{ background: #dc2626; }}
+    .pp-good {{ background: #16a34a; }}
+    .pp-pcap {{
+      padding: 18px 20px;
+    }}
+    .pp-pcap-t {{
+      font-size: 27px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }}
+    .pp-t-bad {{ color: {t["danger"]}; }}
+    .pp-t-good {{ color: {t["ok"]}; }}
+    .pp-pcap-d {{
+      font-size: 24px;
+      color: {t["muted"]};
+      line-height: 1.4;
+    }}
+    .pp-params {{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }}
+    .pp-param-card {{
+      background: {t["surface"]};
+      border-left: 6px solid {t["accent"]};
+      border-radius: 16px;
+      padding: 16px 20px;
+    }}
+    .pp-pm-k {{
+      font-size: 24px;
+      font-weight: 800;
+      color: {t["accent"]};
+    }}
+    .pp-pm-v {{
+      font-size: 24px;
+      font-weight: 700;
+      color: {t["text"]};
+      margin-top: 4px;
+      line-height: 1.32;
+    }}
+    .pp-warn {{
+      background: {t["danger_soft"]};
+      border: 2px solid {t["danger"]};
+      border-radius: 18px;
+      padding: 16px 22px;
+      font-size: 24px;
+      color: {t["danger"]};
+      font-weight: 700;
+      line-height: 1.42;
     }}
     """
 

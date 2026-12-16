@@ -9,8 +9,10 @@ and thumbnail legibility outperform diffusion image generation.
 from __future__ import annotations
 
 import argparse
+import base64
 import html
 import json
+import mimetypes
 import os
 import subprocess
 import sys
@@ -100,7 +102,16 @@ PALETTES: dict[str, dict[str, str]] = {
     },
 }
 
-SUPPORTED_TYPES = ("triage", "compare", "steps", "rhythm")
+SUPPORTED_TYPES = (
+    "triage",
+    "compare",
+    "steps",
+    "rhythm",
+    "data-bars",
+    "photo-compare",
+    "callout-diagram",
+    "macro-split",
+)
 
 EXAMPLE_SPEC: dict[str, Any] = {
     "palette": "warm-paper",
@@ -151,19 +162,74 @@ EXAMPLE_SPEC: dict[str, Any] = {
 }
 
 
+_NON_COPY_KEYS = {
+    "output",
+    "type",
+    "palette",
+    "tone",
+    "mode",
+    "surface",
+    "image",
+    "left_image",
+    "right_image",
+    "object_position",
+    "left_position",
+    "right_position",
+    "color",
+    "accent",
+    "badge_position",
+    "left_bg",
+    "right_bg",
+    "bg",
+    "polyline",
+    "fill_pct",
+    "x",
+    "y",
+    "box_left",
+    "box_top",
+    "box_right",
+    "box_width",
+    "guide_x",
+}
+
+
 def _collect_copy_strings(obj: Any) -> list[str]:
     out: list[str] = []
     if isinstance(obj, str):
         out.append(obj)
     elif isinstance(obj, dict):
         for k, v in obj.items():
-            if k in {"output", "type", "palette", "tone", "mode"}:
+            if k in _NON_COPY_KEYS:
                 continue
             out.extend(_collect_copy_strings(v))
     elif isinstance(obj, list):
         for item in obj:
             out.extend(_collect_copy_strings(item))
     return out
+
+
+def _resolve_img_uri(src: str, search_dirs: list[Path], allow_missing: bool = False) -> str:
+    if not src:
+        return ""
+    if src.startswith("data:"):
+        return src
+    p = Path(src)
+    if p.is_absolute() and p.is_file():
+        resolved = p
+    else:
+        resolved = None
+        for base in search_dirs:
+            cand = base / src
+            if cand.is_file():
+                resolved = cand
+                break
+        if resolved is None:
+            if allow_missing:
+                return ""
+            raise FileNotFoundError(f"找不到图解配图文件：{src}")
+    mime, _ = mimetypes.guess_type(str(resolved))
+    b64 = base64.b64encode(resolved.read_bytes()).decode("ascii")
+    return f"data:{mime or 'image/png'};base64,{b64}"
 
 
 def validate_spec(spec: dict[str, Any]) -> list[str]:
@@ -307,13 +373,282 @@ def _render_rhythm(item: dict[str, Any], palette: dict[str, str]) -> str:
     return f'{svg_wave}<div class="nodes-grid">{"".join(node_cards)}</div>'
 
 
-def build_html(spec: dict[str, Any]) -> str:
+def _render_data_bars_slide(item: dict[str, Any], idx: int) -> str:
+    """V2 Magazine-grade data visualization (dark hero KPI + mini KPIs + real proportional bars + timeline)."""
+    kicker = _esc(item.get("kicker", "实测数据可视化"))
+    title = _esc(item.get("title", ""))
+    source_tag = _esc(item.get("source_tag", ""))
+    footnote = _esc(item.get("footnote", "健康科普图解 · 供日常理解与自查参考"))
+    hero = item.get("hero_kpi", {})
+    mini_kpis = item.get("mini_kpis", [])[:2]
+    bars = item.get("bars", [])[:5]
+    timeline = item.get("timeline", [])[:3]
+
+    source_html = f'<div class="db-source">{source_tag}</div>' if source_tag else ""
+    mini_html = "".join(
+        f'<div class="db-mini"><div class="db-mini-num" style="color:{_esc(m.get("color", "#0f766e"))};">{_esc(m.get("value", ""))}</div>'
+        f'<div class="db-mini-lbl">{_esc(m.get("label", ""))}</div></div>'
+        for m in mini_kpis
+    )
+    bar_rows = []
+    for b in bars:
+        pct = max(6, min(100, int(b.get("fill_pct", 50))))
+        col = _esc(b.get("color", "#ea580c"))
+        bar_rows.append(
+            '<div class="db-bar-row">'
+            f'  <div class="db-bar-lbl">{_esc(b.get("label", ""))}</div>'
+            f'  <div class="db-bar-track"><div class="db-bar-fill" style="width:{pct}%;background:{col};"></div></div>'
+            f'  <div class="db-bar-val" style="color:{col};">{_esc(b.get("value", ""))}</div>'
+            "</div>"
+        )
+    tl_html = ""
+    if timeline:
+        steps = "".join(
+            '<div class="db-tl-step">'
+            f'  <div class="db-tl-badge">{_esc(t.get("badge", ""))}</div>'
+            f'  <div class="db-tl-main">{_esc(t.get("heading", ""))}</div>'
+            f'  <div class="db-tl-sub">{_esc(t.get("detail", ""))}</div>'
+            "</div>"
+            for t in timeline
+        )
+        tl_html = f'<div class="db-timeline">{steps}</div>'
+
+    return (
+        f'<section class="slide layout-data-bars" data-output="{_esc(item["output"])}" data-index="{idx}">'
+        '  <div class="slide-inner db-inner">'
+        '    <div class="db-top-bar">'
+        '      <div>'
+        f'        <div class="db-kicker">{kicker}</div>'
+        f'        <h1 class="db-h1">{title}</h1>'
+        "      </div>"
+        f"      {source_html}"
+        "    </div>"
+        '    <div class="db-main-grid">'
+        '      <div class="db-left-col">'
+        '        <div class="db-hero-kpi">'
+        f'          <div class="db-kpi-tag">{_esc(hero.get("label", ""))}</div>'
+        f'          <div class="db-kpi-num">{_esc(hero.get("value", ""))}<span>{_esc(hero.get("unit", ""))}</span></div>'
+        f'          <div class="db-kpi-desc">{_esc(hero.get("desc", ""))}</div>'
+        "        </div>"
+        f'        <div class="db-sub-kpis">{mini_html}</div>'
+        "      </div>"
+        '      <div class="db-right-col">'
+        '        <div class="db-chart-card">'
+        '          <div>'
+        f'            <div class="db-chart-title">{_esc(item.get("chart_title", "核心指标变化对比"))}</div>'
+        f'            <div class="db-chart-sub">{_esc(item.get("chart_sub", ""))}</div>'
+        "          </div>"
+        f'          <div class="db-bars">{"".join(bar_rows)}</div>'
+        "        </div>"
+        f"        {tl_html}"
+        "      </div>"
+        "    </div>"
+        f'    <footer class="db-footer"><span>{footnote}</span><span>循证科普图解</span></footer>'
+        "  </div>"
+        "</section>"
+    )
+
+
+def _render_photo_compare_slide(item: dict[str, Any], idx: int, search_dirs: list[Path], allow_missing: bool) -> str:
+    """V2 Real action photo comparison (wrong vs right) + bottom guardrail strip."""
+    left_uri = _resolve_img_uri(str(item.get("left_image", "")), search_dirs, allow_missing)
+    right_uri = _resolve_img_uri(str(item.get("right_image", "")), search_dirs, allow_missing)
+    left_pos = _esc(item.get("left_position", "center 20%"))
+    right_pos = _esc(item.get("right_position", "center 20%"))
+    kicker = _esc(item.get("kicker", "动作标尺与防伤底线"))
+    title = _esc(item.get("title", ""))
+    pill = _esc(item.get("pill", ""))
+    badge_pos = str(item.get("badge_position", "bottom-left"))
+    badge_cls = "pc-badge-bottom" if badge_pos == "bottom-left" else "pc-badge-top"
+    is_light = str(item.get("surface", "dark")).lower() == "light"
+    left_bg = _esc(item.get("left_bg", "#faf1ef"))
+    right_bg = _esc(item.get("right_bg", "#f1f6f1"))
+    slide_cls = "slide layout-photo-compare pc-light" if is_light else "slide layout-photo-compare"
+    bad_title_col = "#b91c1c" if is_light else "#fca5a5"
+    good_title_col = "#15803d" if is_light else "#86efac"
+    left_wrap_style = f' style="background:{left_bg};"' if is_light else ""
+    right_wrap_style = f' style="background:{right_bg};"' if is_light else ""
+    rules = item.get("rules", [])[:4]
+    rules_html = "".join(
+        '<div class="pc-rule">'
+        f'  <div class="pc-rule-num">{_esc(r.get("label", ""))}</div>'
+        f'  <div class="pc-rule-txt">{_esc(r.get("text", ""))}</div>'
+        "</div>"
+        for r in rules
+    )
+    pill_html = f'<div class="pc-pill">{pill}</div>' if pill else ""
+    return (
+        f'<section class="{slide_cls}" data-output="{_esc(item["output"])}" data-index="{idx}">'
+        '  <div class="slide-inner pc-inner">'
+        '    <div class="pc-header">'
+        '      <div>'
+        f'        <div class="pc-kicker">{kicker}</div>'
+        f'        <h1 class="pc-h1">{title}</h1>'
+        "      </div>"
+        f"      {pill_html}"
+        "    </div>"
+        '    <div class="pc-grid">'
+        '      <div class="pc-panel pc-panel-bad">'
+        f'        <div class="pc-photo-wrap"{left_wrap_style}>'
+        f'          <img src="{_esc(left_uri)}" style="object-position:{left_pos};" />'
+        f'          <div class="pc-badge pc-badge-bad {badge_cls}">✕ {_esc(item.get("left_badge", "常见误区"))}</div>'
+        "        </div>"
+        '        <div class="pc-panel-body">'
+        f'          <div class="pc-pt" style="color:{bad_title_col};">{_esc(item.get("left_heading", ""))}</div>'
+        f'          <div class="pc-pd">{_esc(item.get("left_detail", ""))}</div>'
+        "        </div>"
+        "      </div>"
+        '      <div class="pc-panel pc-panel-good">'
+        f'        <div class="pc-photo-wrap"{right_wrap_style}>'
+        f'          <img src="{_esc(right_uri)}" style="object-position:{right_pos};" />'
+        f'          <div class="pc-badge pc-badge-good {badge_cls}">✓ {_esc(item.get("right_badge", "稳妥做法"))}</div>'
+        "        </div>"
+        '        <div class="pc-panel-body">'
+        f'          <div class="pc-pt" style="color:{good_title_col};">{_esc(item.get("right_heading", ""))}</div>'
+        f'          <div class="pc-pd">{_esc(item.get("right_detail", ""))}</div>'
+        "        </div>"
+        "      </div>"
+        "    </div>"
+        f'    <div class="pc-rules" style="grid-template-columns:repeat({max(2, len(rules))}, 1fr);">{rules_html}</div>'
+        "  </div>"
+        "</section>"
+    )
+
+
+def _render_callout_diagram_slide(item: dict[str, Any], idx: int, search_dirs: list[Path], allow_missing: bool) -> str:
+    """V3 Studio anatomy or BioRender-style medical cross-section with precision SVG callout pointers."""
+    bg_uri = _resolve_img_uri(str(item.get("image", "")), search_dirs, allow_missing)
+    bg_color = _esc(item.get("bg", "#f7f6f2"))
+    title = _esc(item.get("title", ""))
+    title_hl = _esc(item.get("title_hl", ""))
+    hl_color = _esc(item.get("accent", "#0f766e"))
+    tag = _esc(item.get("tag", ""))
+    bottom_main = _esc(item.get("bottom_main", ""))
+    bottom_sub = _esc(item.get("bottom_sub", "医学科普示意 · 不替代临床诊疗"))
+
+    svg_parts: list[str] = []
+    guide_x = item.get("guide_x")
+    if guide_x is not None:
+        gx = int(guide_x)
+        svg_parts.append(
+            f'<line x1="{gx}" y1="60" x2="{gx}" y2="1020" stroke="{hl_color}" stroke-width="5" stroke-dasharray="14 10" opacity="0.9"/>'
+        )
+    cards_html: list[str] = []
+    for c in item.get("callouts", [])[:6]:
+        ccol = _esc(c.get("color", hl_color))
+        if "x" in c and "y" in c:
+            cx, cy = int(c["x"]), int(c["y"])
+            svg_parts.append(f'<circle cx="{cx}" cy="{cy}" r="11" fill="{ccol}" stroke="#ffffff" stroke-width="4"/>')
+        if c.get("polyline"):
+            svg_parts.append(
+                f'<polyline points="{_esc(c["polyline"])}" fill="none" stroke="{ccol}" stroke-width="4"/>'
+            )
+        pos_css = []
+        if "box_left" in c:
+            pos_css.append(f'left:{int(c["box_left"])}px;')
+        if "box_right" in c:
+            pos_css.append(f'right:{int(c["box_right"])}px;')
+        if "box_top" in c:
+            pos_css.append(f'top:{int(c["box_top"])}px;')
+        pos_css.append(f'width:{int(c.get("box_width", 470))}px;')
+        ckicker = _esc(c.get("kicker", ""))
+        ck_html = f'<div class="cd-ck" style="color:{ccol};">{ckicker}</div>' if ckicker else ""
+        cards_html.append(
+            f'<div class="cd-card" style="{"".join(pos_css)}border-top:6px solid {ccol};">'
+            f"  {ck_html}"
+            f'  <div class="cd-ct">{_esc(c.get("heading", ""))}</div>'
+            f'  <div class="cd-cb">{_esc(c.get("detail", ""))}</div>'
+            "</div>"
+        )
+
+    title_hl_html = f'<span style="color:{hl_color};">{title_hl}</span>' if title_hl else ""
+    tag_html = f'<div class="cd-tag">{tag}</div>' if tag else ""
+    bottom_html = (
+        '<div class="cd-bottom">'
+        f'  <div class="cd-bb-main">{bottom_main}</div>'
+        f'  <div class="cd-bb-sub">{bottom_sub}</div>'
+        "</div>"
+        if bottom_main
+        else ""
+    )
+    return (
+        f'<section class="slide layout-callout-diagram" data-output="{_esc(item["output"])}" data-index="{idx}" style="background:{bg_color};">'
+        f'  <img class="cd-bg" src="{_esc(bg_uri)}" />'
+        f'  <svg class="cd-svg" viewBox="0 0 1920 1080">{"".join(svg_parts)}</svg>'
+        '  <div class="cd-header">'
+        f'    <h1 class="cd-h1">{title}{title_hl_html}</h1>'
+        f"    {tag_html}"
+        "  </div>"
+        f'  {"".join(cards_html)}'
+        f"  {bottom_html}"
+        "</section>"
+    )
+
+
+def _render_macro_split_slide(item: dict[str, Any], idx: int, search_dirs: list[Path], allow_missing: bool) -> str:
+    """V3 Non-person luxury macro dosage/food split comparison."""
+    bg_uri = _resolve_img_uri(str(item.get("image", "")), search_dirs, allow_missing)
+    kicker = _esc(item.get("kicker", "实物分层对照"))
+    title = _esc(item.get("title", ""))
+    pill = _esc(item.get("pill", ""))
+    left = item.get("left", {})
+    right = item.get("right", {})
+    pill_html = f'<div class="ms-pill">{pill}</div>' if pill else ""
+    return (
+        f'<section class="slide layout-macro-split" data-output="{_esc(item["output"])}" data-index="{idx}">'
+        f'  <img class="ms-bg" src="{_esc(bg_uri)}" />'
+        '  <div class="ms-top-scrim"></div>'
+        '  <div class="ms-bot-scrim"></div>'
+        '  <div class="ms-divider"></div>'
+        '  <div class="ms-header">'
+        '    <div>'
+        f'      <div class="ms-kicker">{kicker}</div>'
+        f'      <h1 class="ms-h1">{title}</h1>'
+        "    </div>"
+        f"    {pill_html}"
+        "  </div>"
+        f'  <div class="ms-badge ms-left-b">{_esc(left.get("badge", ""))}</div>'
+        f'  <div class="ms-badge ms-right-b">{_esc(right.get("badge", ""))}</div>'
+        '  <div class="ms-bottom-grid">'
+        '    <div class="ms-box" style="border-left:7px solid #14b8a6;">'
+        f'      <div class="ms-bt" style="color:#5eead4;">{_esc(left.get("heading", ""))}</div>'
+        f'      <div class="ms-bd">{_esc(left.get("detail", ""))}</div>'
+        "    </div>"
+        '    <div class="ms-box" style="border-left:7px solid #f97316;">'
+        f'      <div class="ms-bt" style="color:#fdba74;">{_esc(right.get("heading", ""))}</div>'
+        f'      <div class="ms-bd">{_esc(right.get("detail", ""))}</div>'
+        "    </div>"
+        "  </div>"
+        "</section>"
+    )
+
+
+def build_html(
+    spec: dict[str, Any],
+    *,
+    search_dirs: list[Path] | None = None,
+    allow_missing_images: bool = False,
+) -> str:
     palette_id = spec.get("palette", "warm-paper")
     p = PALETTES[palette_id]
+    dirs = search_dirs or [PROJECT_ROOT]
     slides: list[str] = []
 
     for idx, item in enumerate(spec.get("items", []), start=1):
         kind = item["type"]
+        if kind == "data-bars":
+            slides.append(_render_data_bars_slide(item, idx))
+            continue
+        if kind == "photo-compare":
+            slides.append(_render_photo_compare_slide(item, idx, dirs, allow_missing_images))
+            continue
+        if kind == "callout-diagram":
+            slides.append(_render_callout_diagram_slide(item, idx, dirs, allow_missing_images))
+            continue
+        if kind == "macro-split":
+            slides.append(_render_macro_split_slide(item, idx, dirs, allow_missing_images))
+            continue
+
         kicker = _esc(item.get("kicker", ""))
         title = _esc(item.get("title", ""))
         footnote = _esc(item.get("footnote", "健康科普图解 · 供日常理解与自查参考"))
@@ -501,16 +836,19 @@ def build_html(spec: dict[str, Any]) -> str:
       color: {p["accent"]};
     }}
     .step-badge {{
-      width: 82px;
-      height: 82px;
+      min-width: 82px;
+      width: fit-content;
+      height: 76px;
+      padding: 0 24px;
       border-radius: 20px;
       background: {p["accent"]};
       color: #ffffff;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 36px;
+      font-size: 34px;
       font-weight: 900;
+      white-space: nowrap;
     }}
     .step-detail {{
       font-size: 30px;
@@ -559,6 +897,109 @@ def build_html(spec: dict[str, Any]) -> str:
       font-weight: 600;
       color: {p["muted"]};
     }}
+    /* V2 data-bars */
+    .layout-data-bars {{ background: #f6f4ef; color: #18181b; }}
+    .db-inner {{ padding: 60px 78px 48px; gap: 28px; }}
+    .db-top-bar {{ display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #18181b; padding-bottom: 22px; }}
+    .db-kicker {{ font-size: 24px; font-weight: 800; color: #ea580c; letter-spacing: 0.1em; margin-bottom: 8px; }}
+    .db-h1 {{ font-size: 54px; font-weight: 900; color: #18181b; letter-spacing: -0.02em; }}
+    .db-source {{ background: #18181b; color: #f6f4ef; font-size: 22px; font-weight: 700; padding: 12px 24px; border-radius: 999px; white-space: nowrap; }}
+    .db-main-grid {{ display: grid; grid-template-columns: 580px 1fr; gap: 44px; flex: 1; min-height: 0; }}
+    .db-left-col {{ display: flex; flex-direction: column; gap: 22px; }}
+    .db-hero-kpi {{ flex: 1; background: #18181b; color: #ffffff; border-radius: 28px; padding: 38px 40px; display: flex; flex-direction: column; justify-content: space-between; }}
+    .db-kpi-tag {{ font-size: 24px; color: #fb923c; font-weight: 700; }}
+    .db-kpi-num {{ font-size: 112px; font-weight: 900; color: #ffffff; line-height: 1; letter-spacing: -0.03em; }}
+    .db-kpi-num span {{ font-size: 44px; color: #fb923c; margin-left: 6px; }}
+    .db-kpi-desc {{ font-size: 24px; color: #d4d4d8; line-height: 1.5; }}
+    .db-sub-kpis {{ display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }}
+    .db-mini {{ background: #ffffff; border: 2px solid #e4e2dc; border-radius: 22px; padding: 24px 26px; }}
+    .db-mini-num {{ font-size: 52px; font-weight: 900; line-height: 1.1; }}
+    .db-mini-lbl {{ font-size: 21px; color: #52525b; font-weight: 600; margin-top: 8px; }}
+    .db-right-col {{ display: flex; flex-direction: column; gap: 24px; }}
+    .db-chart-card {{ flex: 1; background: #ffffff; border: 2px solid #e4e2dc; border-radius: 28px; padding: 34px 42px; display: flex; flex-direction: column; justify-content: space-between; }}
+    .db-chart-title {{ font-size: 32px; font-weight: 800; color: #18181b; }}
+    .db-chart-sub {{ font-size: 21px; color: #71717a; margin-top: 6px; }}
+    .db-bars {{ display: flex; flex-direction: column; gap: 24px; margin-top: 18px; }}
+    .db-bar-row {{ display: grid; grid-template-columns: 230px 1fr 130px; align-items: center; gap: 20px; }}
+    .db-bar-lbl {{ font-size: 26px; font-weight: 700; color: #27272a; }}
+    .db-bar-track {{ height: 38px; background: #f1efe9; border-radius: 12px; overflow: hidden; }}
+    .db-bar-fill {{ height: 100%; border-radius: 12px; }}
+    .db-bar-val {{ font-size: 32px; font-weight: 900; text-align: right; }}
+    .db-timeline {{ background: #fff7ed; border: 2px solid #fed7aa; border-radius: 24px; padding: 24px 34px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }}
+    .db-tl-step {{ display: flex; flex-direction: column; gap: 6px; }}
+    .db-tl-badge {{ font-size: 20px; font-weight: 800; color: #c2410c; }}
+    .db-tl-main {{ font-size: 25px; font-weight: 800; color: #18181b; }}
+    .db-tl-sub {{ font-size: 20px; color: #52525b; }}
+    .db-footer {{ display: flex; justify-content: space-between; font-size: 21px; color: #71717a; font-weight: 600; }}
+    /* V2 photo-compare */
+    .layout-photo-compare {{ background: #141619; color: #ffffff; }}
+    .pc-inner {{ padding: 52px 70px 44px; gap: 26px; }}
+    .pc-header {{ display: flex; justify-content: space-between; align-items: flex-end; }}
+    .pc-kicker {{ font-size: 24px; font-weight: 800; color: #f97316; letter-spacing: 0.08em; margin-bottom: 6px; }}
+    .pc-h1 {{ font-size: 50px; font-weight: 900; color: #ffffff; }}
+    .pc-pill {{ background: #27272a; border: 1.5px solid #3f3f46; color: #e4e4e7; font-size: 22px; font-weight: 700; padding: 12px 24px; border-radius: 999px; white-space: nowrap; }}
+    .pc-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 34px; flex: 1; min-height: 0; }}
+    .pc-panel {{ background: #1e2126; border-radius: 26px; overflow: hidden; display: flex; flex-direction: column; border: 2px solid #2e333b; }}
+    .pc-panel-bad {{ border-color: rgba(220,38,38,0.52); }}
+    .pc-panel-good {{ border-color: rgba(22,163,74,0.55); }}
+    .pc-photo-wrap {{ position: relative; height: 505px; overflow: hidden; }}
+    .pc-photo-wrap img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
+    .pc-badge {{ position: absolute; left: 24px; padding: 10px 24px; border-radius: 12px; font-size: 28px; font-weight: 900; color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.35); }}
+    .pc-badge-top {{ top: 22px; }}
+    .pc-badge-bottom {{ bottom: 20px; }}
+    .pc-badge-bad {{ background: #dc2626; }}
+    .pc-badge-good {{ background: #16a34a; }}
+    .pc-panel-body {{ padding: 24px 30px; display: flex; flex-direction: column; gap: 12px; flex: 1; justify-content: center; }}
+    .pc-pt {{ font-size: 32px; font-weight: 800; }}
+    .pc-pd {{ font-size: 23px; color: #cbd5e1; line-height: 1.48; }}
+    .pc-rules {{ display: grid; gap: 20px; }}
+    .pc-rule {{ background: #20242a; border-left: 6px solid #f97316; border-radius: 14px; padding: 16px 22px; }}
+    .pc-rule-num {{ font-size: 20px; font-weight: 800; color: #fb923c; }}
+    .pc-rule-txt {{ font-size: 22px; font-weight: 700; color: #f8fafc; margin-top: 4px; }}
+    /* V4 Bright Light-Paper Photo Compare (for Dingxiang-style medical illustrations) */
+    .pc-light {{ background: #f6f4ef; color: #18181b; }}
+    .pc-light .pc-kicker {{ color: #ea580c; }}
+    .pc-light .pc-h1 {{ color: #18181b; }}
+    .pc-light .pc-pill {{ background: #18181b; border-color: #18181b; color: #fafaf9; }}
+    .pc-light .pc-panel {{ background: #ffffff; border: 2px solid #e4e2dc; box-shadow: 0 10px 26px rgba(24,24,27,0.05); }}
+    .pc-light .pc-panel-bad {{ border-color: #fca5a5; }}
+    .pc-light .pc-panel-good {{ border-color: #86efac; }}
+    .pc-light .pc-photo-wrap {{ padding: 12px 16px 76px; }}
+    .pc-light .pc-photo-wrap img {{ object-fit: contain; }}
+    .pc-light .pc-pd {{ color: #52525b; }}
+    .pc-light .pc-rule {{ background: #ffffff; border: 1.5px solid #e4e2dc; border-left: 6px solid #ea580c; }}
+    .pc-light .pc-rule-num {{ color: #c2410c; }}
+    .pc-light .pc-rule-txt {{ color: #18181b; }}
+    /* V3 callout-diagram */
+    .cd-bg {{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }}
+    .cd-svg {{ position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; z-index: 2; }}
+    .cd-header {{ position: absolute; top: 42px; left: 72px; right: 72px; z-index: 3; display: flex; justify-content: space-between; align-items: center; }}
+    .cd-h1 {{ font-size: 48px; font-weight: 900; color: #1c1917; }}
+    .cd-tag {{ background: rgba(231,229,224,0.92); color: #44403c; font-size: 22px; font-weight: 800; padding: 10px 24px; border-radius: 999px; }}
+    .cd-card {{ position: absolute; z-index: 3; background: rgba(255,255,255,0.93); border: 2px solid #e7e5e0; border-radius: 20px; padding: 20px 24px; box-shadow: 0 10px 24px rgba(28,25,23,0.07); }}
+    .cd-ck {{ font-size: 20px; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 6px; }}
+    .cd-ct {{ font-size: 28px; font-weight: 900; color: #1c1917; margin-bottom: 6px; }}
+    .cd-cb {{ font-size: 21px; color: #57534e; line-height: 1.48; font-weight: 500; }}
+    .cd-bottom {{ position: absolute; left: 72px; right: 72px; bottom: 38px; z-index: 3; background: #1c1917; color: #fafaf9; border-radius: 18px; padding: 20px 34px; display: flex; justify-content: space-between; align-items: center; }}
+    .cd-bb-main {{ font-size: 24px; font-weight: 700; }}
+    .cd-bb-sub {{ font-size: 20px; color: #a8a29e; }}
+    /* V3 macro-split */
+    .layout-macro-split {{ background: #1e2124; color: #ffffff; }}
+    .ms-bg {{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }}
+    .ms-top-scrim {{ position: absolute; top: 0; left: 0; right: 0; height: 290px; background: linear-gradient(180deg, rgba(16,18,21,0.88) 0%, rgba(16,18,21,0.45) 65%, rgba(16,18,21,0) 100%); }}
+    .ms-bot-scrim {{ position: absolute; bottom: 0; left: 0; right: 0; height: 260px; background: linear-gradient(0deg, rgba(16,18,21,0.92) 0%, rgba(16,18,21,0.5) 68%, rgba(16,18,21,0) 100%); }}
+    .ms-divider {{ position: absolute; left: 50%; top: 205px; bottom: 185px; width: 3px; background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,0.45), rgba(255,255,255,0)); }}
+    .ms-header {{ position: absolute; top: 44px; left: 72px; right: 72px; z-index: 3; display: flex; justify-content: space-between; align-items: flex-end; }}
+    .ms-kicker {{ font-size: 24px; font-weight: 800; color: #38bdf8; letter-spacing: 0.1em; margin-bottom: 8px; }}
+    .ms-h1 {{ font-size: 54px; font-weight: 900; color: #ffffff; }}
+    .ms-pill {{ background: rgba(255,255,255,0.12); border: 1.5px solid rgba(255,255,255,0.28); color: #f4f4f5; font-size: 22px; font-weight: 700; padding: 12px 24px; border-radius: 999px; white-space: nowrap; }}
+    .ms-badge {{ position: absolute; top: 215px; z-index: 3; padding: 12px 28px; border-radius: 14px; font-size: 32px; font-weight: 900; color: #ffffff; }}
+    .ms-left-b {{ left: 72px; background: #0f766e; }}
+    .ms-right-b {{ left: 1015px; background: #ea580c; }}
+    .ms-bottom-grid {{ position: absolute; left: 72px; right: 72px; bottom: 42px; z-index: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }}
+    .ms-box {{ background: rgba(24,27,31,0.88); border: 1.5px solid rgba(255,255,255,0.16); border-radius: 20px; padding: 24px 30px; }}
+    .ms-bt {{ font-size: 29px; font-weight: 900; margin-bottom: 8px; }}
+    .ms-bd {{ font-size: 22px; color: #e4e4e7; line-height: 1.5; }}
     """
 
     return (
@@ -635,7 +1076,12 @@ const path = require('path');
 """
 
 
-def render_infographics(spec: dict[str, Any], out_dir: Path) -> list[dict[str, Any]]:
+def render_infographics(
+    spec: dict[str, Any],
+    out_dir: Path,
+    *,
+    search_dirs: list[Path] | None = None,
+) -> list[dict[str, Any]]:
     """Render all 16:9 infographic slides in spec to out_dir."""
     errors = validate_spec(spec)
     if errors:
@@ -643,7 +1089,11 @@ def render_infographics(spec: dict[str, Any], out_dir: Path) -> list[dict[str, A
 
     out_dir = out_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-    html_doc = build_html(spec)
+    dirs = list(search_dirs or [])
+    for candidate in (out_dir, PROJECT_ROOT):
+        if candidate not in dirs:
+            dirs.append(candidate)
+    html_doc = build_html(spec, search_dirs=dirs)
 
     env = os.environ.copy()
     existing_np = env.get("NODE_PATH", "")
@@ -695,13 +1145,13 @@ def main(argv: list[str] | None = None) -> int:
             for err in errors:
                 print(f"ERROR: {err}", file=sys.stderr)
             return 1
-        build_html(spec)
+        build_html(spec, search_dirs=[args.spec.parent.resolve(), PROJECT_ROOT], allow_missing_images=True)
         print("OK")
         return 0
 
     out_dir = (args.out_dir or args.spec.parent).resolve()
     try:
-        results = render_infographics(spec, out_dir)
+        results = render_infographics(spec, out_dir, search_dirs=[out_dir, args.spec.parent.resolve(), PROJECT_ROOT])
     except (ValueError, RuntimeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
