@@ -67,6 +67,20 @@ class TestToutiaoPublisher(unittest.TestCase):
         self.assertNotIn("## 标题候选", result["body"])
         self.assertTrue(result["body"].startswith("很多人以为"))
 
+    def test_parse_toutiao_article_strips_blockquote_candidates(self):
+        (self.article_dir / "今日头条文章.md").write_text(
+            "# 男士突然尿急总憋不住？先坐下缓呼吸\n\n"
+            "> **标题候选（三段式，均≤30字）**\n"
+            "> 1. 男士突然尿急总憋不住？先坐下缓呼吸\n"
+            "> 2. 候选二\n\n"
+            "不少中年男性都有过这种窘迫。\n",
+            encoding="utf-8",
+        )
+        result = post_to_toutiao.parse_toutiao_article(self.article_dir)
+        self.assertEqual(result["title"], "男士突然尿急总憋不住？先坐下缓呼吸")
+        self.assertNotIn("标题候选", result["body"])
+        self.assertTrue(result["body"].startswith("不少中年男性"))
+
     def test_parse_weitoutiao(self):
         result = post_to_toutiao.parse_weitoutiao(self.article_dir)
         self.assertTrue(result["length"] > 100)

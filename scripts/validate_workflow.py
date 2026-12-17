@@ -755,22 +755,27 @@ def validate_toutiao_article(article_dir: Path | str) -> list[str]:
                 f"今日头条文章包含高限流风险词（易触发审核限流/零阅读）：{term}，"
                 "建议改用盆底肌、排尿顺畅度、血管微循环或精力状态等克制医学表述"
             )
-    if "标题候选" not in text and "候选标题" not in text:
-        errors.append("今日头条文章需包含三段式标题候选")
-
-    # 校验主标题长度不超过 30 字
+    # 校验主标题存在且长度不超过 30 字（单一定稿主标题即可，无需多条标题候选）
     h1_match = re.search(r"^#\s+(.+)$", text, re.MULTILINE)
-    if h1_match:
+    if not h1_match:
+        errors.append("今日头条文章缺少主标题（# 标题）")
+    else:
         main_title = h1_match.group(1).strip().strip("《》")
         if len(main_title) > 30:
             errors.append(f"今日头条主标题超过 30 字（当前为 {len(main_title)} 字）：{main_title}")
 
-    # 校验标题候选长度均不超过 30 字
-    cand_lines = re.findall(r"(?:^|\n)\s*(?:>\s*)?(?:[1-9]\.|\d+、)\s*《?([^》\r\n]+)》?", text)
-    for cand in cand_lines:
-        cand_clean = cand.strip().strip("《》")
-        if len(cand_clean) > 30:
-            errors.append(f"今日头条标题候选超过 30 字（当前为 {len(cand_clean)} 字）：{cand_clean}")
+    # 若历史文稿仍附带标题候选区，仅校验候选区内的条目不超过 30 字
+    cand_sec = re.search(
+        r"(?:^|\n)(?:##+\s*|>\s*\*\*)(?:标题候选|候选标题)[^\n]*\n(.*?)(?=\n##+\s+|\Z)",
+        text,
+        re.DOTALL,
+    )
+    if cand_sec:
+        cand_lines = re.findall(r"(?:^|\n)\s*(?:>\s*)?(?:[1-9]\.|\d+、)\s*《?([^》\r\n]+)》?", cand_sec.group(1))
+        for cand in cand_lines:
+            cand_clean = cand.strip().strip("《》*")
+            if len(cand_clean) > 30:
+                errors.append(f"今日头条标题候选超过 30 字（当前为 {len(cand_clean)} 字）：{cand_clean}")
     return errors
 
 

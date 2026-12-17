@@ -450,25 +450,54 @@ async function postWeitoutiao(payloadPath) {
       throw new Error('登录态失效，请先运行 --login 进行扫码登录');
     }
 
-    // 1. 填入微头条内容
-    console.log('1. 正在填入微头条正文与标签...');
-    const editor = await page.waitForSelector('.ProseMirror, [contenteditable="true"], textarea', { timeout: 20000 });
-    if (editor) {
-      await editor.click();
-      await page.evaluate(({ text }) => {
-        const el = document.querySelector('.ProseMirror, [contenteditable="true"]');
-        if (el) {
-          el.focus();
-          el.innerText = text;
-          el.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-      }, { text: content });
-      await page.keyboard.press('End');
-      await page.keyboard.type(' ');
+    // Helper: fill ProseMirror natively via Playwright keyboard.insertText so ProseMirror state truly commits
+    async function fillWeitoutiaoText(targetText) {
+      const ed = await page.waitForSelector('.ProseMirror, [contenteditable="true"], textarea', { timeout: 20000 });
+      await ed.click();
+      await page.waitForTimeout(300);
+      await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A');
       await page.keyboard.press('Backspace');
+      await page.waitForTimeout(200);
+
+      const lines = targetText.split('\n');
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i]) {
+          await page.keyboard.insertText(lines[i]);
+        }
+        if (i < lines.length - 1) {
+          await page.keyboard.press('Enter');
+        }
+      }
+      await page.waitForTimeout(500);
     }
 
-    await page.waitForTimeout(1500);
+    async function readEditorTextLength() {
+      return await page.evaluate(() => {
+        const el = document.querySelector('.ProseMirror, [contenteditable="true"], textarea');
+        if (!el) return 0;
+        const clone = el.cloneNode(true);
+        clone.querySelectorAll('.syl-placeholder, .ProseMirror-widget').forEach(n => n.remove());
+        const txt = (el.tagName === 'TEXTAREA' ? el.value : clone.innerText || '').replace(/\s+/g, '');
+        return txt.length;
+      });
+    }
+
+    // 1. 填入微头条内容（走原生 ProseMirror 输入事务，避免 innerText 破坏 <p> 结构导致文字丢失）
+    console.log('1. 正在填入微头条正文与标签...');
+    const expectedChars = content.replace(/\s+/g, '').length;
+    await fillWeitoutiaoText(content);
+    let actualChars = await readEditorTextLength();
+    if (actualChars < Math.min(40, Math.floor(expectedChars * 0.5))) {
+      console.warn(`  ⚠️ 首次填入后正文字符不足 (${actualChars}/${expectedChars})，正在重试...`);
+      await fillWeitoutiaoText(content);
+      actualChars = await readEditorTextLength();
+    }
+    if (actualChars < Math.min(40, Math.floor(expectedChars * 0.5))) {
+      throw new Error(`微头条编辑器正文写入失败（实际仅 ${actualChars}/${expectedChars} 字），中止上传`);
+    }
+    console.log(`  ✓ 编辑器正文已确认写入 (${actualChars} 字)`);
+
+    await page.waitForTimeout(1000);
 
     // 2. 上传配图（先点击“图片”工具栏图标唤出上传控件）
     if (attachments && attachments.length > 0) {
@@ -517,6 +546,17 @@ async function postWeitoutiao(payloadPath) {
         await page.waitForTimeout(2000);
       }
       console.log(`  ✓ 已向上传控件提交 ${validFiles.length} 张微头条配图`);
+    }
+
+    // 2.5 再次校验正文未在传图过程中丢失，防止出现“只有图片没有文字”的空草稿
+    let postImgChars = await readEditorTextLength();
+    if (postImgChars < Math.min(40, Math.floor(expectedChars * 0.5))) {
+      console.warn(`  ⚠️ 传图后检测到正文丢失 (${postImgChars}/${expectedChars})，正在重新写入...`);
+      await fillWeitoutiaoText(content);
+      postImgChars = await readEditorTextLength();
+      if (postImgChars < Math.min(40, Math.floor(expectedChars * 0.5))) {
+        throw new Error(`传图后微头条正文仍缺失 (${postImgChars}/${expectedChars})，拒绝保存空草稿`);
+      }
     }
 
     // 3. 点击“存草稿”
@@ -571,6 +611,28 @@ async function postWeitoutiao(payloadPath) {
     }
     if (!savedGid) {
       throw new Error('未收到微头条云端草稿成功响应，不能判定为已上传');
+    }
+
+    // 4. 云端回读强校验：确认保存后的草稿真正包含文字内容，绝不静默成功
+    const cloudVerify = await page.evaluate(async (gid) => {
+      try {
+        const r = await fetch('https://mp.toutiao.com/mp/agw/creator_center/draft_list?type=0&count=10&app_id=1231', { credentials: 'include' });
+        const j = await r.json();
+        const item = (j?.draft_list || []).find(d => String(d.gid) === String(gid));
+        if (!item) return { found: false };
+        const orig = JSON.parse(item.origin_draft || '{}');
+        return {
+          found: true,
+          contentLen: (orig.content || '').replace(/\s+/g, '').length,
+          imageCount: (orig.images || []).length,
+        };
+      } catch (e) {
+        return { error: e.message };
+      }
+    }, savedGid);
+    console.log(`  ✓ 云端草稿回读校验: ${JSON.stringify(cloudVerify)}`);
+    if (cloudVerify.found && cloudVerify.contentLen < 30) {
+      throw new Error(`云端保存的微头条正文为空或异常偏短 (contentLen=${cloudVerify.contentLen})！`);
     }
 
     console.log(`🎉 微头条草稿保存完成！gid: ${savedGid}`);

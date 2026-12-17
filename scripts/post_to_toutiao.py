@@ -103,12 +103,18 @@ def parse_toutiao_article(article_dir: Path) -> dict[str, object]:
     if not title:
         raise ValueError(f"{TOUTIAO_ARTICLE_FILENAME} 缺少有效标题")
 
-    # Clean body text
+    # Clean body text: remove any title-candidate sections (heading or blockquote) anywhere in doc
     body_text = "\n".join(body_lines).strip()
-    split_candidates = re.split(r"\n##+\s*标题候选", body_text)
+    split_candidates = re.split(r"\n##+\s*(?:标题候选|候选标题)", body_text)
     clean_body = split_candidates[0].strip()
     if clean_body.startswith("# "):
         clean_body = clean_body.partition("\n")[2].lstrip()
+    # Also strip top/inline blockquote candidate blocks like "> **标题候选...**\n> 1. ..."
+    clean_body = re.sub(
+        r"(?:^|\n)(?:>\s*[^\n]*(?:标题候选|候选标题)[^\n]*\n(?:>\s*[^\n]*\n?)*)+",
+        "\n",
+        clean_body,
+    ).lstrip("\n").strip()
 
     # Collect cover images
     covers = [
