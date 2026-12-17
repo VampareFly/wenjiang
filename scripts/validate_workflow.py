@@ -93,7 +93,8 @@ FINAL_FIXED = {
 }
 SOURCE_MAPPING_OPTIONAL = {"source-link.txt", "source-map.json"}
 TOUTIAO_OPTIONAL = {"今日头条文章.md", "微头条.txt", "今日头条草稿信息.txt"}
-FINAL_OPTIONAL = SOURCE_MAPPING_OPTIONAL | TOUTIAO_OPTIONAL
+WECHAT_NEWSPIC_OPTIONAL = {"公众号贴图草稿信息.txt"}
+FINAL_OPTIONAL = SOURCE_MAPPING_OPTIONAL | TOUTIAO_OPTIONAL | WECHAT_NEWSPIC_OPTIONAL
 FINAL_PATTERNS = (
     re.compile(r"配图\d+\.png"),
     re.compile(r"小红书卡片-\d{2}\.png"),
@@ -512,6 +513,16 @@ def validate_draft_record(article_dir: Path | str) -> list[str]:
         return errors
     if not re.search(r"media_id\s*[：:]\s*\S+", text):
         errors.append("公众号草稿信息.txt 缺少有效 media_id")
+    return errors
+
+
+def validate_wechat_newspic(article_dir: Path | str) -> list[str]:
+    article_dir = Path(article_dir)
+    text, errors = _read_text(article_dir / "公众号贴图草稿信息.txt", "公众号贴图草稿信息")
+    if text is None:
+        return errors
+    if not re.search(r"media_id\s*[：:]\s*\S+", text):
+        errors.append("公众号贴图草稿信息.txt 缺少有效 media_id")
     return errors
 
 
@@ -972,6 +983,7 @@ def build_parser() -> argparse.ArgumentParser:
             "toutiao-micro",
             "toutiao",
             "fix-html-images",
+            "wechat-newspic",
             "skills",
             "approval",
             "final",
@@ -1012,6 +1024,7 @@ def main(argv: list[str] | None = None) -> int:
         "toutiao-micro": validate_toutiao_micro,
         "toutiao": validate_toutiao,
         "fix-html-images": fix_html_images,
+        "wechat-newspic": validate_wechat_newspic,
         "final": validate_final,
         "all": run_checks,
     }

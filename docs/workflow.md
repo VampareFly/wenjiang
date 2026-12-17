@@ -236,8 +236,9 @@ Agent 在后台自动推送到公众号和今日头条草稿箱：
 ```bash
 python3 scripts/validate_workflow.py approval articles/<YYYYMMDD-HHMMSS>
 python3 scripts/workflow_state.py start articles/<YYYYMMDD-HHMMSS> step_11
-# 1. 自动上传微信公众号草稿并写入包含 media_id 的公众号草稿信息.txt
-# 2. 自动同步今日头条草稿（长文含正文原位插图与三图封面 + 微头条附图）：python3 scripts/post_to_toutiao.py articles/<YYYYMMDD-HHMMSS>
+# 1. 自动上传微信公众号长文草稿并写入包含 media_id 的公众号草稿信息.txt
+# 2. 自动同步微信公众号贴图（newspic）草稿（复用 3:4 卡片并写入公众号贴图草稿信息.txt）：python3 scripts/post_to_wechat_newspic.py articles/<YYYYMMDD-HHMMSS>
+# 3. 自动同步今日头条草稿（长文含正文原位插图与三图封面 + 微头条附图）：python3 scripts/post_to_toutiao.py articles/<YYYYMMDD-HHMMSS>
 python3 scripts/workflow_state.py pass articles/<YYYYMMDD-HHMMSS> step_11
 
 ```
