@@ -130,6 +130,27 @@ TOUTIAO_THROTTLE_RISK_TERMS = (
     "壮阳",
     "一夜多次",
 )
+WECHAT_20002_RISK_TERMS = (
+    "能硬",
+    "中途疲软",
+    "提前交卷",
+    "阳痿",
+    "早泄",
+    "房事",
+    "性生活时间",
+    "延时协议",
+    "延时喷剂",
+    "提升持久力",
+    "壮阳",
+    "一夜多次",
+    "床事",
+    "春药",
+    "催情",
+)
+WECHAT_PROMPT_EXPOSURE_PATTERNS = (
+    re.compile(r"\b(?:bare\s+waist|bare\s+belly|bare\s+thigh|bare\s+skin|exposed\s+torso|shirtless|underwear|lingerie|bikini|nude)\b", re.I),
+    re.compile(r"露腰|露腹|裸露皮肤|裸露腹部|裸露大腿|光膀子|紧身内衣|性感内衣"),
+)
 
 
 
@@ -208,6 +229,9 @@ def validate_article(article_dir: Path | str) -> list[str]:
     )
     if any(pattern.search(visible_text) for pattern in SOURCE_EXPOSURE_PATTERNS):
         errors.append("article.md 存在‘字幕里/视频中提到’等来源暴露表达")
+    for term in WECHAT_20002_RISK_TERMS:
+        if term in visible_text:
+            errors.append(f"article.md 包含易触发微信公众号 20002（低俗/性暗示删文限流）的高危词：{term}")
 
     markers = extract_markers(body)
     if not markers:
@@ -248,6 +272,12 @@ def validate_prompts(article_dir: Path | str) -> list[str]:
             errors.append(f"cover_prompt.md 缺少今日头条专属三图封面提示词【头条封面{i}】")
     if "Simplified Chinese" not in prompt_text and "纯中文" not in prompt_text:
         errors.append("cover_prompt.md 缺少全域纯中文生图约束（提示词必须声明 Simplified Chinese 或 纯中文 说明）")
+    for pattern in WECHAT_PROMPT_EXPOSURE_PATTERNS:
+        hit = pattern.search(prompt_text)
+        if hit:
+            errors.append(
+                f"cover_prompt.md 包含易触发微信 20002 机审误杀的裸露/量围特写词：{hit.group(0)}（请改用全着装清爽卡通医学编辑插画）"
+            )
 
     # 检查每个英文提示词块是否存在“扁平图解混入摄影词”或“英文正文意外混入中文字符”
     prompt_block_re = re.compile(
