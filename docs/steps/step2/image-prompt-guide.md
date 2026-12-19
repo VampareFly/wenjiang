@@ -116,8 +116,9 @@
      `clean minimalist editorial scientific infographic, flat vector-style textbook illustration on warm off-white paper (#FAF7F2), crisp uniform line weight, calm and credible tone, Nature / Monocle diagram aesthetic`
    - 英文提示词正文中（除单引号内明确列出的简体中文标注词外）**严禁意外混入中文词汇**（如 `scientific运动 illustration`），`validate_workflow.py prompts` 会自动拦截。
 
-3. **严格执行的负向约束（严禁词）**：
+3. **严格执行的负向约束（严禁词）与微信图审合规（见 `docs/wechat-compliance-guide.md`）**：
    - 每一张图的提示词中，必须显式约束：`NO sci-fi glow, NO neon lighting, NO glowing organs, NO exaggerated dramatic facial expressions, NO chaotic glowing particles, NO surreal horror elements`。
+   - 严禁出现触发《微信公众平台运营规范》`4.2.4` / `4.26.1` / `3.3.4` 与《推荐运营规范》`5.3.1` / `5.3.5` 的视觉元素：露腰/露腹/裸肤量腰腿围/内衣泳装特写、写实手术/流血/真实脏器/皮肤溃烂照片、仿冒播放键/未读红点/二维码水印、未成年人低着装特写、人物切头切脚残缺构图；`validate_workflow.py prompts` 会依据 `config/wechat-compliance-rules.json` 自动拦截。
 
 ---
 

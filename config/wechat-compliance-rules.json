@@ -1,0 +1,359 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-19",
+  "note": "微信官方不公开内部机审敏感词黑名单。本配置所有规则与词项均严格对应微信官方公开规范条款、官方案例、国家法律法规/部委通知及本号实测违规记录，区分 error（硬拦截）与 warning（人工复核提醒）。",
+  "sources": {
+    "wx_newoplaw": {
+      "title": "《微信公众平台运营规范》",
+      "url": "https://mp.weixin.qq.com/mp/opshowpage?action=newoplaw"
+    },
+    "wx_recommend_spec": {
+      "title": "《微信公众号和服务号推荐运营规范》",
+      "url": "https://mp.weixin.qq.com/cgi-bin/announce?action=getannouncement&key=11697600328G0Tbo&version=1&lang=zh_CN&platform=2"
+    },
+    "wx_case_vulgar": {
+      "title": "微信公众平台官方《低俗类违规内容案例》",
+      "url": "https://mp.weixin.qq.com/s/TXyPhXHa92I9Zo_PnXO69A"
+    },
+    "wx_case_exaggerate": {
+      "title": "微信公众平台官方《煽动、夸大、误导类内容案例》",
+      "url": "https://mp.weixin.qq.com/s/Cm3Wj0kCIihC48zAmvxQhg"
+    },
+    "wx_case_clickbait": {
+      "title": "微信公众平台官方《诱导点击案例》",
+      "url": "https://mp.weixin.qq.com/s/_PF8XZZDt7OuEmwCWwa3TQ"
+    },
+    "wx_msg_sec_check": {
+      "title": "微信开放文档《文本内容安全识别 msgSecCheck 2.0 标签枚举》",
+      "url": "https://developers.weixin.qq.com/miniprogram/dev/OpenApiDoc/sec-center/sec-check/msgSecCheck.html"
+    },
+    "prc_ad_law": {
+      "title": "《中华人民共和国广告法》（第九条、第十六条、第十七条、第十八条）",
+      "url": "https://www.samr.gov.cn/"
+    },
+    "samr_absolute_guide": {
+      "title": "国家市场监管总局《广告绝对化用语执法指南》（国市监广发〔2023〕6号）",
+      "url": "https://www.samr.gov.cn/"
+    },
+    "four_ministries_medical": {
+      "title": "中央网信办、国家卫健委、市场监管总局、国家中医药管理局《关于规范“自媒体”医疗科普行为的通知》",
+      "url": "https://www.nhc.gov.cn/"
+    },
+    "account_20002_record": {
+      "title": "本号后台 illegalrecord 实测违规记录（2026-08-25 16:29:30，illegal_type=20002，删文并关闭推荐109天）",
+      "url": "https://mp.weixin.qq.com/mp/opshowpage?action=newoplaw#t3-4-2"
+    }
+  },
+  "negation_prefixes": [
+    "并非",
+    "不是",
+    "不能",
+    "无法",
+    "并不能",
+    "并不",
+    "不要指望",
+    "别指望",
+    "不要轻信",
+    "切勿轻信",
+    "别轻信",
+    "不存在",
+    "绝非",
+    "没有",
+    "号称",
+    "宣称",
+    "声称",
+    "所谓",
+    "误以为",
+    "打着",
+    "警惕",
+    "辟谣",
+    "谣言"
+  ],
+  "text_rules": [
+    {
+      "id": "wx_4_2_vulgar_sexual",
+      "name": "色俗、性暗示与擦边低俗词（触发 20002 删文及长期关推荐）",
+      "severity": "error",
+      "targets": ["title", "article", "xhs_copy_newspic"],
+      "source_keys": ["wx_newoplaw", "wx_case_vulgar", "wx_recommend_spec", "account_20002_record"],
+      "clause": "《运营规范》4.2 色俗内容（#t3-4-2）、4.8.1（夸大推销丰胸/壮阳/性保健）、《推荐规范》4.4（性器官/性行为/性暗示描述词汇）",
+      "allow_negation_in_body": false,
+      "terms": [
+        "壮阳",
+        "丰胸",
+        "春药",
+        "催情",
+        "性高潮",
+        "约炮",
+        "一夜情",
+        "偷情",
+        "招嫖",
+        "性爱",
+        "性交",
+        "自渎",
+        "肉番",
+        "性虐",
+        "房事",
+        "床事",
+        "性生活时间",
+        "一夜多次",
+        "能硬",
+        "中途疲软",
+        "提前交卷",
+        "延时喷剂",
+        "延时协议",
+        "提升持久力"
+      ],
+      "patterns": [],
+      "guidance": "一律改用盆底肌、下尿路排尿顺畅度、血管微循环、内分泌或体能精力等克制客观的临床科普表述。"
+    },
+    {
+      "id": "wx_medical_absolute_claims",
+      "name": "医疗疗效绝对化断言、偏方神药与鼓动停药/拒医",
+      "severity": "error",
+      "targets": ["title", "article", "xhs_copy_newspic"],
+      "source_keys": ["prc_ad_law", "wx_newoplaw", "wx_recommend_spec", "four_ministries_medical"],
+      "clause": "《广告法》第16/17/18条（禁止功效安全性断言保证及非医疗品宣称治病）、《运营规范》4.8.9/4.15/4.20、《推荐规范》5.1/5.2（偏方秘方/食物相克）、四部门《通知》第7/8条",
+      "allow_negation_in_body": true,
+      "terms": [
+        "根治",
+        "根除",
+        "包治",
+        "包治百病",
+        "彻底治愈",
+        "药到病除",
+        "立竿见影",
+        "100%有效",
+        "百分百有效",
+        "绝对有效",
+        "保证有效",
+        "完全安全",
+        "零副作用",
+        "绝无副作用",
+        "绝不复发",
+        "永不复发",
+        "一招治愈",
+        "祖传秘方",
+        "偏方治大病",
+        "特效神药",
+        "神药",
+        "食物相克"
+      ],
+      "patterns": [
+        {
+          "regex": "(?:不用|无需|别再去|赶紧停掉|直接停掉|彻底停掉).{0,6}(?:吃药|服药|降压药|降糖药|他汀|去医院|就医)",
+          "label": "鼓动拒绝就医或擅自停药表述"
+        },
+        {
+          "regex": "治愈率(?:高达|达到|超过)?\\s*\\d+%",
+          "label": "宣称具体疾病治愈率（《广告法》第16条明确禁止）"
+        }
+      ],
+      "guidance": "保留“可能”“相关”“有助于辅助改善”“现有研究显示”等循证限定词，严禁疗效断言或鼓动停药。"
+    },
+    {
+      "id": "wx_medical_fake_identity",
+      "name": "无资质假冒医生/专家身份人设",
+      "severity": "error",
+      "targets": ["title", "article", "xhs_copy_newspic"],
+      "source_keys": ["four_ministries_medical", "wx_newoplaw", "wx_recommend_spec"],
+      "clause": "四部门《通知》第5/8条（严禁无资质科普与假冒医生身份）、《运营规范》4.8.8（假借医师/药师/专家名义背书）、《推荐规范》9.2（仿冒特定职业身份）",
+      "allow_negation_in_body": false,
+      "terms": [],
+      "patterns": [
+        {
+          "regex": "(?:医生|大夫|老中医|主任医师|医学专家|三甲专家)(?:提醒|揭秘|忠告|警告|教你|带你|亲授|强烈建议|偷偷告诉你)",
+          "label": "以医生/专家人设发声"
+        },
+        {
+          "regex": "(?:我是|作为)(?:一名|一位)?(?:医生|大夫|临床医生|主治医师|副主任医师|主任医师|老中医)",
+          "label": "第一人称冒充执业医师身份"
+        }
+      ],
+      "guidance": "统一以健康科普主理人视角转述权威指南或临床研究（如“医学指南指出”“循证研究显示”），不冒充医生本人。"
+    },
+    {
+      "id": "wx_4_11_exaggerated_title",
+      "name": "煽动、恐吓、机密删文与反常识健康标题党",
+      "severity": "error",
+      "targets": ["title"],
+      "source_keys": ["wx_newoplaw", "wx_case_exaggerate", "wx_recommend_spec"],
+      "clause": "《运营规范》4.11.1（恐吓惊悚命令式）、4.11.3（浮夸反常识煽动吃/不吃某食物）、4.11.4（假借官方/机密/看完即删）、《推荐规范》5.3.3/5.3.4",
+      "allow_negation_in_body": false,
+      "terms": [
+        "看完即删",
+        "马上删",
+        "即将被删",
+        "内部机密",
+        "内部绝密",
+        "绝密消息",
+        "赶紧收藏马上删",
+        "不看后悔",
+        "再不看就晚了",
+        "转发救人",
+        "看了救你一命",
+        "全家必看",
+        "赶紧扔掉",
+        "立刻扔掉",
+        "比砒霜还毒",
+        "毒王",
+        "一口都不能碰",
+        "千万别吃",
+        "癌症元凶",
+        "致癌元凶",
+        "速死"
+      ],
+      "patterns": [],
+      "guidance": "标题应准确、清晰体现文章主旨（《运营规范》4.11），禁用恐吓、命令式或反常识极端煽动词。"
+    },
+    {
+      "id": "wx_3_3_inducement_redirect",
+      "name": "诱导分享、利诱关注与违规私域导流",
+      "severity": "error",
+      "targets": ["title", "article", "xhs_copy_newspic"],
+      "source_keys": ["wx_newoplaw", "wx_recommend_spec"],
+      "clause": "《运营规范》3.3.1（诱导分享原话例举）、3.3.2（诱导关注）、3.3.3（违规导流）、《推荐规范》5.4/6",
+      "allow_negation_in_body": false,
+      "terms": [
+        "不转不是中国人",
+        "请好心人转发一下",
+        "转发后一生平安",
+        "转疯了",
+        "必转",
+        "关注即可领取",
+        "关注后免费领",
+        "转发即可免费领",
+        "私信领资料",
+        "加我微信",
+        "加V领取",
+        "扫码加微信",
+        "后台回复领取完整版"
+      ],
+      "patterns": [],
+      "guidance": "仅允许自然、轻量的主题相关关注提示，严禁胁迫转发、以奖励换关注或引导添加私人微信。"
+    },
+    {
+      "id": "wx_ad_law_superlatives_warn",
+      "name": "《广告法》极限词/绝对化用语复核提醒",
+      "severity": "warning",
+      "targets": ["title", "article", "xhs_copy_newspic"],
+      "source_keys": ["prc_ad_law", "samr_absolute_guide"],
+      "clause": "《广告法》第9条第(3)项及市场监管总局《广告绝对化用语执法指南》（国市监广发〔2023〕6号，非推销或客观事实可豁免但需能证明真实性）",
+      "allow_negation_in_body": true,
+      "terms": [
+        "国家级",
+        "最高级",
+        "全网第一",
+        "世界第一",
+        "史上最强",
+        "第一品牌",
+        "顶级神效",
+        "万能",
+        "百病不生"
+      ],
+      "patterns": [],
+      "guidance": "若非客观引述具体标准/出处，请替换为有证据边界的表述。"
+    },
+    {
+      "id": "wx_medical_sensitive_boundary_warn",
+      "name": "高敏感医疗/泌尿/用药边界词复核提醒",
+      "severity": "warning",
+      "targets": ["title", "article", "xhs_copy_newspic"],
+      "source_keys": ["four_ministries_medical", "wx_newoplaw", "wx_recommend_spec"],
+      "clause": "四部门《通知》第5/7/8条、《运营规范》4.2.7(1)、《推荐规范》5.1（不规范医疗科普）",
+      "allow_negation_in_body": false,
+      "terms": [
+        "阳痿",
+        "早泄",
+        "勃起功能障碍",
+        "处方药",
+        "自行停药",
+        "抗癌",
+        "防癌"
+      ],
+      "patterns": [],
+      "guidance": "合法医学科普可使用，但发布前请确认：1) 保留‘不替代医生个体化诊疗/遵医嘱’提示；2) 无变相带货或医疗机构导流；3) 配图无露肤或敏感部位特写。"
+    }
+  ],
+  "image_prompt_rules": [
+    {
+      "id": "wx_img_4_2_4_exposure_vulgar",
+      "name": "图片露肤、敏感部位特写与性暗示（触发 20002 删文限流）",
+      "severity": "error",
+      "targets": ["prompts"],
+      "source_keys": ["wx_newoplaw", "wx_case_vulgar", "wx_recommend_spec", "account_20002_record"],
+      "clause": "《运营规范》4.2.4（低俗配图/露敏感部位/性挑逗）、《推荐规范》4.4（露出或聚焦敏感部位、突出身材特征）、本号 2026-08-25 实测 20002（腰围/大腿围测量图）",
+      "patterns": [
+        {
+          "regex": "\\b(?:bare\\s+waist|bare\\s+belly|bare\\s+abdomen|bare\\s+thigh|bare\\s+skin|bare\\s+chest|bare\\s+back|exposed\\s+torso|exposed\\s+waist|shirtless|topless|underwear|lingerie|bikini|swimwear|nude|naked|cleavage|seductive|provocative|skin-tight|tight\\s+bodysuit|measuring\\s+bare\\s+waist|measuring\\s+bare\\s+thigh|tape\\s+measure\\s+on\\s+bare\\s+skin)\\b",
+          "flags": "I",
+          "label": "英文露肤/贴身/敏感部位或裸肤量围描述"
+        },
+        {
+          "regex": "露腰|露腹|露胸|露背|裸露皮肤|裸露腹部|裸露大腿|裸露躯干|光膀子|赤裸上身|紧身内衣|性感内衣|透视装|肉色紧身|泳装|比基尼|性感挑逗|私密部位特写|写实量腰围|写实量腿围|裸肤测量",
+          "flags": "",
+          "label": "中文露肤/敏感部位或写实量围描述"
+        }
+      ],
+      "guidance": "涉及躯干、腰臀、盆底或肢体动作时，一律使用全着装（宽松运动服/日常便服）的清爽扁平矢量医学编辑插画。"
+    },
+    {
+      "id": "wx_img_4_26_medical_discomfort",
+      "name": "医疗写实影像、血腥解剖、皮肤溃烂与观感不适图",
+      "severity": "error",
+      "targets": ["prompts"],
+      "source_keys": ["wx_newoplaw", "wx_recommend_spec"],
+      "clause": "《运营规范》4.26.1（医学科普涉及人体敏感影像、手术/创伤/病理医疗写实影像）、4.3.6（实验解剖血腥内容）、《推荐规范》5.3.1（烧伤/流血/脏器/肌肉组织/皮肤病溃烂实例图/蛇虫密集/鬼怪）",
+      "patterns": [
+        {
+          "regex": "\\b(?:realistic\\s+surgery|surgical\\s+incision|open\\s+wound|bleeding|bloody|gore|real\\s+internal\\s+organ|cadaver|realistic\\s+dissection|skin\\s+ulcer|pus|open\\s+sore|necrosis|graphic\\s+medical\\s+photo|trypophobia|creepy\\s+insects|horror\\s+face|ghost\\s+face)\\b",
+          "flags": "I",
+          "label": "英文写实手术/血腥/真实脏器/皮肤溃烂/密集惊悚描述"
+        },
+        {
+          "regex": "血淋淋|流血伤口|真实手术|手术切口|写实内脏|真实脏器|皮肤溃烂|大面积溃烂|化脓|血腥解剖|实验解剖实拍|密集恐惧|蛇虫特写|鬼怪正脸|惊悚恐怖",
+          "flags": "",
+          "label": "中文写实手术/血腥/真实脏器/溃烂/惊悚描述"
+        }
+      ],
+      "guidance": "医学机制与解剖一律使用抽象化、低刺激的暖米纸底扁平矢量医学编辑示意图，严禁写实血肉、创口、溃烂或真实内脏照片。"
+    },
+    {
+      "id": "wx_img_3_3_4_fake_ui_qr",
+      "name": "图片仿冒红点/播放键诱导点击与二维码/联系方式导流",
+      "severity": "error",
+      "targets": ["prompts"],
+      "source_keys": ["wx_newoplaw", "wx_case_clickbait", "wx_case_vulgar", "wx_recommend_spec"],
+      "clause": "《运营规范》3.3.3.4/3.3.4、《诱导点击案例》、《低俗类案例》五（红点/播放键误导）、《推荐规范》5.3.5（封面明显标记）与 5.4（二维码/联系方式导流）",
+      "patterns": [
+        {
+          "regex": "\\b(?:fake\\s+play\\s+button|video\\s+play\\s+icon|red\\s+notification\\s+dot|unread\\s+badge|qr\\s*code|wechat\\s+id|phone\\s+number\\s+watermark)\\b",
+          "flags": "I",
+          "label": "英文仿冒播放键/红点/二维码或联系方式水印描述"
+        },
+        {
+          "regex": "假播放键|视频播放按钮|消息小红点|未读红点|二维码|微信号水印|手机号水印|仿冒官方提示",
+          "flags": "",
+          "label": "中文仿冒播放键/红点/二维码或联系方式水印描述"
+        }
+      ],
+      "guidance": "封面与配图严禁添加假播放按钮、未读小红点、二维码或微信号水印。"
+    },
+    {
+      "id": "wx_img_4_26_2_minor_exposure",
+      "name": "未成年人/婴幼儿低着装或身体特写风险",
+      "severity": "error",
+      "targets": ["prompts"],
+      "source_keys": ["wx_newoplaw"],
+      "clause": "《运营规范》4.26.2（未成年人含婴幼儿未经适当着装或遮挡、身体展露程度较高或特写聚焦身体）",
+      "patterns": [
+        {
+          "regex": "(?:baby|infant|toddler|child|婴幼儿|儿童).{0,24}(?:bath|diaper|bare|nude|洗澡|光着|尿布|露腹|裸露)|(?:bath|diaper|bare|nude|洗澡|光着|尿布|露腹|裸露).{0,24}(?:baby|infant|toddler|child|婴幼儿|儿童)",
+          "flags": "I",
+          "label": "未成年人/婴幼儿低着装或洗浴特写描述"
+        }
+      ],
+      "guidance": "涉及儿童/婴幼儿科普配图时，必须保持完整规范日常着装，严禁洗浴、尿布或露肤特写。"
+    }
+  ]
+}

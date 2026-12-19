@@ -130,27 +130,155 @@ TOUTIAO_THROTTLE_RISK_TERMS = (
     "壮阳",
     "一夜多次",
 )
-WECHAT_20002_RISK_TERMS = (
-    "能硬",
-    "中途疲软",
-    "提前交卷",
-    "阳痿",
-    "早泄",
-    "房事",
-    "性生活时间",
-    "延时协议",
-    "延时喷剂",
-    "提升持久力",
-    "壮阳",
-    "一夜多次",
-    "床事",
-    "春药",
-    "催情",
+WECHAT_COMPLIANCE_CONFIG_PATH = (
+    Path(__file__).resolve().parent.parent / "config" / "wechat-compliance-rules.json"
 )
-WECHAT_PROMPT_EXPOSURE_PATTERNS = (
-    re.compile(r"\b(?:bare\s+waist|bare\s+belly|bare\s+thigh|bare\s+skin|exposed\s+torso|shirtless|underwear|lingerie|bikini|nude)\b", re.I),
-    re.compile(r"露腰|露腹|裸露皮肤|裸露腹部|裸露大腿|光膀子|紧身内衣|性感内衣"),
-)
+_WECHAT_COMPLIANCE_CACHE: dict[str, object] | None = None
+
+
+def _load_wechat_compliance_rules() -> dict[str, object]:
+    global _WECHAT_COMPLIANCE_CACHE
+    if _WECHAT_COMPLIANCE_CACHE is not None:
+        return _WECHAT_COMPLIANCE_CACHE
+    if not WECHAT_COMPLIANCE_CONFIG_PATH.is_file():
+        _WECHAT_COMPLIANCE_CACHE = {}
+        return _WECHAT_COMPLIANCE_CACHE
+    try:
+        data = json.loads(WECHAT_COMPLIANCE_CONFIG_PATH.read_text(encoding="utf-8"))
+        _WECHAT_COMPLIANCE_CACHE = data if isinstance(data, dict) else {}
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        _WECHAT_COMPLIANCE_CACHE = {}
+    return _WECHAT_COMPLIANCE_CACHE
+
+
+def _is_negated_occurrence(text: str, pos: int, prefixes: list[str], window: int = 16) -> bool:
+    prefix_slice = text[max(0, pos - window) : pos]
+    return any(neg in prefix_slice for neg in prefixes)
+
+
+def _check_wechat_text_compliance(
+    text: str,
+    target: str,
+    file_label: str,
+    *,
+    warnings: list[str] | None = None,
+) -> list[str]:
+    """Check text against sourced WeChat rules in config/wechat-compliance-rules.json."""
+    config = _load_wechat_compliance_rules()
+    rules = config.get("text_rules", [])
+    negation_prefixes = config.get("negation_prefixes", [])
+    if not isinstance(rules, list):
+        return []
+    if not isinstance(negation_prefixes, list):
+        negation_prefixes = []
+
+    errors: list[str] = []
+    warn_sink = warnings if warnings is not None else []
+    is_title = target == "title"
+
+    for rule in rules:
+        if not isinstance(rule, dict):
+            continue
+        targets = rule.get("targets", [])
+        if not isinstance(targets, list) or target not in targets:
+            continue
+        severity = str(rule.get("severity", "error")).lower()
+        name = str(rule.get("name", rule.get("id", "微信合规规则")))
+        clause = str(rule.get("clause", ""))
+        guidance = str(rule.get("guidance", ""))
+        allow_neg = bool(rule.get("allow_negation_in_body", False)) and not is_title
+
+        terms = rule.get("terms", [])
+        if isinstance(terms, list):
+            for term in terms:
+                if not isinstance(term, str) or not term or term not in text:
+                    continue
+                if allow_neg:
+                    # Check whether EVERY occurrence is preceded by a negation/quoting context
+                    positions = [m.start() for m in re.finditer(re.escape(term), text)]
+                    non_negated = [
+                        p for p in positions
+                        if not _is_negated_occurrence(text, p, negation_prefixes)
+                    ]
+                    if not non_negated:
+                        warn_sink.append(
+                            f"{file_label} 出现否定/辟谣语境下的高敏感词「{term}」（{name}；依据：{clause}），请确认未产生误导"
+                        )
+                        continue
+                msg = f"{file_label} 命中微信合规规则【{name}】敏感词「{term}」（依据：{clause}）。建议：{guidance}"
+                if severity == "warning":
+                    warn_sink.append(msg)
+                else:
+                    errors.append(msg)
+
+        patterns = rule.get("patterns", [])
+        if isinstance(patterns, list):
+            for pat_obj in patterns:
+                if not isinstance(pat_obj, dict):
+                    continue
+                raw_regex = pat_obj.get("regex")
+                if not isinstance(raw_regex, str) or not raw_regex:
+                    continue
+                flags = re.I if "I" in str(pat_obj.get("flags", "")).upper() else 0
+                hit = re.search(raw_regex, text, flags)
+                if not hit:
+                    continue
+                label = str(pat_obj.get("label", hit.group(0)))
+                msg = (
+                    f"{file_label} 命中微信合规规则【{name}】{label}（匹配：{hit.group(0)}；"
+                    f"依据：{clause}）。建议：{guidance}"
+                )
+                if severity == "warning":
+                    warn_sink.append(msg)
+                else:
+                    errors.append(msg)
+    return errors
+
+
+def _check_wechat_prompt_compliance(
+    prompt_text: str,
+    file_label: str = "cover_prompt.md",
+    *,
+    warnings: list[str] | None = None,
+) -> list[str]:
+    """Check image prompts against sourced WeChat visual moderation rules."""
+    config = _load_wechat_compliance_rules()
+    rules = config.get("image_prompt_rules", [])
+    if not isinstance(rules, list):
+        return []
+
+    errors: list[str] = []
+    warn_sink = warnings if warnings is not None else []
+    for rule in rules:
+        if not isinstance(rule, dict):
+            continue
+        severity = str(rule.get("severity", "error")).lower()
+        name = str(rule.get("name", rule.get("id", "微信图审规则")))
+        clause = str(rule.get("clause", ""))
+        guidance = str(rule.get("guidance", ""))
+        patterns = rule.get("patterns", [])
+        if not isinstance(patterns, list):
+            continue
+        for pat_obj in patterns:
+            if not isinstance(pat_obj, dict):
+                continue
+            raw_regex = pat_obj.get("regex")
+            if not isinstance(raw_regex, str) or not raw_regex:
+                continue
+            flags = re.I if "I" in str(pat_obj.get("flags", "")).upper() else 0
+            hit = re.search(raw_regex, prompt_text, flags)
+            if not hit:
+                continue
+            label = str(pat_obj.get("label", hit.group(0)))
+            msg = (
+                f"{file_label} 命中微信图审规则【{name}】{label}（匹配：{hit.group(0)}；"
+                f"依据：{clause}）。建议：{guidance}"
+            )
+            if severity == "warning":
+                warn_sink.append(msg)
+            else:
+                errors.append(msg)
+    return errors
 
 
 
@@ -202,7 +330,11 @@ def _read_json(path: Path, label: str) -> tuple[dict[str, object] | None, list[s
     return payload, errors
 
 
-def validate_article(article_dir: Path | str) -> list[str]:
+def validate_article(
+    article_dir: Path | str,
+    *,
+    warnings: list[str] | None = None,
+) -> list[str]:
     article_dir = Path(article_dir)
     text, errors = _read_text(article_dir / "article.md", "终稿")
     if text is None:
@@ -229,9 +361,17 @@ def validate_article(article_dir: Path | str) -> list[str]:
     )
     if any(pattern.search(visible_text) for pattern in SOURCE_EXPOSURE_PATTERNS):
         errors.append("article.md 存在‘字幕里/视频中提到’等来源暴露表达")
-    for term in WECHAT_20002_RISK_TERMS:
-        if term in visible_text:
-            errors.append(f"article.md 包含易触发微信公众号 20002（低俗/性暗示删文限流）的高危词：{term}")
+    errors.extend(
+        _check_wechat_text_compliance(title, "title", "article.md 标题", warnings=warnings)
+    )
+    errors.extend(
+        _check_wechat_text_compliance(
+            "\n".join((metadata.get("description", ""), body)),
+            "article",
+            "article.md 正文",
+            warnings=warnings,
+        )
+    )
 
     markers = extract_markers(body)
     if not markers:
@@ -246,7 +386,11 @@ def validate_article(article_dir: Path | str) -> list[str]:
     return errors
 
 
-def validate_prompts(article_dir: Path | str) -> list[str]:
+def validate_prompts(
+    article_dir: Path | str,
+    *,
+    warnings: list[str] | None = None,
+) -> list[str]:
     article_dir = Path(article_dir)
     article_text, errors = _read_text(article_dir / "article.md", "终稿")
     prompt_text, prompt_errors = _read_text(article_dir / "cover_prompt.md", "配图提示词")
@@ -272,12 +416,9 @@ def validate_prompts(article_dir: Path | str) -> list[str]:
             errors.append(f"cover_prompt.md 缺少今日头条专属三图封面提示词【头条封面{i}】")
     if "Simplified Chinese" not in prompt_text and "纯中文" not in prompt_text:
         errors.append("cover_prompt.md 缺少全域纯中文生图约束（提示词必须声明 Simplified Chinese 或 纯中文 说明）")
-    for pattern in WECHAT_PROMPT_EXPOSURE_PATTERNS:
-        hit = pattern.search(prompt_text)
-        if hit:
-            errors.append(
-                f"cover_prompt.md 包含易触发微信 20002 机审误杀的裸露/量围特写词：{hit.group(0)}（请改用全着装清爽卡通医学编辑插画）"
-            )
+    errors.extend(
+        _check_wechat_prompt_compliance(prompt_text, "cover_prompt.md", warnings=warnings)
+    )
 
     # 检查每个英文提示词块是否存在“扁平图解混入摄影词”或“英文正文意外混入中文字符”
     prompt_block_re = re.compile(
@@ -741,7 +882,11 @@ def validate_xiaohongshu_card_check(article_dir: Path | str) -> list[str]:
     return errors
 
 
-def validate_xiaohongshu_copy(article_dir: Path | str) -> list[str]:
+def validate_xiaohongshu_copy(
+    article_dir: Path | str,
+    *,
+    warnings: list[str] | None = None,
+) -> list[str]:
     article_dir = Path(article_dir)
     text, errors = _read_text(article_dir / "小红书文案.txt", "小红书文案")
     if text is None:
@@ -762,6 +907,18 @@ def validate_xiaohongshu_copy(article_dir: Path | str) -> list[str]:
     for pattern in XHS_COPY_BANNED_PATTERNS:
         if pattern.search(text):
             errors.append(f"小红书文案命中固定 AI/引流模板：{pattern.pattern}")
+    # 小红书文案同时复用于微信公众号贴图（newspic），同步执行微信合规规则校验
+    errors.extend(
+        _check_wechat_text_compliance(lines[0], "title", "小红书/公众号贴图标题", warnings=warnings)
+    )
+    errors.extend(
+        _check_wechat_text_compliance(
+            "\n".join(lines[1:]),
+            "xhs_copy_newspic",
+            "小红书/公众号贴图正文",
+            warnings=warnings,
+        )
+    )
 
     strategy_path = article_dir / "xiaohongshu-strategy.json"
     strategy: dict[str, object] | None = None
@@ -927,6 +1084,66 @@ def validate_skills(
     return errors
 
 
+def validate_wechat_compliance(
+    article_dir: Path | str,
+    *,
+    warnings: list[str] | None = None,
+) -> list[str]:
+    """Run a unified WeChat text + newspic + image-prompt compliance audit."""
+    article_dir = Path(article_dir)
+    errors: list[str] = []
+    if not WECHAT_COMPLIANCE_CONFIG_PATH.is_file():
+        return [f"缺少微信合规规则配置文件：{WECHAT_COMPLIANCE_CONFIG_PATH}"]
+
+    article_path = article_dir / "article.md"
+    if article_path.is_file():
+        text, read_errs = _read_text(article_path, "终稿")
+        errors.extend(read_errs)
+        if text is not None:
+            metadata, body = parse_frontmatter(text)
+            title = metadata.get("title", "").strip()
+            errors.extend(
+                _check_wechat_text_compliance(title, "title", "article.md 标题", warnings=warnings)
+            )
+            errors.extend(
+                _check_wechat_text_compliance(
+                    "\n".join((metadata.get("description", ""), body)),
+                    "article",
+                    "article.md 正文",
+                    warnings=warnings,
+                )
+            )
+
+    xhs_path = article_dir / "小红书文案.txt"
+    if xhs_path.is_file():
+        text, read_errs = _read_text(xhs_path, "小红书/公众号贴图文案")
+        errors.extend(read_errs)
+        if text is not None:
+            lines = [line.strip() for line in text.splitlines() if line.strip()]
+            if lines:
+                errors.extend(
+                    _check_wechat_text_compliance(lines[0], "title", "小红书/公众号贴图标题", warnings=warnings)
+                )
+                errors.extend(
+                    _check_wechat_text_compliance(
+                        "\n".join(lines[1:]),
+                        "xhs_copy_newspic",
+                        "小红书/公众号贴图正文",
+                        warnings=warnings,
+                    )
+                )
+
+    prompt_path = article_dir / "cover_prompt.md"
+    if prompt_path.is_file():
+        prompt_text, read_errs = _read_text(prompt_path, "配图提示词")
+        errors.extend(read_errs)
+        if prompt_text is not None:
+            errors.extend(
+                _check_wechat_prompt_compliance(prompt_text, "cover_prompt.md", warnings=warnings)
+            )
+    return errors
+
+
 def validate_image_ocr(article_dir: Path | str) -> list[str]:
     try:
         from scripts.ocr_check import check_generated_images_chinese_only
@@ -1014,6 +1231,7 @@ def build_parser() -> argparse.ArgumentParser:
             "toutiao",
             "fix-html-images",
             "wechat-newspic",
+            "wechat-compliance",
             "skills",
             "approval",
             "final",
@@ -1029,6 +1247,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.check == "skills":
         warnings: list[str] = []
         return _print_result(validate_skills(args.path, warnings=warnings), warnings)
+    if args.check in {"article", "prompts", "xhs-copy", "wechat-compliance"}:
+        warnings = []
+        warn_checks = {
+            "article": validate_article,
+            "prompts": validate_prompts,
+            "xhs-copy": validate_xiaohongshu_copy,
+            "wechat-compliance": validate_wechat_compliance,
+        }
+        return _print_result(warn_checks[args.check](args.path, warnings=warnings), warnings)
     if args.check == "approval":
         try:
             from scripts.workflow_state import validate_approval
