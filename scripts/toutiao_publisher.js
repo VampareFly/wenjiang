@@ -497,7 +497,11 @@ async function postWeitoutiao(payloadPath) {
     }
     console.log(`  ✓ 编辑器正文已确认写入 (${actualChars} 字)`);
 
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(600);
+    // 关闭结尾 #标签# 可能触发并遮挡工具栏的「话题联想」浮层
+    await page.keyboard.press('Escape').catch(() => {});
+    await page.mouse.click(20, 200).catch(() => {});
+    await page.waitForTimeout(400);
 
     // 2. 上传配图（先点击“图片”工具栏图标唤出上传控件）
     if (attachments && attachments.length > 0) {
