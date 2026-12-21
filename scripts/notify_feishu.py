@@ -59,17 +59,29 @@ def _gen_sign(timestamp: str, secret: str) -> str:
 
 
 def parse_article_reminder(article_dir: Path, kind: str) -> dict[str, str]:
-    """Extract article title, suggested WeChat collection, and WeChat pinned comment."""
+    """Extract title, suggested WeChat collection, pinned comment, and Xiaohongshu details."""
     title = article_dir.name
-    rec_file = article_dir / ("公众号贴图草稿信息.txt" if kind == "贴图" else "公众号草稿信息.txt")
-    if rec_file.is_file():
-        txt = rec_file.read_text(encoding="utf-8", errors="ignore")
-        m = re.search(r"^(?:文章标题|贴图标题|标题)：(.+)$", txt, re.M)
-        if m:
-            title = m.group(1).strip()
+    xhs_card_count = len(sorted(article_dir.glob("小红书卡片-*.png")))
+    xhs_len = 0
+    if kind == "小红书":
+        xhs_file = article_dir / "小红书文案.txt"
+        if xhs_file.is_file():
+            xhs_txt = xhs_file.read_text(encoding="utf-8", errors="ignore").strip()
+            xhs_len = len(xhs_txt)
+            first_line = next((ln.strip() for ln in xhs_txt.splitlines() if ln.strip()), "")
+            if first_line:
+                title = first_line
+    else:
+        rec_file = article_dir / ("公众号贴图草稿信息.txt" if kind == "贴图" else "公众号草稿信息.txt")
+        if rec_file.is_file():
+            txt = rec_file.read_text(encoding="utf-8", errors="ignore")
+            m = re.search(r"^(?:文章标题|贴图标题|标题)：(.+)$", txt, re.M)
+            if m:
+                title = m.group(1).strip()
 
     collection = "（未标注，可在公众号后台按赛道选合集）"
-    wx_comment = "（未找到置顶首评，请查看对应文章目录）"
+    wx_comment = "（未找到公众号置顶首评，请查看对应文章目录）"
+    xhs_comment = "（未找到小红书置顶首评，请查看对应文章目录）"
     cp_file = article_dir / "置顶首评.txt"
     if cp_file.is_file():
         raw = cp_file.read_text(encoding="utf-8", errors="ignore")
@@ -79,11 +91,17 @@ def parse_article_reminder(article_dir: Path, kind: str) -> dict[str, str]:
         m_wx = re.search(r"【微信公众号置顶首评】\s*\n(.*?)(?=\n【|\Z)", raw, re.S)
         if m_wx:
             wx_comment = m_wx.group(1).strip()
+        m_xhs = re.search(r"【小红书置顶首评】\s*\n(.*?)(?=\n【|\Z)", raw, re.S)
+        if m_xhs:
+            xhs_comment = m_xhs.group(1).strip()
 
     return {
         "title": title,
         "collection": collection,
         "wx_comment": wx_comment,
+        "xhs_comment": xhs_comment,
+        "xhs_card_count": str(xhs_card_count),
+        "xhs_len": str(xhs_len),
     }
 
 
@@ -151,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Send WeChat publish reminder cards via Feishu webhook.")
     parser.add_argument("--test", action="store_true", help="Send a test card to verify webhook connectivity.")
     parser.add_argument("--article-dir", type=Path, default=None, help="Article directory containing 置顶首评.txt.")
-    parser.add_argument("--kind", choices=["长文", "贴图"], default="长文", help="WeChat content type.")
+    parser.add_argument("--kind", choices=["长文", "贴图", "小红书"], default="长文", help="Target platform/content type.")
     parser.add_argument("--publish-time", default="", help="Scheduled publish timestamp, e.g. 2026-12-22 12:35.")
     parser.add_argument("--title", default="", help="Custom card header title.")
     parser.add_argument("--body", default="", help="Custom card markdown body.")
@@ -184,6 +202,27 @@ def main(argv: list[str] | None = None) -> int:
         art_dir = args.article_dir if args.article_dir.is_absolute() else (PROJECT_ROOT / args.article_dir)
         info = parse_article_reminder(art_dir, args.kind)
         pub_str = args.publish_time or time.strftime("%Y-%m-%d %H:%M")
+        if args.kind == "小红书":
+            header = args.title or "食外小红书发布 & 置顶首评提醒"
+            body = (
+                f"**平台形态**：小红书图文笔记（{info['xhs_card_count']} 张 3:4 卡片 · 文案约 {info['xhs_len']} 字）\n"
+                f"**建议发布时间**：{pub_str}\n"
+                f"**笔记标题**：{info['title']}\n"
+                f"**素材目录**：`{art_dir}`\n\n"
+                f"---\n"
+                f"**👇 发完 5 分钟内复制 · 小红书置顶首评**：\n"
+                f"{info['xhs_comment']}\n\n"
+                f"---\n"
+                f"**小红书发布 2 步清单**：\n"
+                f"1. 上传 `小红书卡片-01~{int(info['xhs_card_count']) if info['xhs_card_count'].isdigit() else 4:02d}.png` 并粘贴 `小红书文案.txt` 发布；\n"
+                f"2. 发出后 5 分钟内把上方首评发到评论区并**置顶**，承接评论互动与搜索词权重。"
+            )
+            res = send_feishu_card(webhook_url, header, body, template="carmine", secret=secret)
+            print("OK Feishu Xiaohongshu reminder sent:", res)
+            if args.macos_notify:
+                send_macos_notification(header, f"小红书《{info['title']}》到点发布并置顶首评")
+            return 0
+
         header = args.title or f"食外公众号已发布提醒（{args.kind} · 黄金5分钟冷启动）"
         body = (
             f"**作品形态**：微信公众号{args.kind}\n"
