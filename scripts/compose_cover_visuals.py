@@ -278,12 +278,12 @@ def _render_toutiao_hook(item: dict[str, Any], w: int, h: int, search_dirs: list
     corner = _esc(item.get("corner_badge") or item.get("kicker") or "")
     headline = _esc(item.get("headline", ""))
     headline_hl = _esc(item.get("headline_hl", ""))
-    accent = _esc(item.get("accent", "#dc2626"))
-    hl_color = _esc(item.get("hl_color", "#dc2626" if is_light else "#facc15"))
+    accent = _esc(item.get("accent", "#ef5f6d"))
+    hl_color = _esc(item.get("hl_color", "#ef5f6d" if is_light else "#facc15"))
     corner_html = f'<div class="tth-corner" style="background:{accent};">{corner}</div>' if corner else ""
     hl_span = f'<span style="color:{hl_color};">{headline_hl}</span>' if headline_hl else ""
     total_len = len(str(item.get("headline", ""))) + len(str(item.get("headline_hl", "")))
-    title_px = 92 if total_len <= 10 else (80 if total_len <= 13 else 70)
+    title_px = 98 if total_len <= 10 else (86 if total_len <= 13 else 74)
     if is_light:
         return f"""
         <div class="frame tth-light" style="width:{w}px;height:{h}px;background:{bg_color};">
@@ -312,8 +312,8 @@ def _render_toutiao_stat(item: dict[str, Any], w: int, h: int, search_dirs: list
     stat_lbl = _esc(item.get("stat_lbl") or item.get("subline") or "")
     headline = _esc(item.get("headline", ""))
     headline_hl = _esc(item.get("headline_hl", ""))
-    accent = _esc(item.get("accent", "#ea580c"))
-    hl_color = _esc(item.get("hl_color", "#0f766e" if is_light else "#4ade80"))
+    accent = _esc(item.get("accent", "#ef5f6d"))
+    hl_color = _esc(item.get("hl_color", "#068472" if is_light else "#4ade80"))
     stat_html = (
         f'<div class="tts-stat-card" style="border-color:{accent};">'
         f'  <div class="tts-stat-big" style="color:{accent};">{stat_big}</div>'
@@ -324,7 +324,7 @@ def _render_toutiao_stat(item: dict[str, Any], w: int, h: int, search_dirs: list
     )
     hl_span = f'<span style="color:{hl_color};">{headline_hl}</span>' if headline_hl else ""
     total_len = len(str(item.get("headline", ""))) + len(str(item.get("headline_hl", "")))
-    title_px = 86 if total_len <= 10 else (76 if total_len <= 13 else 66)
+    title_px = 92 if total_len <= 10 else (82 if total_len <= 13 else 70)
     if is_light:
         return f"""
         <div class="frame tth-light tts-light-col" style="width:{w}px;height:{h}px;background:{bg_color};">
