@@ -77,6 +77,23 @@ def _strip_md_bold(text: str) -> str:
     return re.sub(r"\*\*([^*]+)\*\*", r"\1", text)
 
 
+def _is_mnemonic_paragraph(text: str) -> bool:
+    """Detect a dedicated 1-sentence memorable mnemonic paragraph (一句话背走 / 核心口诀)."""
+    clean = _strip_md_bold(text).strip()
+    cues = ("一句话背走", "1句话背走", "1 句话背走", "一句话记住", "1句话记住", "1 句话记住", "核心口诀：", "顺口溜总结")
+    return any(clean.startswith(c) for c in cues)
+
+
+def _split_mnemonic_paragraph(text: str) -> tuple[str, str]:
+    """Extract optional short subtitle and clean mnemonic body."""
+    clean = _strip_md_bold(text).strip()
+    m = re.match(r"^(?:一句话背走|1\s*句话背走|一句话记住|1\s*句话记住|核心口诀|顺口溜总结)([^：:]{0,18})[：:]\s*(.+)$", clean)
+    if m:
+        sub = m.group(1).strip("（）() ·—-") or "本篇核心口诀"
+        return sub, m.group(2).strip()
+    return "本篇核心口诀", clean
+
+
 def _is_boundary_paragraph(text: str) -> bool:
     cues = (
         "划清边界",
@@ -199,6 +216,7 @@ def render_article_html(article_dir: Path) -> str:
 
     chap_num = 0
     used_boundary_box = False
+    used_mnemonic_box = False
     for idx, (k, c) in enumerate(blocks):
         if k == "h2":
             chap_num += 1
@@ -230,6 +248,19 @@ def render_article_html(article_dir: Path) -> str:
                     '<span leaf="">食外 · 下期预告与系列跟练</span></p>'
                     f'<p style="margin:0;font-size:15px;line-height:1.8;color:#1E293B;text-align:justify;">'
                     f'{_render_inline_teal(c)}</p>'
+                    "</section>"
+                )
+            elif not used_mnemonic_box and _is_mnemonic_paragraph(c):
+                used_mnemonic_box = True
+                m_sub, m_body = _split_mnemonic_paragraph(c)
+                parts.append(
+                    '<section style="margin:20px 14px 24px;padding:18px 20px;background:#EDF8F6;'
+                    'border-radius:12px;border:1.5px solid #068472;">'
+                    '<p style="margin:0 0 8px;font-size:13px;font-weight:800;color:#068472;letter-spacing:0.8px;">'
+                    '<span style="background:#EF5F6D;color:#FFFFFF;padding:2px 9px;border-radius:999px;margin-right:6px;">'
+                    f'<span leaf="">1 句话背走</span></span><span leaf="">{html.escape(m_sub)}</span></p>'
+                    '<p style="margin:0;font-size:15.5px;font-weight:700;line-height:1.8;color:#0F172A;text-align:justify;">'
+                    f'<span leaf="">{html.escape(m_body)}</span></p>'
                     "</section>"
                 )
             elif not used_boundary_box and _is_boundary_paragraph(c):
