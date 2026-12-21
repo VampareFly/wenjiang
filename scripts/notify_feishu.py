@@ -59,7 +59,7 @@ def _gen_sign(timestamp: str, secret: str) -> str:
 
 
 def parse_article_reminder(article_dir: Path, kind: str) -> dict[str, str]:
-    """Extract title, suggested WeChat collection, pinned comment, and Xiaohongshu details."""
+    """Extract title, suggested WeChat collection, pinned comment, and platform details."""
     title = article_dir.name
     xhs_card_count = len(sorted(article_dir.glob("小红书卡片-*.png")))
     xhs_len = 0
@@ -71,6 +71,20 @@ def parse_article_reminder(article_dir: Path, kind: str) -> dict[str, str]:
             first_line = next((ln.strip() for ln in xhs_txt.splitlines() if ln.strip()), "")
             if first_line:
                 title = first_line
+    elif kind == "头条文章":
+        tt_file = article_dir / "今日头条文章.md"
+        if tt_file.is_file():
+            for ln in tt_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+                s = ln.strip()
+                if s.startswith("# "):
+                    title = s[2:].strip()
+                    break
+    elif kind == "微头条":
+        wtt_file = article_dir / "微头条.txt"
+        if wtt_file.is_file():
+            first_line = next((ln.strip() for ln in wtt_file.read_text(encoding="utf-8", errors="ignore").splitlines() if ln.strip()), "")
+            if first_line:
+                title = first_line[:36] + ("…" if len(first_line) > 36 else "")
     else:
         rec_file = article_dir / ("公众号贴图草稿信息.txt" if kind == "贴图" else "公众号草稿信息.txt")
         if rec_file.is_file():
@@ -82,6 +96,7 @@ def parse_article_reminder(article_dir: Path, kind: str) -> dict[str, str]:
     collection = "（未标注，可在公众号后台按赛道选合集）"
     wx_comment = "（未找到公众号置顶首评，请查看对应文章目录）"
     xhs_comment = "（未找到小红书置顶首评，请查看对应文章目录）"
+    tt_comment = "（未找到今日头条置顶首评，请查看对应文章目录）"
     cp_file = article_dir / "置顶首评.txt"
     if cp_file.is_file():
         raw = cp_file.read_text(encoding="utf-8", errors="ignore")
@@ -94,12 +109,16 @@ def parse_article_reminder(article_dir: Path, kind: str) -> dict[str, str]:
         m_xhs = re.search(r"【小红书置顶首评】\s*\n(.*?)(?=\n【|\Z)", raw, re.S)
         if m_xhs:
             xhs_comment = m_xhs.group(1).strip()
+        m_tt = re.search(r"【今日头条置顶首评】\s*\n(.*?)(?=\n【|\Z)", raw, re.S)
+        if m_tt:
+            tt_comment = m_tt.group(1).strip()
 
     return {
         "title": title,
         "collection": collection,
         "wx_comment": wx_comment,
         "xhs_comment": xhs_comment,
+        "tt_comment": tt_comment,
         "xhs_card_count": str(xhs_card_count),
         "xhs_len": str(xhs_len),
     }
@@ -169,7 +188,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Send WeChat publish reminder cards via Feishu webhook.")
     parser.add_argument("--test", action="store_true", help="Send a test card to verify webhook connectivity.")
     parser.add_argument("--article-dir", type=Path, default=None, help="Article directory containing 置顶首评.txt.")
-    parser.add_argument("--kind", choices=["长文", "贴图", "小红书"], default="长文", help="Target platform/content type.")
+    parser.add_argument("--kind", choices=["长文", "贴图", "小红书", "头条文章", "微头条"], default="长文", help="Target platform/content type.")
     parser.add_argument("--publish-time", default="", help="Scheduled publish timestamp, e.g. 2026-12-22 12:35.")
     parser.add_argument("--title", default="", help="Custom card header title.")
     parser.add_argument("--body", default="", help="Custom card markdown body.")
@@ -221,6 +240,24 @@ def main(argv: list[str] | None = None) -> int:
             print("OK Feishu Xiaohongshu reminder sent:", res)
             if args.macos_notify:
                 send_macos_notification(header, f"小红书《{info['title']}》到点发布并置顶首评")
+            return 0
+
+        if args.kind in ("头条文章", "微头条"):
+            header = args.title or f"食外今日头条已发布提醒（{args.kind} · 快去置顶首评）"
+            body = (
+                f"**平台形态**：今日头条 · {args.kind}\n"
+                f"**发布时间**：{pub_str}\n"
+                f"**内容标题/首句**：{info['title']}\n\n"
+                f"---\n"
+                f"**👇 发后 5 分钟内复制 · 今日头条置顶首评**：\n"
+                f"{info['tt_comment']}\n\n"
+                f"---\n"
+                f"**冷启动动作**：打开今日头条 App 进入该{args.kind}，粘贴上方互动首评并设为**置顶**，带动前 30 分钟评论互动率。"
+            )
+            res = send_feishu_card(webhook_url, header, body, template="orange", secret=secret)
+            print(f"OK Feishu Toutiao ({args.kind}) reminder sent:", res)
+            if args.macos_notify:
+                send_macos_notification(header, f"今日头条{args.kind}已发布，快去置顶首评")
             return 0
 
         header = args.title or f"食外公众号已发布提醒（{args.kind} · 黄金5分钟冷启动）"
