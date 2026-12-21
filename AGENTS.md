@@ -111,7 +111,7 @@
   3. 自动在后台直接执行 `python3 scripts/post_to_toutiao.py <article_dir>` 将头条长文与微头条推送到今日头条草稿箱（**无需任何二次询问，直接执行**）；
   4. 自动执行 Step 12 最终清理与归档；
 - **严禁要求用户手动在终端运行发布脚本**，Agent 应在后台静默完成全部草稿推送与清理后，直接向用户汇报各平台草稿箱就绪情况。
-- **微信公众号发布/定时发布自动冷启动提醒（默认永久开启）**：凡通过 Agent 完成微信公众号定时发表或即时发表（无论长文还是贴图），完成后必须**自动**调用 `schedule` 工具（`ExactTiming: true`, `IsDaemon: true`, `MaxIterations: 1`）为每一条设置**发布时间 + 1 分钟**的准点提醒；到点后自动弹出 macOS 桌面通知并在对话中直接贴出对应文章目录 `置顶首评.txt` 里的微信公众号置顶首评与建议合集，方便用户在黄金前 5 分钟内完成置顶与冷启动转发。
+- **微信公众号发布/定时发布自动冷启动提醒（默认永久开启）**：凡通过 Agent 完成微信公众号定时发表或即时发表（无论长文还是贴图），完成后必须**自动**调用 `schedule` 工具（`ExactTiming: true`, `IsDaemon: true`, `MaxIterations: 1`）为每一条设置**发布时间 + 1 分钟**的准点提醒；到点后自动运行 `python3 scripts/notify_feishu.py --article-dir <article_dir> --kind <长文|贴图> --publish-time "<YYYY-MM-DD HH:MM>" --macos-notify` 将**飞书卡片消息（Webhook 存于本地 `.baoyu-skills/.env`）+ macOS 桌面通知**同步发给用户，并在对话中贴出 `置顶首评.txt` 里的微信公众号置顶首评与建议合集，方便用户在黄金前 5 分钟内完成置顶与冷启动转发。
 
 
 # Workflow

@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""Send WeChat cold-start reminders and status cards to a Feishu custom bot webhook."""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import hmac
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+SCRIPTS_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = SCRIPTS_DIR.parent
+
+
+def load_feishu_config() -> tuple[str, str]:
+    """Load FEISHU_WEBHOOK_URL and optional FEISHU_WEBHOOK_SECRET from env or .baoyu-skills/.env."""
+    url = os.environ.get("FEISHU_WEBHOOK_URL", "").strip()
+    secret = os.environ.get("FEISHU_WEBHOOK_SECRET", "").strip()
+    if url:
+        return url, secret
+
+    candidates = [
+        PROJECT_ROOT / ".baoyu-skills" / ".env",
+        Path.cwd() / ".baoyu-skills" / ".env",
+        Path.home() / ".baoyu-skills" / ".env",
+    ]
+    seen: set[Path] = set()
+    for env_file in candidates:
+        resolved = env_file.resolve()
+        if resolved in seen or not env_file.is_file():
+            continue
+        seen.add(resolved)
+        for line in env_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            k = k.strip()
+            v = v.strip().strip('"').strip("'")
+            if k == "FEISHU_WEBHOOK_URL" and not url:
+                url = v
+            elif k == "FEISHU_WEBHOOK_SECRET" and not secret:
+                secret = v
+    return url, secret
+
+
+def _gen_sign(timestamp: str, secret: str) -> str:
+    string_to_sign = f"{timestamp}\n{secret}"
+    hmac_code = hmac.new(string_to_sign.encode("utf-8"), digestmod=hashlib.sha256).digest()
+    return base64.b64encode(hmac_code).decode("utf-8")
+
+
+def parse_article_reminder(article_dir: Path, kind: str) -> dict[str, str]:
+    """Extract article title, suggested WeChat collection, and WeChat pinned comment."""
+    title = article_dir.name
+    rec_file = article_dir / ("公众号贴图草稿信息.txt" if kind == "贴图" else "公众号草稿信息.txt")
+    if rec_file.is_file():
+        txt = rec_file.read_text(encoding="utf-8", errors="ignore")
+        m = re.search(r"^(?:文章标题|贴图标题|标题)：(.+)$", txt, re.M)
+        if m:
+            title = m.group(1).strip()
+
+    collection = "（未标注，可在公众号后台按赛道选合集）"
+    wx_comment = "（未找到置顶首评，请查看对应文章目录）"
+    cp_file = article_dir / "置顶首评.txt"
+    if cp_file.is_file():
+        raw = cp_file.read_text(encoding="utf-8", errors="ignore")
+        m_col = re.search(r"【建议归属微信合集】\s*\n([^\n【]+)", raw)
+        if m_col:
+            collection = m_col.group(1).strip()
+        m_wx = re.search(r"【微信公众号置顶首评】\s*\n(.*?)(?=\n【|\Z)", raw, re.S)
+        if m_wx:
+            wx_comment = m_wx.group(1).strip()
+
+    return {
+        "title": title,
+        "collection": collection,
+        "wx_comment": wx_comment,
+    }
+
+
+def send_feishu_card(
+    webhook_url: str,
+    header_title: str,
+    markdown_body: str,
+    *,
+    template: str = "turquoise",
+    secret: str = "",
+) -> dict:
+    """POST an interactive Feishu card message to the custom bot webhook."""
+    payload: dict = {
+        "msg_type": "interactive",
+        "card": {
+            "config": {"wide_screen_mode": True},
+            "header": {
+                "title": {"tag": "plain_text", "content": header_title},
+                "template": template,
+            },
+            "elements": [
+                {"tag": "markdown", "content": markdown_body},
+            ],
+        },
+    }
+    if secret:
+        ts = str(int(time.time()))
+        payload["timestamp"] = ts
+        payload["sign"] = _gen_sign(ts, secret)
+
+    data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(
+        webhook_url,
+        data=data,
+        headers={"Content-Type": "application/json; charset=utf-8"},
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        res = json.loads(resp.read().decode("utf-8"))
+    code = res.get("code", res.get("StatusCode", 0))
+    if code != 0:
+        raise RuntimeError(f"Feishu webhook returned error: {res}")
+    return res
+
+
+def send_macos_notification(title: str, body: str) -> None:
+    if sys.platform != "darwin":
+        return
+    safe_title = title.replace('"', '\\"')
+    safe_body = body.replace('"', '\\"').replace("\n", " ")[:180]
+    try:
+        subprocess.run(
+            [
+                "osascript",
+                "-e",
+                f'display notification "{safe_body}" with title "{safe_title}" sound name "Glass"',
+            ],
+            check=False,
+            capture_output=True,
+        )
+    except OSError:
+        pass
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Send WeChat publish reminder cards via Feishu webhook.")
+    parser.add_argument("--test", action="store_true", help="Send a test card to verify webhook connectivity.")
+    parser.add_argument("--article-dir", type=Path, default=None, help="Article directory containing 置顶首评.txt.")
+    parser.add_argument("--kind", choices=["长文", "贴图"], default="长文", help="WeChat content type.")
+    parser.add_argument("--publish-time", default="", help="Scheduled publish timestamp, e.g. 2026-12-22 12:35.")
+    parser.add_argument("--title", default="", help="Custom card header title.")
+    parser.add_argument("--body", default="", help="Custom card markdown body.")
+    parser.add_argument("--macos-notify", action="store_true", help="Also show a macOS desktop notification.")
+    args = parser.parse_args(argv)
+
+    webhook_url, secret = load_feishu_config()
+    if not webhook_url:
+        print("ERROR: 未配置 FEISHU_WEBHOOK_URL（请写入 .baoyu-skills/.env 或环境变量）", file=sys.stderr)
+        return 1
+
+    if args.test:
+        header = "食外 · 飞书提醒通道已打通"
+        body = (
+            "✅ **飞书自定义机器人 Webhook 测试成功！**\n\n"
+            "**已挂载的公众号冷启动提醒（发后 +1 分钟自动推送）**：\n"
+            "- 明天 `12-22 12:36`｜长文《久坐骨盆发紧别盲目硬夹，一套躺着做的男性盆底放松跟练》\n"
+            "- 明天 `12-22 19:36`｜贴图《久坐骨盆发紧别硬夹！2枕头做盆底肌放松》\n"
+            "- 后天 `12-23 08:26`｜贴图《早起脚后跟痛像踩针？下床前先做3件事》\n"
+            "- 后天 `12-23 12:46`｜长文《早上一下床脚后跟像踩针？落地前先做这3件床边小事》\n\n"
+            "以后凡是通过 Agent 定时或即时发布的公众号内容，到点都会自动把**置顶首评文案**推到这里。"
+        )
+        res = send_feishu_card(webhook_url, header, body, template="turquoise", secret=secret)
+        print("OK Feishu test sent:", res)
+        if args.macos_notify:
+            send_macos_notification(header, "飞书自定义机器人 Webhook 已测试通过")
+        return 0
+
+    if args.article_dir:
+        art_dir = args.article_dir if args.article_dir.is_absolute() else (PROJECT_ROOT / args.article_dir)
+        info = parse_article_reminder(art_dir, args.kind)
+        pub_str = args.publish_time or time.strftime("%Y-%m-%d %H:%M")
+        header = args.title or f"食外公众号已发布提醒（{args.kind} · 黄金5分钟冷启动）"
+        body = (
+            f"**作品形态**：微信公众号{args.kind}\n"
+            f"**发表时间**：{pub_str}\n"
+            f"**文章标题**：《{info['title']}》\n"
+            f"**建议合集**：`{info['collection']}`\n\n"
+            f"---\n"
+            f"**👇 直接长按复制 · 微信置顶首评**：\n"
+            f"{info['wx_comment']}\n\n"
+            f"---\n"
+            f"**冷启动 2 步清单（发后 5 分钟内做效果最好）**：\n"
+            f"1. 打开微信进入该{args.kind}，粘贴上方首评并设为**置顶**；\n"
+            f"2. 顺手转发给 1~2 个精准好友或朋友圈，帮前 30 分钟冷启动过线。"
+        )
+        res = send_feishu_card(webhook_url, header, body, template="turquoise", secret=secret)
+        print("OK Feishu reminder sent:", res)
+        if args.macos_notify:
+            send_macos_notification(header, f"《{info['title']}》已发表，快去置顶首评")
+        return 0
+
+    if args.title or args.body:
+        header = args.title or "食外 · 运营提醒"
+        body = args.body or "定时提醒触发"
+        res = send_feishu_card(webhook_url, header, body, template="turquoise", secret=secret)
+        print("OK Feishu custom card sent:", res)
+        if args.macos_notify:
+            send_macos_notification(header, body)
+        return 0
+
+    parser.print_help()
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
