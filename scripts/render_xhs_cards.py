@@ -29,6 +29,47 @@ DEFAULT_NODE_PATH = (
 )
 
 THEMES: dict[str, dict[str, str]] = {
+    "shiwai-teal": {
+        "label": "食外深松青绿 × 珊瑚粉（品牌主推）",
+        "bg": "#f4f3ee",
+        "bg_glow_1": "rgba(6, 132, 114, 0.08)",
+        "bg_glow_2": "rgba(239, 95, 109, 0.07)",
+        "surface": "#ffffff",
+        "surface_alt": "#edf8f6",
+        "border": "#cbe7e2",
+        "accent": "#068472",
+        "accent_text": "#ffffff",
+        "accent_soft": "rgba(6, 132, 114, 0.10)",
+        "accent_2": "#ef5f6d",
+        "text": "#0f172a",
+        "muted": "#475569",
+        "danger": "#ef5f6d",
+        "danger_dark": "#d64253",
+        "danger_soft": "#fff5f6",
+        "ok": "#068472",
+        "ok_soft": "#edf8f6",
+        "grid_line": "rgba(6, 132, 114, 0.035)",
+    },
+    "slate-paper": {
+        "label": "晴空松青纸",
+        "bg": "#f7f9fb",
+        "bg_glow_1": "rgba(15, 118, 110, 0.07)",
+        "bg_glow_2": "rgba(30, 58, 95, 0.07)",
+        "surface": "#ffffff",
+        "surface_alt": "#eef5f4",
+        "border": "#d5e2e6",
+        "accent": "#0f766e",
+        "accent_text": "#ffffff",
+        "accent_soft": "rgba(15, 118, 110, 0.10)",
+        "accent_2": "#1e3a5f",
+        "text": "#0f172a",
+        "muted": "#475569",
+        "danger": "#dc2626",
+        "danger_soft": "rgba(220, 38, 38, 0.09)",
+        "ok": "#15803d",
+        "ok_soft": "rgba(21, 128, 61, 0.10)",
+        "grid_line": "rgba(15, 23, 42, 0.035)",
+    },
     "midnight-bio": {
         "label": "深空微光",
         "bg": "#0d131a",
@@ -1377,7 +1418,7 @@ def build_html(
       right: 52px;
       top: 96px;
       z-index: 3;
-      background: {t["accent"]};
+      background: {t.get("accent_2", t["accent"])};
       color: {t["accent_text"]};
       padding: 20px 28px;
       border-radius: 22px;
@@ -1592,8 +1633,8 @@ def build_html(
       color: #ffffff;
       box-shadow: 0 6px 16px rgba(0,0,0,0.4);
     }}
-    .pp-bad {{ background: #dc2626; }}
-    .pp-good {{ background: #16a34a; }}
+    .pp-bad {{ background: {t["danger"]}; }}
+    .pp-good {{ background: {t["ok"]}; }}
     .pp-pcap {{
       padding: 18px 20px;
     }}
@@ -1602,7 +1643,7 @@ def build_html(
       font-weight: 800;
       margin-bottom: 6px;
     }}
-    .pp-t-bad {{ color: {t["danger"]}; }}
+    .pp-t-bad {{ color: {t.get("danger_dark", t["danger"])}; }}
     .pp-t-good {{ color: {t["ok"]}; }}
     .pp-pcap-d {{
       font-size: 24px;
@@ -1638,7 +1679,7 @@ def build_html(
       border-radius: 18px;
       padding: 16px 22px;
       font-size: 24px;
-      color: {t["danger"]};
+      color: {t.get("danger_dark", t["danger"])};
       font-weight: 700;
       line-height: 1.42;
     }}

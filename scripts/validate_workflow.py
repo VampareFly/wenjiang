@@ -742,7 +742,6 @@ def validate_wechat_layout(article_dir: Path | str) -> list[str]:
     expected = {
         "schema_version": 1,
         "renderer": "gzh-design-skill",
-        "theme_id": "graphite-minimal",
         "brand_config": "config/wechat-brand.json",
         "gzh_errors": 0,
         "gzh_warnings": 0,
@@ -750,6 +749,9 @@ def validate_wechat_layout(article_dir: Path | str) -> list[str]:
     for field, value in expected.items():
         if payload.get(field) != value:
             errors.append(f"公众号排版检查记录 {field} 必须为 {value!r}")
+    theme_id = payload.get("theme_id")
+    if theme_id not in {"shiwai-medical-teal", "graphite-minimal"}:
+        errors.append("公众号排版检查记录 theme_id 必须为 'shiwai-medical-teal'（或历史 'graphite-minimal'）")
     preview = payload.get("mobile_preview")
     if not isinstance(preview, dict):
         errors.append("公众号排版检查记录缺少 mobile_preview")
@@ -772,9 +774,27 @@ def validate_wechat_layout(article_dir: Path | str) -> list[str]:
         for forbidden in ("<style", "<script", "<div", " class=", " id="):
             if forbidden in html_text.lower():
                 errors.append(f"固定品牌 HTML 包含禁用结构：{forbidden.strip()}")
-        for signature in ("max-width:677px", "line-height:1.8", "#52525B"):
-            if signature not in html_text:
-                errors.append(f"固定品牌 HTML 缺少石墨极简主题签名：{signature}")
+        if theme_id == "shiwai-medical-teal":
+            for signature in ("max-width:677px", "line-height:1.85"):
+                if signature not in html_text:
+                    errors.append(f"食外深松青绿 HTML 缺少品牌主题签名：{signature}")
+            if "#068472" not in html_text and "#0F766E" not in html_text:
+                errors.append("食外深松青绿 HTML 缺少品牌主色签名：#068472（或历史 #0F766E）")
+        else:
+            for signature in ("max-width:677px", "line-height:1.8", "#52525B"):
+                if signature not in html_text:
+                    errors.append(f"固定品牌 HTML 缺少石墨极简主题签名：{signature}")
+        # Guard against regex backreference leaks (\1) or unparsed markdown syntax
+        plain_text = re.sub(r"<[^>]+>", "\n", html_text)
+        if re.search(r"<span[^>]*>\\1</span>", html_text) or "\\1<" in html_text or "\\1" in plain_text:
+            errors.append("公众号 HTML 存在正则反向引用泄漏（\\1），必须修复渲染脚本后重新生成")
+        if "**" in plain_text:
+            errors.append("公众号 HTML 存在未解析的 Markdown 粗体标记（**）")
+        for raw_ln in plain_text.splitlines():
+            s = raw_ln.strip()
+            if s and re.match(r"^(#{1,6}\s|-{3,}|>\s)", s):
+                errors.append(f"公众号 HTML 残留未解析 Markdown 符号：{s[:30]}")
+                break
     return errors
 
 

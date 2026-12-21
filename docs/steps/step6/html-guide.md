@@ -4,12 +4,15 @@
 
 ## 固定品牌配置
 
-排版配置的唯一来源是 `config/wechat-brand.json`。当前品牌主题 v1 固定为：
+排版配置的唯一来源是 `config/wechat-brand.json`。当前品牌主题 v3 固定为：
 
-- 渲染器：`gzh-design-skill`
-- 主题：石墨极简风（`graphite-minimal`）
-- 主题组件：`.agents/skills/gzh-design-skill/references/theme-graphite-minimal.md`
-- 通用组件：`.agents/skills/gzh-design-skill/references/common-components.md`
+- 渲染器：`gzh-design-skill` 兼容内联架构 + 统一脚本 `scripts/render_wechat_html.py`
+- 主题：**食外深松青绿 × 珊瑚粉 · 丁香式模块化（`shiwai-medical-teal`）**（向后兼容历史 `graphite-minimal`）
+- 品牌主色：**深松青绿 `#068472`**（柔中松绿 `#41A191`，柔底 `#F2FAF8` / `#EDF8F6`）；正文 `16px`、`line-height:1.85`、`#334155`、`max-width:677px`
+- 克制配色纪律：正文严禁零散铺红/橙高亮，全篇**最多保留 1 处**柔珊瑚粉「划清边界 · 客观看待」提示卡（`#FFF5F6` + `#F9C6CC` 边框 + `#EF5F6D` 左条 + `#D64253` 标题）以及首屏锚点数字与小节 7px 圆点
+- 纯中文结构：顶部「食外 · 1 分钟先看结论」柔卡 + 竖排「本文核心脉络」+ 纯中文「第 01 部分」圆角章节卡 + 圆角松青步骤卡 + 独立「食外 · 下期预告与系列跟练」转粉卡片（零无意义英文小标）
+
+直接运行 `python3 scripts/render_wechat_html.py articles/<YYYYMMDD-HHMMSS>` 即可一键生成 `article.html`、执行官方 `validate_gzh_html.py`（0 错误 0 警告）并写入 `wechat-layout-check.json`。
 
 不再从多个工具中随机选择，不在重开 Step 6 时自动换主题。渲染器、主题组件或校验失败时，修复当前路径；无法修复则 block Step 6，不用另一套工具静默生成不同风格。
 

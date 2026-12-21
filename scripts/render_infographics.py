@@ -32,6 +32,23 @@ DEFAULT_NODE_PATH = (
 )
 
 PALETTES: dict[str, dict[str, str]] = {
+    "shiwai-teal": {
+        "bg": "#f4f3ee",
+        "surface": "#ffffff",
+        "surface_alt": "#edf8f6",
+        "border": "#cbe7e2",
+        "text": "#0f172a",
+        "muted": "#475569",
+        "accent": "#068472",
+        "accent_soft": "rgba(6, 132, 114, 0.10)",
+        "danger": "#ef5f6d",
+        "danger_soft": "#fff5f6",
+        "warn": "#ef5f6d",
+        "warn_soft": "#fff5f6",
+        "ok": "#068472",
+        "ok_soft": "#edf8f6",
+        "grid": "rgba(6, 132, 114, 0.035)",
+    },
     "warm-paper": {
         "bg": "#faf7f2",
         "surface": "#ffffff",
@@ -393,7 +410,7 @@ def _render_data_bars_slide(item: dict[str, Any], idx: int) -> str:
     bar_rows = []
     for b in bars:
         pct = max(6, min(100, int(b.get("fill_pct", 50))))
-        col = _esc(b.get("color", "#ea580c"))
+        col = _esc(b.get("color", "#ef5f6d"))
         bar_rows.append(
             '<div class="db-bar-row">'
             f'  <div class="db-bar-lbl">{_esc(b.get("label", ""))}</div>'
@@ -464,8 +481,8 @@ def _render_photo_compare_slide(item: dict[str, Any], idx: int, search_dirs: lis
     left_bg = _esc(item.get("left_bg", "#faf1ef"))
     right_bg = _esc(item.get("right_bg", "#f1f6f1"))
     slide_cls = "slide layout-photo-compare pc-light" if is_light else "slide layout-photo-compare"
-    bad_title_col = "#b91c1c" if is_light else "#fca5a5"
-    good_title_col = "#15803d" if is_light else "#86efac"
+    bad_title_col = "#d64253" if is_light else "#fca5a5"
+    good_title_col = "#068472" if is_light else "#86efac"
     left_wrap_style = f' style="background:{left_bg};"' if is_light else ""
     right_wrap_style = f' style="background:{right_bg};"' if is_light else ""
     rules = item.get("rules", [])[:4]
@@ -901,15 +918,15 @@ def build_html(
     .layout-data-bars {{ background: #f6f4ef; color: #18181b; }}
     .db-inner {{ padding: 60px 78px 48px; gap: 28px; }}
     .db-top-bar {{ display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #18181b; padding-bottom: 22px; }}
-    .db-kicker {{ font-size: 24px; font-weight: 800; color: #ea580c; letter-spacing: 0.1em; margin-bottom: 8px; }}
+    .db-kicker {{ font-size: 24px; font-weight: 800; color: #ef5f6d; letter-spacing: 0.1em; margin-bottom: 8px; }}
     .db-h1 {{ font-size: 54px; font-weight: 900; color: #18181b; letter-spacing: -0.02em; }}
     .db-source {{ background: #18181b; color: #f6f4ef; font-size: 22px; font-weight: 700; padding: 12px 24px; border-radius: 999px; white-space: nowrap; }}
     .db-main-grid {{ display: grid; grid-template-columns: 580px 1fr; gap: 44px; flex: 1; min-height: 0; }}
     .db-left-col {{ display: flex; flex-direction: column; gap: 22px; }}
-    .db-hero-kpi {{ flex: 1; background: #18181b; color: #ffffff; border-radius: 28px; padding: 38px 40px; display: flex; flex-direction: column; justify-content: space-between; }}
-    .db-kpi-tag {{ font-size: 24px; color: #fb923c; font-weight: 700; }}
+    .db-hero-kpi {{ flex: 1; background: #0d2b27; color: #ffffff; border-radius: 28px; padding: 38px 40px; display: flex; flex-direction: column; justify-content: space-between; }}
+    .db-kpi-tag {{ font-size: 24px; color: #ef5f6d; font-weight: 700; }}
     .db-kpi-num {{ font-size: 112px; font-weight: 900; color: #ffffff; line-height: 1; letter-spacing: -0.03em; }}
-    .db-kpi-num span {{ font-size: 44px; color: #fb923c; margin-left: 6px; }}
+    .db-kpi-num span {{ font-size: 44px; color: #ef5f6d; margin-left: 6px; }}
     .db-kpi-desc {{ font-size: 24px; color: #d4d4d8; line-height: 1.5; }}
     .db-sub-kpis {{ display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }}
     .db-mini {{ background: #ffffff; border: 2px solid #e4e2dc; border-radius: 22px; padding: 24px 26px; }}
@@ -925,9 +942,9 @@ def build_html(
     .db-bar-track {{ height: 38px; background: #f1efe9; border-radius: 12px; overflow: hidden; }}
     .db-bar-fill {{ height: 100%; border-radius: 12px; }}
     .db-bar-val {{ font-size: 32px; font-weight: 900; text-align: right; }}
-    .db-timeline {{ background: #fff7ed; border: 2px solid #fed7aa; border-radius: 24px; padding: 24px 34px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }}
+    .db-timeline {{ background: #fff5f6; border: 2px solid #f9c6cc; border-radius: 24px; padding: 24px 34px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }}
     .db-tl-step {{ display: flex; flex-direction: column; gap: 6px; }}
-    .db-tl-badge {{ font-size: 20px; font-weight: 800; color: #c2410c; }}
+    .db-tl-badge {{ font-size: 20px; font-weight: 800; color: #d64253; }}
     .db-tl-main {{ font-size: 25px; font-weight: 800; color: #18181b; }}
     .db-tl-sub {{ font-size: 20px; color: #52525b; }}
     .db-footer {{ display: flex; justify-content: space-between; font-size: 21px; color: #71717a; font-weight: 600; }}
@@ -935,40 +952,40 @@ def build_html(
     .layout-photo-compare {{ background: #141619; color: #ffffff; }}
     .pc-inner {{ padding: 52px 70px 44px; gap: 26px; }}
     .pc-header {{ display: flex; justify-content: space-between; align-items: flex-end; }}
-    .pc-kicker {{ font-size: 24px; font-weight: 800; color: #f97316; letter-spacing: 0.08em; margin-bottom: 6px; }}
+    .pc-kicker {{ font-size: 24px; font-weight: 800; color: #ef5f6d; letter-spacing: 0.08em; margin-bottom: 6px; }}
     .pc-h1 {{ font-size: 50px; font-weight: 900; color: #ffffff; }}
     .pc-pill {{ background: #27272a; border: 1.5px solid #3f3f46; color: #e4e4e7; font-size: 22px; font-weight: 700; padding: 12px 24px; border-radius: 999px; white-space: nowrap; }}
     .pc-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 34px; flex: 1; min-height: 0; }}
     .pc-panel {{ background: #1e2126; border-radius: 26px; overflow: hidden; display: flex; flex-direction: column; border: 2px solid #2e333b; }}
-    .pc-panel-bad {{ border-color: rgba(220,38,38,0.52); }}
-    .pc-panel-good {{ border-color: rgba(22,163,74,0.55); }}
+    .pc-panel-bad {{ border-color: rgba(239,95,109,0.55); }}
+    .pc-panel-good {{ border-color: rgba(6,132,114,0.55); }}
     .pc-photo-wrap {{ position: relative; height: 505px; overflow: hidden; }}
     .pc-photo-wrap img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
     .pc-badge {{ position: absolute; left: 24px; padding: 10px 24px; border-radius: 12px; font-size: 28px; font-weight: 900; color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.35); }}
     .pc-badge-top {{ top: 22px; }}
     .pc-badge-bottom {{ bottom: 20px; }}
-    .pc-badge-bad {{ background: #dc2626; }}
-    .pc-badge-good {{ background: #16a34a; }}
+    .pc-badge-bad {{ background: #ef5f6d; }}
+    .pc-badge-good {{ background: #068472; }}
     .pc-panel-body {{ padding: 24px 30px; display: flex; flex-direction: column; gap: 12px; flex: 1; justify-content: center; }}
     .pc-pt {{ font-size: 32px; font-weight: 800; }}
     .pc-pd {{ font-size: 23px; color: #cbd5e1; line-height: 1.48; }}
     .pc-rules {{ display: grid; gap: 20px; }}
-    .pc-rule {{ background: #20242a; border-left: 6px solid #f97316; border-radius: 14px; padding: 16px 22px; }}
-    .pc-rule-num {{ font-size: 20px; font-weight: 800; color: #fb923c; }}
+    .pc-rule {{ background: #20242a; border-left: 6px solid #ef5f6d; border-radius: 14px; padding: 16px 22px; }}
+    .pc-rule-num {{ font-size: 20px; font-weight: 800; color: #ef5f6d; }}
     .pc-rule-txt {{ font-size: 22px; font-weight: 700; color: #f8fafc; margin-top: 4px; }}
     /* V4 Bright Light-Paper Photo Compare (for Dingxiang-style medical illustrations) */
     .pc-light {{ background: #f6f4ef; color: #18181b; }}
-    .pc-light .pc-kicker {{ color: #ea580c; }}
+    .pc-light .pc-kicker {{ color: #ef5f6d; }}
     .pc-light .pc-h1 {{ color: #18181b; }}
     .pc-light .pc-pill {{ background: #18181b; border-color: #18181b; color: #fafaf9; }}
     .pc-light .pc-panel {{ background: #ffffff; border: 2px solid #e4e2dc; box-shadow: 0 10px 26px rgba(24,24,27,0.05); }}
-    .pc-light .pc-panel-bad {{ border-color: #fca5a5; }}
-    .pc-light .pc-panel-good {{ border-color: #86efac; }}
+    .pc-light .pc-panel-bad {{ border-color: #f9c6cc; }}
+    .pc-light .pc-panel-good {{ border-color: #cbe7e2; }}
     .pc-light .pc-photo-wrap {{ padding: 12px 16px 76px; }}
     .pc-light .pc-photo-wrap img {{ object-fit: contain; }}
     .pc-light .pc-pd {{ color: #52525b; }}
-    .pc-light .pc-rule {{ background: #ffffff; border: 1.5px solid #e4e2dc; border-left: 6px solid #ea580c; }}
-    .pc-light .pc-rule-num {{ color: #c2410c; }}
+    .pc-light .pc-rule {{ background: #ffffff; border: 1.5px solid #e4e2dc; border-left: 6px solid #ef5f6d; }}
+    .pc-light .pc-rule-num {{ color: #d64253; }}
     .pc-light .pc-rule-txt {{ color: #18181b; }}
     /* V3 callout-diagram */
     .cd-bg {{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }}

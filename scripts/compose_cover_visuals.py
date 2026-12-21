@@ -233,12 +233,13 @@ def _render_magazine_left(item: dict[str, Any], w: int, h: int, search_dirs: lis
     eyebrow = _esc(item.get("eyebrow") or item.get("kicker") or "")
     raw_headline = str(item.get("headline", "")).strip()
     headline_html = "<br>".join(_esc(line) for line in raw_headline.splitlines() if line.strip())
-    accent = _esc(item.get("accent", "#ea580c"))
+    accent = _esc(item.get("accent", "#068472"))
+    metric_accent = _esc(item.get("metric_accent", "#ef5f6d" if is_light else accent))
     metric_num = _esc(item.get("metric_num", ""))
     metric_txt = _esc(item.get("metric_txt", ""))
-    eyebrow_html = f'<div class="mag-eyebrow" style="color:{accent};"><span class="mag-bar" style="background:{accent};"></span>{eyebrow}</div>' if eyebrow else ""
+    eyebrow_html = f'<div class="mag-eyebrow" style="color:{accent};"><span class="mag-bar" style="background:{metric_accent};"></span>{eyebrow}</div>' if eyebrow else ""
     metric_html = (
-        f'<div class="mag-metric"><span class="mag-metric-num" style="color:{accent};">{metric_num}</span>'
+        f'<div class="mag-metric"><span class="mag-metric-num" style="color:{metric_accent};">{metric_num}</span>'
         f'<span class="mag-metric-txt">{metric_txt}</span></div>'
         if metric_num or metric_txt
         else ""
