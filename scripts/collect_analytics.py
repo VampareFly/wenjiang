@@ -150,13 +150,14 @@ def fetch_xiaohongshu() -> dict[str, Any]:
         raw = json.loads(raw_path.read_text(encoding="utf-8"))
         parsed = fxs.parse_xhs_data(raw)
         notes = parsed.get("notes", [])
-        total_views = sum(n.get("read_count", n.get("view_count", 0)) for n in notes)
-        total_likes = sum(n.get("like_count", 0) for n in notes)
-        total_collects = sum(n.get("collect_count", 0) for n in notes)
-        total_comments = sum(n.get("comment_count", 0) for n in notes)
+        total_views = sum(n.get("reads", 0) for n in notes)
+        total_likes = sum(n.get("likes", 0) for n in notes)
+        total_collects = sum(n.get("collects", 0) for n in notes)
+        total_comments = sum(n.get("comments", 0) for n in notes)
         return {
             "ok": True,
             "fetched_at": raw.get("fetched_at", datetime.now().isoformat()),
+            "fans_total": parsed.get("account", {}).get("fans_count", 0),
             "notes_count": len(notes),
             "total_views": total_views,
             "total_likes": total_likes,
@@ -242,13 +243,16 @@ def build_report(cur: dict[str, Any], prev: dict[str, Any] | None, *, kind: str 
         tt_line = f"**今日头条**：⚠️ 拉取失败（{tt.get('error', '')[:80]}）"
 
     if xhs.get("ok"):
+        xhs_fans = xhs.get("fans_total", xhs.get("account_summary", {}).get("fans_count", 0))
+        pxhs_fans = pxhs.get("fans_total", pxhs.get("account_summary", {}).get("fans_count", 0)) if pxhs else None
+        xhs_f_d = _fmt_delta(xhs_fans, pxhs_fans)
         xhs_v_d = _fmt_delta(xhs["total_views"], pxhs["total_views"] if pxhs else None)
         xhs_int = xhs["total_likes"] + xhs["total_collects"] + xhs["total_comments"]
         p_int = (pxhs["total_likes"] + pxhs["total_collects"] + pxhs["total_comments"]) if pxhs else None
         xhs_int_d = _fmt_delta(xhs_int, p_int)
         xhs_line = (
-            f"**小红书**：已抓取笔记 `{xhs['notes_count']}` 篇｜累计阅读 `{xhs['total_views']:,}`（`{xhs_v_d}`）｜"
-            f"赞藏评 `{xhs_int:,}`（`{xhs_int_d}`）"
+            f"**小红书**：粉丝 `{xhs_fans}`（`{xhs_f_d}`）｜已抓取笔记 `{xhs['notes_count']}` 篇｜"
+            f"累计阅读 `{xhs['total_views']:,}`（`{xhs_v_d}`）｜赞藏评 `{xhs_int:,}`（`{xhs_int_d}`）"
         )
     else:
         xhs_line = f"**小红书**：⚠️ 拉取失败（{xhs.get('error', '')[:80]}）"
@@ -263,11 +267,10 @@ def build_report(cur: dict[str, Any], prev: dict[str, Any] | None, *, kind: str 
                 f"《{w.get('title','')[:26]}》阅读 `{w.get('read_count',0)}`（昨日 `+{w.get('yesterday_read',0)}`）"
             )
     if xhs.get("ok") and xhs.get("notes"):
-        top_xhs = sorted(xhs["notes"], key=lambda n: n.get("read_count", n.get("view_count", 0)), reverse=True)[:1]
+        top_xhs = sorted(xhs["notes"], key=lambda n: n.get("reads", 0), reverse=True)[:1]
         for n in top_xhs:
-            v = n.get("read_count", n.get("view_count", 0))
             top_lines.append(
-                f"- 🔴 小红书：《{str(n.get('title',''))[:26]}》阅读 `{v}`｜赞 `{n.get('like_count',0)}` 藏 `{n.get('collect_count',0)}`"
+                f"- 🔴 小红书：《{str(n.get('title',''))[:26]}》阅读 `{n.get('reads',0):,}`｜赞 `{n.get('likes',0)}` 藏 `{n.get('collects',0)}`"
             )
     if tt.get("ok") and tt.get("recent_wtt"):
         top_tt = sorted(tt["recent_wtt"][:10], key=lambda x: x.get("read", 0), reverse=True)[:1]
