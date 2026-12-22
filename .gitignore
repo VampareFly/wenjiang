@@ -53,4 +53,5 @@ pnpm-debug.log*
 .agents
 .baoyu-skills
 .worktrees/
+data/analytics/
 
