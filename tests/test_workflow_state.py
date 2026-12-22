@@ -133,7 +133,8 @@ class WorkflowStateTests(unittest.TestCase):
             encoding="utf-8",
         )
         (self.root / "微头条.txt").write_text(
-            "为什么久坐后身体总是发沉？\n\n"
+            "为什么久坐后身体总是发沉？\n\n" +
+            "用于验证审批流程的示例正文。" * 20 +
             "分享 3 个简单调整：\n"
             "1. 每工作 45 分钟起身活动 2 分钟；\n"
             "2. 喝水并做简单拉伸；\n"

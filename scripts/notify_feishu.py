@@ -58,6 +58,53 @@ def _gen_sign(timestamp: str, secret: str) -> str:
     return base64.b64encode(hmac_code).decode("utf-8")
 
 
+SKIP_COLLECTION_KW = ("持久力", "中途疲软", "充盈不足", "性张力", "勃起", "早泄")
+URINARY_KW = ("凯格尔", "骨盆", "盆底", "起夜", "夜尿", "尿急", "尿线", "排尿", "前列腺", "肾结石", "输尿管", "漏尿", "膀胱")
+JOINT_KW = (
+    "膝盖", "关节", "腰", "髋", "肩", "颈", "脖子", "脚后跟", "足底", "抽筋",
+    "腿后侧", "腿麻", "梨状肌", "脊柱", "握力", "力量", "增肌", "肌肉", "有氧",
+    "跑步", "骑行", "散步", "一万步", "运动", "抗阻", "拉伸", "哑铃", "屁股失忆",
+    "减脂", "走路", "深蹲", "坐骨", "体态", "核心", "背痛", "久坐", "步数",
+    "静息心率", "燃脂", "脚踝", "手腕", "肌少", "体能", "健身房", "卷腹", "促睾",
+)
+DIET_KW = (
+    "血糖", "控糖", "稳糖", "胰岛素", "米面", "主食", "碳水", "餐盘", "动筷", "醋",
+    "脂肪肝", "内脏脂肪", "胆固醇", "血脂", "换油", "蓝莓", "果昔", "糙米", "白米",
+    "绿叶菜", "补剂", "补充剂", "维生素", "肌酸", "咖啡", "配料表", "加工食品", "超加工",
+    "无糖饮料", "戒糖", "果糖", "胀气", "反酸", "腹胀", "胃", "肠道", "通畅", "便秘",
+    "腹泻", "宿醉", "喝酒", "酒精", "饮品", "自噬", "节食", "断食", "食欲", "电解质",
+    "喝水", "糖化", "辅食", "甲状腺", "冠脉", "营养", "食物", "水果粉", "吃", "燕麦",
+    "油", "盐", "糖", "茶", "奶", "蛋", "蛋白", "鱼油", "镁", "锌", "钙", "铁",
+    "益生菌", "发酵", "黑巧", "坚果", "水果", "蔬菜", "汤", "早餐", "晚饭", "晚餐",
+    "代糖", "甜味剂", "护肝", "肝", "血栓", "血压", "心脏", "血管", "代谢", "减肥",
+    "瘦", "尿酸", "痛风", "饮食", "斑块", "饱和脂肪", "LDL", "西芹汁", "姜黄",
+    "谷物碗", "植物纯度", "假胖", "肚子大",
+)
+
+
+def classify_collection(title: str, hint: str = "") -> tuple[str, bool]:
+    """Return (collection_name, is_sensitive_skip) matching the 4 unified collections."""
+    t = (title or "").strip()
+    if any(k in t for k in SKIP_COLLECTION_KW):
+        return ("暂不入合集（敏感边缘话题）", True)
+    h = (hint or "").strip()
+    for canonical, aliases in (
+        ("中老年排尿与盆底自查", ("排尿", "盆底")),
+        ("5分钟居家护关节", ("护关节", "关节")),
+        ("50岁+稳糖与餐桌营养", ("稳糖", "餐桌营养")),
+        ("睡眠节律与日常自查", ("睡眠", "日常自查")),
+    ):
+        if any(a in h for a in aliases):
+            return (canonical, False)
+    if any(k in t for k in URINARY_KW):
+        return ("中老年排尿与盆底自查", False)
+    if any(k in t for k in JOINT_KW):
+        return ("5分钟居家护关节", False)
+    if any(k in t for k in DIET_KW):
+        return ("50岁+稳糖与餐桌营养", False)
+    return ("睡眠节律与日常自查", False)
+
+
 def parse_article_reminder(article_dir: Path, kind: str) -> dict[str, str]:
     """Extract title, suggested WeChat collection, pinned comment, and platform details."""
     title = article_dir.name
@@ -93,7 +140,7 @@ def parse_article_reminder(article_dir: Path, kind: str) -> dict[str, str]:
             if m:
                 title = m.group(1).strip()
 
-    collection = "（未标注，可在公众号后台按赛道选合集）"
+    raw_collection = ""
     wx_comment = "（未找到公众号置顶首评，请查看对应文章目录）"
     xhs_comment = "（未找到小红书置顶首评，请查看对应文章目录）"
     tt_comment = "（未找到今日头条置顶首评，请查看对应文章目录）"
@@ -102,7 +149,7 @@ def parse_article_reminder(article_dir: Path, kind: str) -> dict[str, str]:
         raw = cp_file.read_text(encoding="utf-8", errors="ignore")
         m_col = re.search(r"【建议归属微信合集】\s*\n([^\n【]+)", raw)
         if m_col:
-            collection = m_col.group(1).strip()
+            raw_collection = m_col.group(1).strip()
         m_wx = re.search(r"【微信公众号置顶首评】\s*\n(.*?)(?=\n【|\Z)", raw, re.S)
         if m_wx:
             wx_comment = m_wx.group(1).strip()
@@ -113,9 +160,12 @@ def parse_article_reminder(article_dir: Path, kind: str) -> dict[str, str]:
         if m_tt:
             tt_comment = m_tt.group(1).strip()
 
+    collection, is_skip = classify_collection(title, raw_collection)
+
     return {
         "title": title,
         "collection": collection,
+        "collection_skip": "1" if is_skip else "0",
         "wx_comment": wx_comment,
         "xhs_comment": xhs_comment,
         "tt_comment": tt_comment,
@@ -222,24 +272,35 @@ def main(argv: list[str] | None = None) -> int:
         info = parse_article_reminder(art_dir, args.kind)
         pub_str = args.publish_time or time.strftime("%Y-%m-%d %H:%M")
         if args.kind == "小红书":
-            header = args.title or "食外小红书发布 & 置顶首评提醒"
+            header = args.title or "食外小红书发布 & 置顶首评 + 加合集提醒"
+            is_skip = info.get("collection_skip") == "1"
+            col_line = (
+                f"**📂 合集处理**：⚠️ `{info['collection']}`（不建议入合集，单篇自然跑流量）"
+                if is_skip
+                else f"**📂 顺手加合集**：`{info['collection']}`（手机 App 点该合集 → 添加笔记 → 勾最顶部第 1 篇）"
+            )
+            step2_line = (
+                "2. 本篇偏敏感边缘，**无需加入合集**，保留单篇公开吃自然搜索即可。"
+                if is_skip
+                else f"2. 粘完首评后，顺手切到「我 → `{info['collection']}` → 添加笔记 → 勾最顶部第 1 篇 → 加入合集」（5 秒搞定）。"
+            )
             body = (
                 f"**平台形态**：小红书图文笔记（{info['xhs_card_count']} 张 3:4 卡片 · 文案约 {info['xhs_len']} 字）\n"
-                f"**建议发布时间**：{pub_str}\n"
+                f"**发布时间**：{pub_str}\n"
                 f"**笔记标题**：{info['title']}\n"
-                f"**素材目录**：`{art_dir}`\n\n"
+                f"{col_line}\n\n"
                 f"---\n"
-                f"**👇 发完 5 分钟内复制 · 小红书置顶首评**：\n"
+                f"**👇 发后 5 分钟内复制 · 小红书置顶首评**：\n"
                 f"{info['xhs_comment']}\n\n"
                 f"---\n"
-                f"**小红书发布 2 步清单**：\n"
-                f"1. 上传 `小红书卡片-01~{int(info['xhs_card_count']) if info['xhs_card_count'].isdigit() else 4:02d}.png` 并粘贴 `小红书文案.txt` 发布；\n"
-                f"2. 发出后 5 分钟内把上方首评发到评论区并**置顶**，承接评论互动与搜索词权重。"
+                f"**小红书发后 2 步清单（总共 15 秒）**：\n"
+                f"1. 打开小红书 App 进入该笔记，粘贴上方首评并设为**置顶**；\n"
+                f"{step2_line}"
             )
             res = send_feishu_card(webhook_url, header, body, template="carmine", secret=secret)
             print("OK Feishu Xiaohongshu reminder sent:", res)
             if args.macos_notify:
-                send_macos_notification(header, f"小红书《{info['title']}》到点发布并置顶首评")
+                send_macos_notification(header, f"小红书《{info['title']}》置顶首评 + 加合集：{info['collection']}")
             return 0
 
         if args.kind in ("头条文章", "微头条"):

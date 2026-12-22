@@ -1,0 +1,19 @@
+{
+  "jobs": 2,
+  "tasks": [
+    {
+      "id": "toutiao-cover-2",
+      "prompt": "16:9 widescreen editorial lifestyle photography in golden sunrise light. Dynamic low-angle shot of an East Asian runner jogging smoothly along a soft sunlit park track bordered by lush grass, highlighting well-cushioned matte charcoal and sunrise-orange running shoes with natural motion clarity, warm morning sunlight glow, realistic editorial athletic photography, clean composition without any glowing sci-fi effects, strictly NO text, NO logos, NO watermarks, and NO English letters anywhere.",
+      "image": "articles/20261118-175700/toutiao-cover-2.png",
+      "provider": "codex-cli",
+      "ar": "16:9"
+    },
+    {
+      "id": "toutiao-cover-3",
+      "prompt": "16:9 widescreen minimalist editorial still-life photography from a top-down 45-degree angle on a matte dark graphite stone surface bathed in soft morning window light. Neatly arranged athletic essentials symbolizing a balanced weekly routine: a pair of clean cushioned running shoes, a pair of compact matte black dumbbells, a minimalist clear glass water bottle, and a folded light gray cotton towel. Refined Kinfolk and Monocle magazine aesthetic, calm graphite and warm sunlight contrast, ultra-sharp realistic textures, strictly NO text, NO brand logos, NO watermarks, and NO English letters anywhere.",
+      "image": "articles/20261118-175700/toutiao-cover-3.png",
+      "provider": "codex-cli",
+      "ar": "16:9"
+    }
+  ]
+}

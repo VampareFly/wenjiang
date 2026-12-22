@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "renderer": "gzh-design-skill",
+  "theme_id": "graphite-minimal",
+  "brand_config": "config/wechat-brand.json",
+  "gzh_errors": 0,
+  "gzh_warnings": 0,
+  "mobile_preview": {
+    "reviewed": true,
+    "viewport_width": 390,
+    "first_screen_clear": true,
+    "headings_wrap_cleanly": true,
+    "card_density_ok": true,
+    "images_balanced": true,
+    "spacing_consistent": true
+  }
+}

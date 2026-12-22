@@ -118,8 +118,12 @@
   - **今日头条（微头条 + 长文组合）**：微头条由本机定时任务在上午早高峰（`09:15–09:35`）自动从草稿箱点发，长文在头条后台设晚间黄金档（`19:15–19:25`）官方定时发布；同日三平台尽量错开不同主题避免撞首发。
 - **三平台数据定期拉取、本地留存与每周一飞书周报（默认永久开启）**：
   - **本地留存目录（不入 Git）**：`data/analytics/snapshots/YYYY-MM-DD/`（保存 `wechat.json`、`toutiao.json`、`xiaohongshu.json` 与 `3day-summary.md`）以及 `data/analytics/weekly/YYYY-Www-YYYY-MM-DD.md`；
-  - **每 3 天自动拉数复盘（`10:15`）**：运行 `python3 scripts/collect_analytics.py --mode snapshot`，拉取三平台最新数据并对比上期快照，在当前对话框输出三平台增量汇总、起量体检与 2~3 条微调结论（不刷屏飞书群）；
+  - **每 3 天自动拉数复盘（`10:15`）**：运行 `python3 scripts/collect_analytics.py --mode snapshot`，并同步运行 `python3 scripts/sync_wechat_collections.py --push-feishu --macos-notify` 自动把近 3 天新发布的合规公众号文章归入对应合集并推送飞书通知卡片；随后在当前对话框输出三平台增量汇总、起量体检与 2~3 条微调结论（数据复盘不刷屏飞书群）；
   - **每周一自动周报推飞书群（每周一 `09:40`）**：运行 `python3 scripts/collect_analytics.py --mode weekly --push-feishu`，对比上周快照生成周报留档，并向飞书群推送 1 张蓝色「食外三平台数据周报」卡片。
+- **发后合集维护固定分工（小红书自助 + 公众号自动归位并推飞书）**：
+  - **统一 4 合集名称**：`中老年排尿与盆底自查`、`5分钟居家护关节`（公众号 `5 分钟居家护关节`）、`50岁+稳糖与餐桌营养`（公众号 `50 岁+ 稳糖与餐桌营养`）、`睡眠节律与日常自查`；两性/功能敏感边缘笔记不入合集、保留单篇公开吃自然搜索；
+  - **小红书（用户顺手加）**：到点触发 `scripts/notify_feishu.py --kind 小红书` 时，飞书珊瑚红提醒卡片自动附上**归属合集名**与「粘完首评后顺手进对应合集勾顶部第 1 篇」提示，由用户在手机 App 5 秒完成；
+  - **微信公众号（Agent 自动加 + 飞书通知）**：每篇公众号长文定时发表后的冷启动提醒任务、以及每 3 天 `10:15` 自动拉数任务，均自动执行 `python3 scripts/sync_wechat_collections.py --push-feishu --macos-notify`，将新发布的合规文章自动加入对应合集，并向飞书群推送青绿色「食外公众号 · 已自动加入合集」通知卡片。
 
 
 # Workflow

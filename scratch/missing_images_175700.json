@@ -1,0 +1,22 @@
+[
+  {
+    "prompt": "16:9 widescreen editorial lifestyle photography in soft morning daylight. A healthy East Asian adult in matte charcoal breathable athletic wear and cushioned sneakers briskly walking along a sunlit tree-lined urban park trail, natural stride with energetic arm swing, warm golden morning light filtering through green leaves, crisp natural photographic texture, relaxed confident vitality, Kinfolk editorial photography aesthetic. Clean visual with strictly NO text, NO logos, NO watermarks, and NO English letters anywhere.",
+    "image": "articles/20261118-175700/toutiao-cover-1.png",
+    "ar": "16:9"
+  },
+  {
+    "prompt": "16:9 widescreen minimalist scientific editorial comparison infographic in Graphite Kinetic style. Matte dark charcoal background (#161819) with two clean side-by-side comparison cards, vibrant electric orange (#F97316) accents for the left card and fresh lime green (#84CC16) accents for the right card, crisp pure white (#FFFFFF) Chinese typography, sleek minimalist vector athletic icons and clean horizontal bar charts. Flat modern Swiss grid layout, ultra-clean spacing, high contrast. All text labels, titles, and data descriptions must be exclusively in Simplified Chinese characters, absolutely NO English words or letters anywhere. Clearly label in Simplified Chinese: top title '快走与跑步 1小时代谢对比'; left orange card header '跑步（每小时8公里）', points '消耗约606大卡', '后燃多持续5分钟', '易疲劳易久坐'; right green card header '快走（每小时5.6公里）', points '消耗约314大卡', '精力充沛易坚持', '午休轻松融入生活'.",
+    "image": "articles/20261118-175700/配图1.png",
+    "ar": "16:9"
+  },
+  {
+    "prompt": "16:9 widescreen minimalist scientific editorial diagram in Graphite Kinetic style. Matte dark charcoal background (#161819), crisp lime green (#84CC16) and vibrant orange (#F97316) accents, clean pure white (#FFFFFF) Chinese text, sleek flat vector graphics showing a clean heart rate gauge arc on the left and three clean upgrade cards on the right (incline treadmill icon, weighted vest icon, brisk arm-swing walking icon). High-end scientific magazine infographic, generous breathing room. All text labels, titles, formulas, and diagram descriptions must be exclusively in Simplified Chinese characters, absolutely NO English words or letters anywhere. Clearly label in Simplified Chinese: top title '快走进阶燃脂与心率参考'; left heart rate module '最大心率约220减年龄', '目标燃脂区间 70%至90%', '30岁参考 133至171次/分'; right three upgrade cards '1%微坡度 提升耗氧与下肢肌力', '5%至10%负重背心 温和增肌', '加大摆臂 配合轻负重进燃脂区'; bottom highlight bar '每周3次 每次50至70分钟 坚持12周有助减少腹部内脏脂肪'.",
+    "image": "articles/20261118-175700/配图2.png",
+    "ar": "16:9"
+  },
+  {
+    "prompt": "16:9 widescreen minimalist editorial blueprint infographic in Graphite Kinetic style. Matte dark charcoal background (#161819), three clean side-by-side structured schedule cards accented in vibrant orange (#F97316), pure white (#FFFFFF), and fresh lime green (#84CC16), plus a crisp bottom safety strip. Modern athletic journal design, ultra-clean flat vector icons (running shoe, dumbbell, walking footsteps), clear visual hierarchy. All text labels, titles, and schedule descriptions must be exclusively in Simplified Chinese characters, absolutely NO English words or letters anywhere. Clearly label in Simplified Chinese: top title '不必二选一 一周运动黄金组合'; card 1 '每周2次 轻松慢跑', '强心肺 护血管 提振情绪'; card 2 '每周2次 力量训练', '守住肌肉量 提升代谢线条'; card 3 '其余时间 尽量多走路', '每天11分钟起 护膝易坚持'; bottom safety strip '安全提示：跑步机负重行走务必调低速度，关节不适先咨询医生'.",
+    "image": "articles/20261118-175700/配图3.png",
+    "ar": "16:9"
+  }
+]

@@ -1,0 +1,103 @@
+{
+  "jobs": 1,
+  "tasks": [
+    {
+      "id": "20261123-102658_cover_raw",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-102658/cover_raw.png",
+      "prompt": "WeChat Official Account article cover, primary crop 2.35:1. An artistic medical-aesthetic illustration showing male pelvic floor core anatomy and biomechanics. A clean modern medical editorial aesthetic, showing a glowing diamond kite-shaped pelvic floor sling in the center of an athletic masculine anatomical silhouette. Subtle scientific grid lines, soft emerald and electric ice blue bioluminescence, graphite charcoal background. All text labels, package labels, titles, and diagram descriptions must be exclusively in Simplified Chinese characters, absolutely NO English words or letters. Clearly label in Chinese if text is present: '盆底肌群', '核心支撑'. Clean minimalist composition with generous breathing room."
+    },
+    {
+      "id": "20261123-102658_配图1",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-102658/配图1.png",
+      "prompt": "A 16:9 widescreen educational medical infographic diagram illustrating the male pelvic floor muscle anatomy in high detail. Isometric or transparent anatomical view of the male pelvis from below, highlighting the diamond-shaped pelvic floor muscle hammock: showing the anterior bulbospongiosus and ischiocavernosus muscles around the base, the levator ani muscle in the center, and the external anal sphincter at the posterior. Clean editorial medical textbook style, graphite dark gray background, contrasting soft neon cyan and warm coral muscle fibers. All text labels and descriptions must be exclusively in Simplified Chinese characters, absolutely NO English words or letters. Clearly label in Chinese: '前侧控尿区', '球海绵体肌', '坐骨海绵体肌', '中央提肛肌', '后侧肛门括约肌'. High clarity, precise anatomical vector style."
+    },
+    {
+      "id": "20261123-102658_配图2",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-102658/配图2.png",
+      "prompt": "A 16:9 widescreen medical graphic flowchart detailing the 3-step pelvic floor muscle activation process for men while seated on a chair. Three side-by-side modular panels with arrows: Step 1 showing subtle inward retraction of the penile base with a subtle upward arrow; Step 2 showing middle urinary sphincter contraction simulating stopping flow; Step 3 showing posterior anal sphincter gentle squeeze with buttocks clearly marked as relaxed with a green checkmark. Neutral modern editorial vector illustration, warm ivory white and graphite tones with electric blue accents. All text labels and instructions must be exclusively in Simplified Chinese characters, absolutely NO English words or letters. Clearly label in Chinese: '第一步：前侧微缩', '第二步：中段截流', '第三步：后侧止气', '臀肌完全放松'. Clean layout, zero English text."
+    },
+    {
+      "id": "20261123-102658_配图3",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-102658/配图3.png",
+      "prompt": "A 16:9 widescreen structured infographic table showing the progressive 3-stage training protocol for male pelvic floor strength. Three horizontal progressive ladder blocks: Stage 1 (Weeks 1-2: 3 seconds hold, 3 sets daily, gentle neural connection); Stage 2 (Weeks 3-6: 5 seconds hold, max force, 3 sets daily); Stage 3 (Month 2+: 10 seconds hold, 8-12 reps per set, endurance mastery). Clean modern Swiss design layout, dark charcoal slate background, emerald green and gold accent bars, crisp white typography. All text labels, headers, and descriptions must be exclusively in Simplified Chinese characters, absolutely NO English words or letters. Clearly label in Chinese: '第一阶段：基础感知（3秒）', '第二阶段：肌力强化（5秒）', '第三阶段：耐力达标（10秒）', '呼吸平稳', '勿代偿'. Clean professional aesthetic."
+    },
+    {
+      "id": "20261123-102658_toutiao_1",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-102658/toutiao-cover-1.png",
+      "prompt": "A realistic 16:9 photograph capturing everyday frustration. A tired 38-year-old Asian man sitting on the edge of a bed or chair early in the morning or late at night, rubbing his lower back with a furrowed brow, looking exhausted and troubled by urinary urgency and fatigue. Natural moody morning window light, realistic lifestyle photography, authentic emotion, cinematic depth of field. All background details, books, or posters must have NO English text, completely clean of any English letters. Pure natural realism."
+    },
+    {
+      "id": "20261123-102658_toutiao_2",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-102658/toutiao-cover-2.png",
+      "prompt": "A 16:9 split-screen comparative editorial photo showing correct vs incorrect exercise form. On the left: a man lying on a workout mat doing an exaggerated glute bridge, tensing buttocks heavily, highlighted with a red warning cross indicating incorrect glute compensation. On the right: an upright man sitting comfortably on an ergonomic chair with perfect tall posture, deep breathing and relaxed thighs, highlighted with a green checkmark indicating accurate subtle pelvic floor activation. Clean gym/home interior, soft editorial lighting. All text labels, signage, and tags must be exclusively in Simplified Chinese characters, absolutely NO English words or letters. Clearly label in Chinese: '错误：死夹臀肌代偿', '正确：深层核心微提'."
+    },
+    {
+      "id": "20261123-102658_toutiao_3",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-102658/toutiao-cover-3.png",
+      "prompt": "A bright, uplifting 16:9 realistic photograph of a confident, healthy 42-year-old Asian man in athletic smart casual attire, walking briskly outdoors in a sunny park with great posture and energetic smile, holding a glass water bottle. Morning golden sunlight filtering through autumn trees, conveying physical vitality, confidence, and revitalized masculine core strength. Warm cinematic photography, high resolution, clean background with zero English text or logos."
+    },
+    {
+      "id": "20261123-102721_cover_raw",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-102721/cover_raw.png",
+      "prompt": "WeChat Official Account article cover, primary crop 2.35:1. An artistic medical-aesthetic illustration showing the human upper digestive system and acid-bile biochemical harmony. A clean modern medical editorial aesthetic, showing a glowing anatomical stomach, gallbladder, and pancreas connected by flowing golden and emerald metabolic pathways. Soft natural morning daylight streaming across warm cream paper (#F4F6F0) and deep emerald slate (#1B4931). Subtle scientific vector lines, clean minimalist composition with generous breathing room. All text labels, titles, and diagram descriptions must be exclusively in Simplified Chinese characters, absolutely NO English words or letters. Clearly label in Chinese if text is present: '胃酸环境', '消化联动'. Clean restrained elegance."
+    },
+    {
+      "id": "20261123-102721_配图1",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-102721/配图1.png",
+      "prompt": "A 16:9 widescreen educational medical infographic diagram illustrating the biochemical coordination of the upper digestive system: Stomach (pH 1-3 acid trigger), Liver & Gallbladder (bile release for fat emulsification), and Pancreas (digestive enzyme secretion). Isometric clean medical editorial textbook layout on a warm ivory cream background (#F4F6F0), showing clean flowing arrows from the strong stomach acid triggering the green gallbladder and golden pancreas. All text labels, headers, and annotations must be exclusively in Simplified Chinese characters, absolutely NO English words or letters anywhere. Clearly label in Simplified Chinese: '强酸发令枪（pH 1-3）', '刺激胆囊排空胆汁', '激活胰腺分泌消化酶', '乳化脂肪吸收营养'. Clean vector style, zero English text."
+    },
+    {
+      "id": "20261123-102721_配图2",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-102721/配图2.png",
+      "prompt": "A 16:9 widescreen scientific multi-panel infographic illustrating the cascading domino failure caused by low stomach acid. Four sequential modular cards flowing horizontally: 1. Esophageal sphincter fails to seal, causing acid reflux and heartburn; 2. Bile release stalled, causing fat malabsorption and bloating; 3. Pancreatic enzymes inactive, undigested proteins fermenting into gas; 4. Colon lacking bile lubrication, leading to constipation. Clean Swiss design layout, charcoal slate background with deep emerald and muted coral warning highlights. All text labels, titles, and step descriptions must be exclusively in Simplified Chinese characters, absolutely NO English words or letters. Clearly label in Simplified Chinese: '第一步：贲门松弛反酸', '第二步：胆汁停滞腹胀', '第三步：食物发酵嗳气', '第四步：肠道失润便秘'. High legibility, zero English text."
+    },
+    {
+      "id": "20261123-102721_配图3",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-102721/配图3.png",
+      "prompt": "A 16:9 widescreen split-composition editorial photo and infographic explaining natural dietary digestive restoration. On the left: a glass cup of warm water with a splash of golden organic apple cider vinegar, fresh bitter greens (arugula), styled in a bright, clean Scandinavian kitchen setting. On the right: a neat, structured 2-step daily protocol diagram (Pre-meal: diluted apple cider vinegar to acidify stomach; Post-meal: natural bile and digestive rest, hydration). All text labels, headers, and step guidelines must be exclusively in Simplified Chinese characters, absolutely NO English words or letters or brand labels. Clearly label in Simplified Chinese: '餐前准备：温水调酸（苹果醋）', '唤醒胃酸与酶活性', '餐后协同：胆汁支持与舒缓', '告别餐后腹胀'. Warm natural daylight, elegant lifestyle aesthetic."
+    },
+    {
+      "id": "20261123-102721_toutiao_1",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-102721/toutiao-cover-1.png",
+      "prompt": "A realistic 16:9 photograph capturing everyday dining discomfort. A 40-year-old Asian man sitting at a restaurant dinner table after a heavy meal, loosening his belt with one hand while holding his upper stomach in discomfort, bloated and frowning as he burps quietly, looking uneasy. Authentic restaurant background with tableware and dishes, warm cinematic lighting, shallow depth of field. All menu items, bottles, and signs must be completely free of English letters, pure natural realism."
+    },
+    {
+      "id": "20261123-102721_toutiao_2",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-102721/toutiao-cover-2.png",
+      "prompt": "A 16:9 split-screen comparative editorial photo showing two contrasting meal choices. On the left: a greasy, heavy fried meat dish causing delayed digestion, marked with an amber warning sign. On the right: a clear glass cup of warm water with cloudy natural raw apple cider vinegar alongside a crisp green bowl of bitter arugula salad, marked with a vibrant green checkmark indicating healthy digestive stimulation. Clean kitchen background, soft morning editorial lighting. All text labels and tags must be exclusively in Simplified Chinese characters, absolutely NO English words or letters anywhere. Clearly label in Chinese: '油腻积食易滞留', '餐前温和调酸促排空'."
+    },
+    {
+      "id": "20261123-102721_toutiao_3",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-102721/toutiao-cover-3.png",
+      "prompt": "A bright, uplifting 16:9 realistic lifestyle photograph of a smiling, healthy 40-year-old Asian man enjoying a light, wholesome breakfast in a sunlit dining room. Clean glass of water, fresh fruit and light meal, sitting comfortably with a flat, relaxed stomach, radiating effortless comfort and vitality. Gentle golden morning sunlight through large windows, high resolution, clean background with zero English text or logos."
+    }
+  ]
+}

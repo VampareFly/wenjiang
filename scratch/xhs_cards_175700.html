@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    body { background: #0B0C0D; display: flex; flex-direction: column; gap: 40px; align-items: center; padding: 40px; }
+
+    .card {
+      width: 1080px;
+      height: 1440px;
+      background: #161819;
+      background-image:
+        radial-gradient(circle at 90% 8%, rgba(249, 115, 22, 0.14), transparent 38%),
+        radial-gradient(circle at 12% 92%, rgba(132, 204, 22, 0.10), transparent 36%);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 52px 60px;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Header */
+    .header { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+    .tag {
+      background: #F97316;
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 800;
+      padding: 8px 24px;
+      border-radius: 999px;
+      letter-spacing: 1px;
+    }
+    .tag-lime {
+      background: #84CC16;
+      color: #161819;
+    }
+    .subtag { font-size: 24px; color: #A1A1AA; font-weight: 700; letter-spacing: 1.5px; }
+
+    /* Main Title */
+    .title {
+      font-size: 52px;
+      line-height: 1.26;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin: 20px 0 18px;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+    .accent-orange { color: #F97316; }
+    .accent-lime { color: #84CC16; }
+
+    /* Content Fill Container */
+    .content-fill {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    /* Card 1 Hero Image */
+    .hero-img-box {
+      width: 100%;
+      height: 520px;
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      border: 2px solid rgba(249, 115, 22, 0.35);
+    }
+    .hero-img-box img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+    .hero-glass {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px 28px;
+      background: rgba(22, 24, 25, 0.86);
+      backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.45;
+      border-top: 1px solid rgba(249, 115, 22, 0.4);
+    }
+
+    /* 3 Data Columns */
+    .metrics-row { display: flex; gap: 20px; }
+    .metric-card {
+      flex: 1;
+      background: #202326;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 24px 16px;
+      text-align: center;
+    }
+    .metric-value { font-size: 38px; font-weight: 800; color: #F97316; margin-bottom: 8px; }
+    .metric-value-lime { color: #84CC16; }
+    .metric-label { font-size: 24px; color: #D4D4D8; font-weight: 600; }
+
+    /* Action Strip */
+    .action-bar {
+      background: #23272A;
+      border: 1.5px solid rgba(132, 204, 22, 0.35);
+      border-radius: 18px;
+      padding: 20px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .action-text { font-size: 26px; font-weight: 700; color: #FFFFFF; }
+    .action-pill {
+      background: #84CC16;
+      color: #161819;
+      font-size: 24px;
+      font-weight: 800;
+      padding: 8px 20px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    /* Card 2 Dual Contrast Panels */
+    .dual-box {
+      border-radius: 22px;
+      padding: 32px 34px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .dual-stack {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      margin-bottom: 22px;
+    }
+    .dual-orange {
+      background: rgba(249, 115, 22, 0.09);
+      border: 1.5px solid rgba(249, 115, 22, 0.42);
+    }
+    .dual-lime {
+      background: rgba(132, 204, 22, 0.09);
+      border: 1.5px solid rgba(132, 204, 22, 0.42);
+    }
+    .badge-orange {
+      display: inline-block;
+      align-self: flex-start;
+      background: #F97316;
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 800;
+      padding: 6px 18px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .badge-lime {
+      display: inline-block;
+      align-self: flex-start;
+      background: #84CC16;
+      color: #161819;
+      font-size: 24px;
+      font-weight: 800;
+      padding: 6px 18px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .box-title { font-size: 34px; font-weight: 800; color: #FFFFFF; margin-bottom: 16px; }
+    .box-item { font-size: 26px; line-height: 1.62; color: #E4E4E7; margin-bottom: 10px; }
+    .box-item:last-child { margin-bottom: 0; }
+    .box-item strong { color: #FFFFFF; }
+
+    /* Card 3 2x2 Matrix */
+    .matrix-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 22px;
+      margin-bottom: 22px;
+    }
+    .matrix-card {
+      background: #202326;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .matrix-card-orange { border-top: 4px solid #F97316; }
+    .matrix-card-lime { border-top: 4px solid #84CC16; }
+    .matrix-num { font-size: 24px; font-weight: 800; letter-spacing: 1px; margin-bottom: 10px; }
+    .matrix-title { font-size: 32px; font-weight: 800; color: #FFFFFF; margin-bottom: 14px; line-height: 1.3; }
+    .matrix-desc { font-size: 25px; line-height: 1.6; color: #D4D4D8; }
+    .matrix-desc strong { color: #FFFFFF; }
+
+    /* Card 4 Checklist */
+    .checklist-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      margin: auto 0;
+    }
+    .step-card {
+      background: #202326;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 26px 28px;
+      display: flex;
+      gap: 22px;
+      align-items: flex-start;
+    }
+    .step-num {
+      background: #F97316;
+      color: #FFFFFF;
+      font-size: 28px;
+      font-weight: 800;
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-num-lime { background: #84CC16; color: #161819; }
+    .step-content { flex: 1; }
+    .step-head { font-size: 30px; font-weight: 800; color: #FFFFFF; margin-bottom: 8px; }
+    .step-body { font-size: 25px; line-height: 1.55; color: #D4D4D8; }
+    .step-body strong { color: #84CC16; }
+
+    .warning-box {
+      background: rgba(249, 115, 22, 0.12);
+      border: 1.5px solid rgba(249, 115, 22, 0.45);
+      border-radius: 18px;
+      padding: 22px 26px;
+      font-size: 24px;
+      line-height: 1.55;
+      color: #FED7AA;
+      margin-top: 18px;
+    }
+    .warning-box strong { color: #FFFFFF; }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 20px;
+      border-top: 1.5px solid rgba(255, 255, 255, 0.14);
+      font-size: 24px;
+      color: #A1A1AA;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 卡片 01: 画报三段流首图 -->
+  <div class="card" id="card1">
+    <div class="header">
+      <div class="tag">循证运动对比</div>
+      <div class="subtag">GRAPHITE KINETIC · 01</div>
+    </div>
+
+    <div class="title">走路还是跑步更减脂长寿？<br>5维对比，<span class="accent-orange">很多人选错了节奏</span></div>
+
+    <div class="content-fill">
+      <div class="hero-img-box">
+        <img src="toutiao-cover-2.png" alt="晨光跑道运动实景">
+        <div class="hero-glass">跑步单小时烧热量领先 ➔ 快走低冲击更易天天坚持 ➔ 错峰搭配收益最稳</div>
+      </div>
+
+      <div class="metrics-row">
+        <div class="metric-card">
+          <div class="metric-value">606 vs 314</div>
+          <div class="metric-label">1小时耗能大卡</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value metric-value-lime">11分钟</div>
+          <div class="metric-label">日走助防早逝</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">2+2+N</div>
+          <div class="metric-label">一周黄金组合</div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div class="action-text">燃脂效率 × 护膝安全 × 长期坚持全拆解</div>
+        <div class="action-pill">建议收藏</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>食外 · 循证运动科普</span>
+      <span>科学健身 / 健康习惯</span>
+    </div>
+  </div>
+
+  <!-- 卡片 02: 橙绿对撞流（减重与代谢账本） -->
+  <div class="card" id="card2">
+    <div class="header">
+      <div class="tag">代谢账本对撞</div>
+      <div class="subtag">GRAPHITE KINETIC · 02</div>
+    </div>
+
+    <div class="title">比减重与体成分：<span class="accent-lime">别只看单小时</span></div>
+
+    <div class="content-fill">
+      <div class="dual-stack">
+        <div class="dual-box dual-orange">
+          <div class="badge-orange">跑步 · 每小时约 8 公里</div>
+          <div class="box-title">单次效率高，但容易透支全天精力</div>
+          <div class="box-item">🔥 <strong>1小时约耗 606 大卡</strong>（72.6公斤参考），运动后燃效应比走路多持续 5 分钟；</div>
+          <div class="box-item">⚠️ <strong>补偿性久坐</strong>：连续跑完 60 分钟后，不少人其余时间更想瘫在沙发上，拉低全天代谢；</div>
+          <div class="box-item">⚠️ <strong>下肢掉肌风险</strong>：如果不搭配力量训练，长期纯跑可能导致下肢肌肉量下降。</div>
+        </div>
+
+        <div class="dual-box dual-lime">
+          <div class="badge-lime">快走 · 每小时约 5.6 公里</div>
+          <div class="box-title">低疲劳易融入，减内脏脂肪同样出色</div>
+          <div class="box-item">✅ <strong>1小时约耗 314 大卡</strong>，走完 60 分钟依然神清气爽，午休快走 30 分钟几乎不狼狈出汗；</div>
+          <div class="box-item">✅ <strong>实证减腹脂</strong>：每周走 3 次、每次 50~70 分钟、坚持 12 周，可显著减少深层腹部内脏脂肪；</div>
+          <div class="box-item">✅ <strong>留力做增肌</strong>：走完还有余力举铁塑形，每天多造 100~200 大卡缺口即可稳步减重。</div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div class="action-text">能长期坚持融入通勤与午休的运动，减重胜率更高</div>
+        <div class="action-pill">长期主义</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>食外 · 循证运动科普</span>
+      <span>科学健身 / 健康习惯</span>
+    </div>
+  </div>
+
+  <!-- 卡片 03: 2x2 矩阵显微镜流 -->
+  <div class="card" id="card3">
+    <div class="header">
+      <div class="tag tag-lime">4维科学拆解</div>
+      <div class="subtag">GRAPHITE KINETIC · 03</div>
+    </div>
+
+    <div class="title">进阶燃脂、抗压、<span class="accent-orange">长寿与护膝</span></div>
+
+    <div class="content-fill">
+      <div class="matrix-grid">
+        <div class="matrix-card matrix-card-lime">
+          <div>
+            <div class="matrix-num accent-lime">01 · 快走进阶燃脂</div>
+            <div class="matrix-title">心率与坡度负重</div>
+            <div class="matrix-desc">估算最大心率≈<strong>220减年龄</strong>，燃脂区间 <strong>70%~90%</strong>。跑步机仅调 <strong>1%微坡度</strong>即可提耗氧练腿；配合 <strong>5%~10%负重背心</strong>与加大摆臂，快走也能进燃脂区。</div>
+          </div>
+        </div>
+
+        <div class="matrix-card matrix-card-orange">
+          <div>
+            <div class="matrix-num accent-orange">02 · 情绪与减压</div>
+            <div class="matrix-title">两者几乎打成平手</div>
+            <div class="matrix-desc">走路可<strong>增加大脑血流</strong>并调节压力轴（HPA轴），有助缓解焦虑抑郁；跑步机仅慢跑 <strong>10分钟</strong>即可明显改善情绪，跑者整体压力水平更低。</div>
+          </div>
+        </div>
+
+        <div class="matrix-card matrix-card-orange">
+          <div>
+            <div class="matrix-num accent-orange">03 · 慢病与长寿</div>
+            <div class="matrix-title">门槛远没那么高</div>
+            <div class="matrix-desc">研究显示跑者全因死亡风险低 <strong>30%</strong>、心脏病死亡风险低 <strong>45%</strong>；而每天仅走路 <strong>11分钟</strong>，就可能在全球范围预防约 <strong>10%过早死亡</strong>。</div>
+          </div>
+        </div>
+
+        <div class="matrix-card matrix-card-lime">
+          <div>
+            <div class="matrix-num accent-lime">04 · 膝关节保护</div>
+            <div class="matrix-title">看基础选鞋选地面</div>
+            <div class="matrix-desc"><strong>关节炎、膝痛或骨质疏松</strong>人群首选低冲击走路；健康跑者选缓震跑鞋，尽量少跑硬柏油路，优先<strong>草地或跑步机</strong>，循序渐进膝盖反而更强韧。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>食外 · 循证运动科普</span>
+      <span>科学健身 / 健康习惯</span>
+    </div>
+  </div>
+
+  <!-- 卡片 04: 落地打卡清单流 -->
+  <div class="card" id="card4">
+    <div class="header">
+      <div class="tag">一周抄作业清单</div>
+      <div class="subtag">GRAPHITE KINETIC · 04</div>
+    </div>
+
+    <div class="title">不必二选一：<span class="accent-lime">一周运动黄金组合</span></div>
+
+    <div class="content-fill">
+      <div class="checklist-wrap">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-head">每周 2 次 · 轻松慢跑</div>
+            <div class="step-body">安排在精力最好的两天，循序渐进强化心肺耐力，收获<strong>心血管保护与情绪提振</strong>。</div>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num step-num-lime">2</div>
+          <div class="step-content">
+            <div class="step-head">每周 2 次 · 力量训练</div>
+            <div class="step-body">用自由重量或自重训练<strong>守住下肢与核心肌肉量</strong>，拉高肌肉脂肪比例让线条更紧致。</div>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-head">其余时间 · 尽量多走路</div>
+            <div class="step-body">把通勤步行、午休 30 分钟快走与饭后散步填进日常，每天至少走够 <strong>11 分钟</strong>稳积红利。</div>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num step-num-lime">4</div>
+          <div class="step-content">
+            <div class="step-head">跑步机进阶 · 坡度走加轻哑铃</div>
+            <div class="step-body">温和坡度练下肢，配合轻哑铃做二头弯举与三头伸展；<strong>负重行走时务必调低速度防失衡</strong>。</div>
+          </div>
+        </div>
+
+        <div class="warning-box">
+          ⚠️ <strong>安全边界提醒</strong>：以上为大众健康科普参考；若已有膝踝关节疼痛、骨关节损伤、重度骨质疏松或基础疾病，开始跑步或负重前请先咨询专业医生。
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>食外 · 循证运动科普</span>
+      <span>科学健身 / 健康习惯</span>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    body { background: #1e293b; display: flex; flex-direction: column; gap: 40px; align-items: center; padding: 40px; }
+    .card {
+      width: 1080px;
+      height: 1440px;
+      background: #0D131A;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 56px 64px;
+      color: #F8FAFC;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    
+    /* Top Header */
+    .header { display: flex; justify-content: space-between; align-items: center; }
+    .tag {
+      background: #0284C7;
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 700;
+      padding: 8px 24px;
+      border-radius: 999px;
+      letter-spacing: 1px;
+    }
+    .subtag { font-size: 24px; color: #94A3B8; font-weight: 600; letter-spacing: 1px; }
+
+    /* Title */
+    .title { font-size: 52px; line-height: 1.28; font-weight: 800; color: #F8FAFC; margin: 22px 0 16px; letter-spacing: 0.5px; }
+    .title span { color: #38BDF8; }
+
+    /* Hero Image */
+    .hero-img-box {
+      width: 100%;
+      height: 520px;
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+      border: 2px solid rgba(56, 189, 248, 0.3);
+    }
+    .hero-img-box img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-glass {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px 28px;
+      background: rgba(13, 19, 26, 0.85);
+      backdrop-filter: blur(12px);
+      color: #F8FAFC;
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1.4;
+      border-top: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    /* 3 Data Columns */
+    .metrics-row { display: flex; gap: 20px; margin-top: 22px; }
+    .metric-card {
+      flex: 1;
+      background: #131D28;
+      border: 1.5px solid rgba(56, 189, 248, 0.25);
+      border-radius: 20px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+    .metric-value { font-size: 36px; font-weight: 800; color: #38BDF8; margin-bottom: 6px; }
+    .metric-label { font-size: 24px; color: #94A3B8; font-weight: 600; }
+
+    /* Action bar */
+    .action-bar {
+      background: #1E293B;
+      color: #F8FAFC;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 18px;
+      padding: 20px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+    }
+    .action-text { font-size: 26px; font-weight: 700; color: #F8FAFC; }
+    .action-pill { background: #0284C7; color: #FFFFFF; font-size: 24px; font-weight: 700; padding: 6px 18px; border-radius: 999px; }
+
+    /* Footer Safety */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 18px;
+      border-top: 1.5px solid rgba(148, 163, 184, 0.2);
+      font-size: 24px;
+      color: #94A3B8;
+    }
+
+    /* Card 2 Dual Panels */
+    .dual-box {
+      border-radius: 20px;
+      padding: 28px 32px;
+      margin-bottom: 20px;
+    }
+    .dual-box-red {
+      background: rgba(244, 63, 94, 0.08);
+      border: 1.5px solid rgba(244, 63, 94, 0.3);
+    }
+    .dual-box-blue {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1.5px solid rgba(56, 189, 248, 0.3);
+    }
+    .box-badge-red {
+      display: inline-block;
+      background: #F43F5E;
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 700;
+      padding: 4px 16px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .box-badge-blue {
+      display: inline-block;
+      background: #0284C7;
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 700;
+      padding: 4px 16px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .box-title { font-size: 32px; font-weight: 800; color: #F8FAFC; margin-bottom: 14px; }
+    .box-item { font-size: 26px; line-height: 1.6; color: #CBD5E1; margin-bottom: 10px; }
+    .box-item strong { color: #F8FAFC; }
+
+    /* Card 3 Mechanism */
+    .grid-2 { display: flex; flex-direction: column; gap: 20px; margin: 16px 0; }
+    .grid-card {
+      background: #131D28;
+      border: 1.5px solid rgba(56, 189, 248, 0.25);
+      border-radius: 20px;
+      padding: 30px 32px;
+    }
+    .grid-title { font-size: 32px; font-weight: 800; color: #38BDF8; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; }
+    .grid-desc { font-size: 26px; line-height: 1.6; color: #CBD5E1; }
+    .grid-desc strong { color: #F8FAFC; }
+
+    /* Card 4 Steps */
+    .step-list { display: flex; flex-direction: column; gap: 18px; margin: 16px 0; }
+    .step-card {
+      background: #131D28;
+      border: 1.5px solid rgba(56, 189, 248, 0.25);
+      border-radius: 20px;
+      padding: 26px 30px;
+      display: flex;
+      gap: 22px;
+      align-items: flex-start;
+    }
+    .step-num {
+      background: #0284C7;
+      color: #FFFFFF;
+      font-size: 28px;
+      font-weight: 800;
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-content { flex: 1; }
+    .step-head { font-size: 30px; font-weight: 800; color: #F8FAFC; margin-bottom: 8px; }
+    .step-body { font-size: 25px; line-height: 1.55; color: #94A3B8; }
+    .step-body strong { color: #38BDF8; }
+
+    .warning-box {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1.5px solid rgba(245, 158, 11, 0.35);
+      border-radius: 18px;
+      padding: 20px 24px;
+      font-size: 24px;
+      line-height: 1.5;
+      color: #FDE68A;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 卡片 01: 爆款首图 -->
+  <div class="card" id="card1">
+    <div class="header">
+      <div class="tag">循证睡眠生理</div>
+      <div class="subtag">MIDNIGHT BIO · 01</div>
+    </div>
+
+    <div class="title">晚上不敢喝水依然起夜？<br>不是肾虚，<span>水全蓄在小腿里！</span></div>
+
+    <div class="hero-img-box">
+      <img src="配图1.png" alt="流体力学回流机制图解">
+      <div class="hero-glass">白天重力将数磅体液沉淀于小腿 ➔ 平躺时重力消除 ➔ 液体回流心肾集中滤过</div>
+    </div>
+
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-value">数磅</div>
+        <div class="metric-label">小腿日间蓄水</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">0滴</div>
+        <div class="metric-label">挨渴难以解决</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">平卧</div>
+        <div class="metric-label">夜间集中回流</div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <div class="action-text">稳住胰岛素 + 睡前主动排空下肢积水</div>
+      <div class="action-pill">科学自救</div>
+    </div>
+
+    <div class="footer">
+      <span>食外 · 循证科普主理人</span>
+      <span>健康博主 / 循证科普</span>
+    </div>
+  </div>
+
+  <!-- 卡片 02: 机制对撞 -->
+  <div class="card" id="card2">
+    <div class="header">
+      <div class="tag">流体力学辟谣</div>
+      <div class="subtag">MIDNIGHT BIO · 02</div>
+    </div>
+
+    <div class="title">为什么克制喝水，<span>半夜尿量还这么大？</span></div>
+
+    <div>
+      <div class="dual-box dual-box-red">
+        <div class="box-badge-red">传统直觉误区</div>
+        <div class="box-title">以为是喝水喝多 / 膀胱容量退化</div>
+        <div class="box-item">❌ <strong>盲目挨渴</strong>：晚饭后滴水不沾，半夜依然被汹涌尿意憋醒，排出一整满杯；</div>
+        <div class="box-item">❌ <strong>错怪膀胱</strong>：排出的是满满的正常尿液，说明膀胱完全健康且敏锐。</div>
+      </div>
+
+      <div class="dual-box dual-box-blue">
+        <div class="box-badge-blue">生理流体真相</div>
+        <div class="box-title">其实是白天沉淀在小腿的水流回来了</div>
+        <div class="box-item">✅ <strong>重力蓄水</strong>：白天坐立时，重力把数磅体液无声锚定在膝盖以下软组织；</div>
+        <div class="box-item">✅ <strong>夜间回流</strong>：一旦平躺入睡，下肢与心脏平齐，体液顺着静脉回流，肾脏半夜集中排泄。</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>食外 · 循证科普主理人</span>
+      <span>健康博主 / 循证科普</span>
+    </div>
+  </div>
+
+  <!-- 卡片 03: 生化显微镜 -->
+  <div class="card" id="card3">
+    <div class="header">
+      <div class="tag">生化显微镜</div>
+      <div class="subtag">MIDNIGHT BIO · 03</div>
+    </div>
+
+    <div class="title">深层诱因：<span>是什么把水死死锁在腿里？</span></div>
+
+    <div class="grid-2">
+      <div class="grid-card">
+        <div class="grid-title">
+          <span>01. 胰岛素是最强保钠保水激素</span>
+        </div>
+        <div class="grid-desc">
+          高糖高碳饮食让体内胰岛素持续处于高位，直接指令肾脏<strong>“强力截留钠离子与水分”</strong>，导致全身尤其是下肢血管外的组织间隙蓄满水分（胰岛素水肿倾向）。
+        </div>
+      </div>
+
+      <div class="grid-card">
+        <div class="grid-title">
+          <span>02. 血管内皮糖萼受损渗漏</span>
+        </div>
+        <div class="grid-desc">
+          毛细血管内壁天然覆盖一层<strong>微米级多糖凝胶屏障（糖萼）</strong>。餐后高血糖与慢性炎症会剥蚀这层防水涂层，促使血管内水分与蛋白顺着裂隙持续渗入腿部组织。
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <div class="action-text">低碳饮食几天内迅速排水，正是因为胰岛素回落</div>
+      <div class="action-pill">内分泌机制</div>
+    </div>
+
+    <div class="footer">
+      <span>食外 · 循证科普主理人</span>
+      <span>健康博主 / 循证科普</span>
+    </div>
+  </div>
+
+  <!-- 卡片 04: 实操清单 -->
+  <div class="card" id="card4">
+    <div class="header">
+      <div class="tag">实操排空指南</div>
+      <div class="subtag">MIDNIGHT BIO · 04</div>
+    </div>
+
+    <div class="title">睡前排空下肢积水：<span>终结起夜的 3 步法</span></div>
+
+    <div class="step-list">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-head">晚餐后关闭厨房，坚决不吃夜宵加餐</div>
+          <div class="step-body">晚饭后杜绝零食与高碳水加餐，让<strong>夜间胰岛素平稳回落</strong>，解除肾脏整夜截留水分的激素指令。</div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-head">饭后慢走 10 分钟启动小腿肌肉泵</div>
+          <div class="step-body">小腿腓肠肌是“第二心脏”，轻快散步通过肌肉被动收缩<strong>挤压深静脉促进血液回流</strong>，兼顾平稳血糖。</div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-head">傍晚平躺抬腿 20 分钟让水提前排出</div>
+          <div class="step-body">晚上看书或休息时将双腿垫高略超心脏水平，让<strong>下肢滞留水分在睡前提前回流并排空</strong>。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="warning-box">
+      ⚠️ <strong>就医边界提醒</strong>：若小腿前侧按压出现深度凹陷久不回弹，或伴气促心慌，提示可能存在器质性病变，须及时就医评估。
+    </div>
+
+    <div class="footer">
+      <span>食外 · 循证科普主理人</span>
+      <span>健康博主 / 循证科普</span>
+    </div>
+  </div>
+
+</body>
+</html>

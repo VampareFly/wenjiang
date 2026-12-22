@@ -1,0 +1,54 @@
+{
+  "jobs": 1,
+  "tasks": [
+    {
+      "id": "cover",
+      "provider": "codex-cli",
+      "ar": "2.35:1",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-151248/cover.png",
+      "prompt": "WeChat Official Account article cover, primary crop 2.35:1. Side view of an adult tying walking shoes at a bright apartment entrance, negative space. clean editorial photography, soft natural morning daylight, minimal aesthetic, authentic textures, calm and credible tone, Kinfolk / Monocle magazine aesthetic. NO sci-fi glow, NO neon lighting, NO glowing organs, NO exaggerated dramatic facial expressions, NO chaotic glowing particles, NO surreal horror elements. No text, numbers, packaging or logos anywhere; clean visual without any English text. Any unavoidable text exclusively in Simplified Chinese. Scene cue (do not render as text): '换鞋出门'."
+    },
+    {
+      "id": "配图1",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-151248/配图1.png",
+      "prompt": "16:9. Close shot of an adult lacing a walking shoe on an entryway bench, everyday clothing. clean editorial photography, soft natural morning daylight, minimal aesthetic, authentic textures, calm and credible tone, Kinfolk / Monocle magazine aesthetic. NO sci-fi glow, NO neon lighting, NO glowing organs, NO exaggerated dramatic facial expressions, NO chaotic glowing particles, NO surreal horror elements. No text, numbers, packaging or logos anywhere; clean visual without any English text. Any unavoidable text exclusively in Simplified Chinese. Scene cue (do not render as text): '准备出门'."
+    },
+    {
+      "id": "配图2",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-151248/配图2.png",
+      "prompt": "16:9. Cyclist paused with one foot on the ground at a quiet intersection, undulating street beyond. clean editorial photography, soft natural morning daylight, minimal aesthetic, authentic textures, calm and credible tone, Kinfolk / Monocle magazine aesthetic. NO sci-fi glow, NO neon lighting, NO glowing organs, NO exaggerated dramatic facial expressions, NO chaotic glowing particles, NO surreal horror elements. No text, numbers, packaging or logos anywhere; clean visual without any English text. Any unavoidable text exclusively in Simplified Chinese. Scene cue (do not render as text): '路口停顿'."
+    },
+    {
+      "id": "配图3",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-151248/配图3.png",
+      "prompt": "16:9. Minimal calendar diagram with seven equal empty columns, three softly shaded cells, pencil, no writing. clean editorial photography, soft natural morning daylight, minimal aesthetic, authentic textures, calm and credible tone, Kinfolk / Monocle magazine aesthetic. NO sci-fi glow, NO neon lighting, NO glowing organs, NO exaggerated dramatic facial expressions, NO chaotic glowing particles, NO surreal horror elements. No text, numbers, packaging or logos anywhere; clean visual without any English text. Any unavoidable text exclusively in Simplified Chinese. Scene cue (do not render as text): '每周安排'."
+    },
+    {
+      "id": "toutiao-cover-1",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-151248/toutiao-cover-1.png",
+      "prompt": "16:9. Walking shoes beside open home door, sunlit path in background. clean editorial photography, soft natural morning daylight, minimal aesthetic, authentic textures, calm and credible tone, Kinfolk / Monocle magazine aesthetic. NO sci-fi glow, NO neon lighting, NO glowing organs, NO exaggerated dramatic facial expressions, NO chaotic glowing particles, NO surreal horror elements. No text, numbers, packaging or logos anywhere; clean visual without any English text. Any unavoidable text exclusively in Simplified Chinese. Scene cue (do not render as text): '一双步行鞋'."
+    },
+    {
+      "id": "toutiao-cover-2",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-151248/toutiao-cover-2.png",
+      "prompt": "16:9. A single cyclist moving along a gently rolling tree-lined road with a crossroad ahead. clean editorial photography, soft natural morning daylight, minimal aesthetic, authentic textures, calm and credible tone, Kinfolk / Monocle magazine aesthetic. NO sci-fi glow, NO neon lighting, NO glowing organs, NO exaggerated dramatic facial expressions, NO chaotic glowing particles, NO surreal horror elements. No text, numbers, packaging or logos anywhere; clean visual without any English text. Any unavoidable text exclusively in Simplified Chinese. Scene cue (do not render as text): '户外骑行'."
+    },
+    {
+      "id": "toutiao-cover-3",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-151248/toutiao-cover-3.png",
+      "prompt": "16:9. Side view of a rider pedaling an unbranded indoor bicycle quietly beside an open window. clean editorial photography, soft natural morning daylight, minimal aesthetic, authentic textures, calm and credible tone, Kinfolk / Monocle magazine aesthetic. NO sci-fi glow, NO neon lighting, NO glowing organs, NO exaggerated dramatic facial expressions, NO chaotic glowing particles, NO surreal horror elements. No text, numbers, packaging or logos anywhere; clean visual without any English text. Any unavoidable text exclusively in Simplified Chinese. Scene cue (do not render as text): '室内骑行'."
+    }
+  ]
+}

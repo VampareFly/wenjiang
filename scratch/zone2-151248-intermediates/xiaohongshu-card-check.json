@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "pages": [
+    {
+      "file": "小红书卡片-01.png",
+      "width": 1080,
+      "height": 1440,
+      "overflow": false,
+      "min_font_px": 27,
+      "footer_gap_px": 71,
+      "background_layer": true
+    },
+    {
+      "file": "小红书卡片-02.png",
+      "width": 1080,
+      "height": 1440,
+      "overflow": false,
+      "min_font_px": 27,
+      "footer_gap_px": 61,
+      "background_layer": true
+    },
+    {
+      "file": "小红书卡片-03.png",
+      "width": 1080,
+      "height": 1440,
+      "overflow": false,
+      "min_font_px": 27,
+      "footer_gap_px": 77,
+      "background_layer": true
+    }
+  ],
+  "cover_review": {
+    "reviewed": true,
+    "thumbnail_clear": true,
+    "title_clear": true,
+    "meaningful_visual": true,
+    "no_dead_space": true,
+    "background_supports_reading": true
+  }
+}

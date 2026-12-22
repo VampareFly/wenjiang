@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    body { background: #0f1112; display: flex; flex-direction: column; gap: 40px; align-items: center; padding: 40px; }
+    .card {
+      width: 1080px;
+      height: 1440px;
+      background: #161819;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 56px 64px;
+      color: #FFFFFF;
+      border: 1px solid rgba(249, 115, 22, 0.25);
+    }
+    .header { display: flex; justify-content: space-between; align-items: center; }
+    .tag {
+      background: #F97316;
+      color: #161819;
+      font-size: 24px;
+      font-weight: 800;
+      padding: 8px 24px;
+      border-radius: 999px;
+      letter-spacing: 1px;
+    }
+    .subtag { font-size: 24px; color: #A1A1AA; font-weight: 600; letter-spacing: 1px; }
+    .title { font-size: 48px; line-height: 1.28; font-weight: 800; color: #FFFFFF; margin: 18px 0 14px; letter-spacing: 0.5px; }
+    .title span { color: #F97316; }
+    .title .lime { color: #84CC16; }
+
+    .hero-img-box {
+      width: 100%;
+      height: 520px;
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+      border: 2px solid rgba(249, 115, 22, 0.35);
+    }
+    .hero-img-box img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-glass {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px 28px;
+      background: rgba(22, 24, 25, 0.88);
+      backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.4;
+      border-top: 1px solid rgba(249, 115, 22, 0.4);
+    }
+
+    .metrics-row { display: flex; gap: 20px; margin-top: 16px; }
+    .metric-card {
+      flex: 1;
+      background: #1F2224;
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 20px 14px;
+      text-align: center;
+    }
+    .metric-value { font-size: 34px; font-weight: 800; color: #84CC16; margin-bottom: 6px; }
+    .metric-label { font-size: 22px; color: #D4D4D8; font-weight: 600; }
+
+    .action-bar {
+      background: #222629;
+      color: #FFFFFF;
+      border: 1.5px solid rgba(249, 115, 22, 0.35);
+      border-radius: 18px;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .section-box {
+      background: #1F2224;
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 28px 32px;
+      margin-bottom: 20px;
+    }
+    .box-title { font-size: 28px; font-weight: 800; color: #F97316; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+    .box-content { font-size: 24px; line-height: 1.6; color: #E4E4E7; }
+
+    .img-box-mid {
+      width: 100%;
+      height: 440px;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+    }
+    .img-box-mid img { width: 100%; height: 100%; object-fit: cover; }
+  </style>
+</head>
+<body>
+
+  <!-- CARD 1 -->
+  <div class="card" id="card1">
+    <div class="header">
+      <span class="tag">男士深层核心</span>
+      <span class="subtag">食外 · 循证康复</span>
+    </div>
+
+    <div>
+      <h1 class="title">做凯格尔<span>死夹屁股？</span><br>难怪你越练越紧！</h1>
+    </div>
+
+    <div class="hero-img-box">
+      <img src="file:///Users/parkerpan/Desktop/wenjiang/articles/20261123-102658/配图1.png" alt="男性盆底肌菱形解剖结构">
+      <div class="hero-glass">
+        夹屁股只练到表层臀大肌，根本刺激不到深层盆底括约肌
+      </div>
+    </div>
+
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-value">80%</div>
+        <div class="metric-label">常见代偿误区</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">菱形</div>
+        <div class="metric-label">深层吊床结构</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">3步</div>
+        <div class="metric-label">坐姿精准激活</div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <span>端坐硬椅 · 放松臀肌 · 配合呼吸</span>
+      <span style="color:#84CC16;">滑动查看跟练 ➔</span>
+    </div>
+  </div>
+
+  <!-- CARD 2 -->
+  <div class="card" id="card2">
+    <div class="header">
+      <span class="tag">认知纠偏</span>
+      <span class="subtag">02 / 代偿避坑</span>
+    </div>
+
+    <div>
+      <h2 class="title">为什么夹屁股不仅浪费时间<br>还<span class="lime">练不到盆底？</span></h2>
+    </div>
+
+    <div class="section-box" style="border-left: 6px solid #EF4444;">
+      <div class="box-title" style="color: #EF4444;">❌ 传统两大代偿误区</div>
+      <div class="box-content">
+        1. 拼命夹紧双瓣屁股（只刺激表层臀大肌）<br>
+        2. 死死收腹紧缩、甚至屏住呼吸不敢喘气
+      </div>
+    </div>
+
+    <div class="section-box" style="border-left: 6px solid #84CC16;">
+      <div class="box-title" style="color: #84CC16;">✔ 盆底肌解剖真相</div>
+      <div class="box-content">
+        男性的骨盆底肌是一张悬在双腿间的“菱形吊床”：前侧环绕阴茎根部控尿，后侧环绕肛门括约肌。它的收缩幅度极其细微，属于深层内缩与上提，绝不需要外层肌肉拼命发力。
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <span>避开大肌群借力 · 找准深层本体感觉</span>
+      <span style="color:#F97316;">下页拆解动作 ➔</span>
+    </div>
+  </div>
+
+  <!-- CARD 3 -->
+  <div class="card" id="card3">
+    <div class="header">
+      <span class="tag">实操拆解</span>
+      <span class="subtag">03 / 坐姿三步跟练</span>
+    </div>
+
+    <div>
+      <h2 class="title">坐在硬椅子上：<br><span>三步找到发力点</span></h2>
+    </div>
+
+    <div class="img-box-mid">
+      <img src="file:///Users/parkerpan/Desktop/wenjiang/articles/20261123-102658/配图2.png" alt="盆底肌激活三步拆解">
+    </div>
+
+    <div class="section-box">
+      <div class="box-content" style="font-size: 23px; line-height: 1.65;">
+        <strong style="color:#F97316;">① 前侧微缩：</strong>端坐挺拔，体会根部向体内向腹部轻微回缩。<br>
+        <strong style="color:#84CC16;">② 中段截流：</strong>模拟排尿中途把尿流减缓，感受括约肌上提。<br>
+        <strong style="color:#38BDF8;">③ 后侧止气：</strong>收紧肛门如憋屁，臀大肌彻底放松不顶起身体。<br>
+        <span style="color:#FCD34D;">⚡ 三步合一：呼气时向上轻提维持2~3秒，保持平稳呼吸！</span>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <span>测试提醒：排尿中途截断测试每周至多一次</span>
+      <span style="color:#84CC16;">查看计划表 ➔</span>
+    </div>
+  </div>
+
+  <!-- CARD 4 -->
+  <div class="card" id="card4">
+    <div class="header">
+      <span class="tag">训练阶梯</span>
+      <span class="subtag">04 / 6个月计划</span>
+    </div>
+
+    <div>
+      <h2 class="title">从3秒到10秒：<br><span class="lime">深层耐力递进蓝图</span></h2>
+    </div>
+
+    <div class="section-box">
+      <div class="box-title">📅 3个阶段科学训练表</div>
+      <div class="box-content" style="font-size: 23px; line-height: 1.7;">
+        • <strong style="color:#F97316;">基础感知期（1-2周）：</strong>每次收缩维持3秒，放松3秒，每次3~5次，每天3组，温和建立神经感知。<br>
+        • <strong style="color:#84CC16;">肌力强化期（3-6周）：</strong>每次收缩坚持5秒，放松5秒，每组8~10次，每天3组，提升自主收缩力。<br>
+        • <strong style="color:#38BDF8;">耐力达标期（2个月+）：</strong>每次高强度收缩10秒，每组8~12次，每周坚持5~6天。
+      </div>
+    </div>
+
+    <div class="section-box" style="border-left: 6px solid #F97316;">
+      <div class="box-title">⏱ 身体需要多久能看到变化？</div>
+      <div class="box-content">
+        感知较敏锐者通常3~4周即可体会到控尿顺畅度改善；肌力较弱者持续5~6个月能彻底恢复坚韧支撑。
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <span>收藏备用 · 每天坐姿练习3组</span>
+      <span style="color:#84CC16;">评论区聊聊体会</span>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    body { background: #0f1112; display: flex; flex-direction: column; gap: 40px; align-items: center; padding: 40px; }
+    .card {
+      width: 1080px;
+      height: 1440px;
+      background: #161819;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 56px 64px;
+      color: #FFFFFF;
+      border: 1px solid rgba(249, 115, 22, 0.25);
+    }
+    .header { display: flex; justify-content: space-between; align-items: center; }
+    .tag {
+      background: #F97316;
+      color: #161819;
+      font-size: 24px;
+      font-weight: 800;
+      padding: 8px 24px;
+      border-radius: 999px;
+      letter-spacing: 1px;
+    }
+    .subtag { font-size: 24px; color: #A1A1AA; font-weight: 600; letter-spacing: 1px; }
+    .title { font-size: 52px; line-height: 1.28; font-weight: 800; color: #FFFFFF; margin: 20px 0 14px; letter-spacing: 0.5px; }
+    .title span { color: #F97316; }
+    .title .lime { color: #84CC16; }
+
+    .hero-img-box {
+      width: 100%;
+      height: 520px;
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+      border: 2px solid rgba(249, 115, 22, 0.35);
+    }
+    .hero-img-box img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-glass {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px 28px;
+      background: rgba(22, 24, 25, 0.86);
+      backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1.4;
+      border-top: 1px solid rgba(249, 115, 22, 0.4);
+    }
+
+    .metrics-row { display: flex; gap: 20px; margin-top: 20px; }
+    .metric-card {
+      flex: 1;
+      background: #1F2224;
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 22px 16px;
+      text-align: center;
+    }
+    .metric-value { font-size: 36px; font-weight: 800; color: #84CC16; margin-bottom: 6px; }
+    .metric-label { font-size: 24px; color: #D4D4D8; font-weight: 600; }
+
+    .action-bar {
+      background: #222629;
+      color: #FFFFFF;
+      border: 1.5px solid rgba(249, 115, 22, 0.35);
+      border-radius: 18px;
+      padding: 20px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+    }
+    .action-text { font-size: 26px; font-weight: 700; color: #FFFFFF; }
+    .action-pill { background: #F97316; color: #161819; font-size: 24px; font-weight: 800; padding: 6px 18px; border-radius: 999px; }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 18px;
+      border-top: 1.5px solid rgba(255, 255, 255, 0.12);
+      font-size: 24px;
+      color: #A1A1AA;
+    }
+
+    .dual-box { border-radius: 22px; padding: 30px 32px; margin-bottom: 22px; }
+    .dual-red { background: rgba(239, 68, 68, 0.1); border: 1.5px solid rgba(239, 68, 68, 0.35); }
+    .dual-lime { background: rgba(132, 204, 22, 0.1); border: 1.5px solid rgba(132, 204, 22, 0.35); }
+    .badge-red { display: inline-block; background: #EF4444; color: #FFFFFF; font-size: 24px; font-weight: 800; padding: 4px 16px; border-radius: 8px; margin-bottom: 14px; }
+    .badge-lime { display: inline-block; background: #84CC16; color: #161819; font-size: 24px; font-weight: 800; padding: 4px 16px; border-radius: 8px; margin-bottom: 14px; }
+    .box-title { font-size: 32px; font-weight: 800; color: #FFFFFF; margin-bottom: 14px; }
+    .box-item { font-size: 26px; line-height: 1.6; color: #E4E4E7; margin-bottom: 10px; }
+
+    .grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin: 16px 0; }
+    .grid-cell {
+      background: #1F2224;
+      border: 1.5px solid rgba(249, 115, 22, 0.25);
+      border-radius: 22px;
+      padding: 28px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cell-num { font-size: 24px; font-weight: 800; color: #F97316; margin-bottom: 8px; }
+    .cell-title { font-size: 30px; font-weight: 800; color: #FFFFFF; margin-bottom: 12px; }
+    .cell-body { font-size: 25px; line-height: 1.55; color: #D4D4D8; }
+
+    .step-list { display: flex; flex-direction: column; gap: 16px; margin: auto 0; }
+    .step-card {
+      background: #1F2224;
+      border: 1.5px solid rgba(132, 204, 22, 0.3);
+      border-radius: 20px;
+      padding: 24px 28px;
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+    .step-num {
+      background: #F97316;
+      color: #161819;
+      font-size: 28px;
+      font-weight: 800;
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-head { font-size: 29px; font-weight: 800; color: #FFFFFF; margin-bottom: 6px; }
+    .step-body { font-size: 25px; line-height: 1.5; color: #D4D4D8; }
+    .warn-box {
+      background: rgba(249, 115, 22, 0.12);
+      border: 1.5px solid rgba(249, 115, 22, 0.4);
+      border-radius: 18px;
+      padding: 18px 24px;
+      font-size: 24px;
+      line-height: 1.5;
+      color: #FDBA74;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 卡片 01: 爆款首图 -->
+  <div class="card" id="card1">
+    <div class="header">
+      <div class="tag">中年科学抗阻</div>
+      <div class="subtag">GRAPHITE KINETIC · 01</div>
+    </div>
+
+    <div class="title">40岁后还能自然增肌吗？<br><span>别拿20岁的蛮力毁关节！</span></div>
+
+    <div class="hero-img-box">
+      <img src="配图1.png" alt="40岁后力量日与4秒慢放肌肥大分化训练图解">
+      <div class="hero-glass">力量日与4秒慢放肌肥大日拆开练 ➔ 抽掉借力惯性 ➔ 轻重量也能深度长肌护肩膝</div>
+    </div>
+
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-value">3~4练</div>
+        <div class="metric-label">每周留足恢复</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">4秒/4秒</div>
+        <div class="metric-label">慢放消除惯性</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">23小时</div>
+        <div class="metric-label">场外餐盘决胜</div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <div class="action-text">在肌肉自然流失期，守住存量就已经是在净赚</div>
+      <div class="action-pill">长期主义</div>
+    </div>
+
+    <div class="footer">
+      <span>食外 · 循证科普主理人</span>
+      <span>健康博主 / 运动康复科普</span>
+    </div>
+  </div>
+
+  <!-- 卡片 02: 误区对撞 -->
+  <div class="card" id="card2">
+    <div class="header">
+      <div class="tag">训练逻辑纠偏</div>
+      <div class="subtag">GRAPHITE KINETIC · 02</div>
+    </div>
+
+    <div class="title">为什么越练越伤？<span>必须把力量和增肌分家</span></div>
+
+    <div>
+      <div class="dual-box dual-red">
+        <div class="badge-red">20岁蛮力误区</div>
+        <div class="box-title">场场大重量拼力竭 + 疯狂借力甩哑铃</div>
+        <div class="box-item">❌ 深蹲硬拉动不动冲极限力竭，透支腰椎与神经恢复；</div>
+        <div class="box-item">❌ 借身体惯性甩重物，肌肉刺激打折，肩袖肘膝先报废；</div>
+        <div class="box-item">❌ 盲目跟风只练半程拉伸，牺牲整体关节韧性。</div>
+      </div>
+
+      <div class="dual-box dual-lime">
+        <div class="badge-lime">40岁+护关节方案</div>
+        <div class="box-title">力量日控次数 + 肌肥大日“4秒起4秒落”</div>
+        <div class="box-item">✅ <strong>力量日</strong>：较重负荷、约5次/组、充分组歇，绝不力竭；</div>
+        <div class="box-item">✅ <strong>肌肥大日</strong>：减轻重量，4秒匀速举起、4秒稳稳下放，彻底拿掉惯性，大幅保护受损或脆弱关节；</div>
+        <div class="box-item">✅ <strong>全程幅度</strong>：无痛走完全程动作，养出实用抗衰体能。</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>食外 · 循证科普主理人</span>
+      <span>健康博主 / 运动康复科普</span>
+    </div>
+  </div>
+
+  <!-- 卡片 03: 四宫格 -->
+  <div class="card" id="card3">
+    <div class="header">
+      <div class="tag">23+1 饮食与心肺</div>
+      <div class="subtag">GRAPHITE KINETIC · 03</div>
+    </div>
+
+    <div class="title">决定体脂的不是健身房1小时<br><span class="lime">而是场外那23个小时</span></div>
+
+    <div class="grid-2x2">
+      <div class="grid-cell">
+        <div>
+          <div class="cell-num">01 / 营养密度</div>
+          <div class="cell-title">别拿甜食凑缺口</div>
+        </div>
+        <div class="cell-body">靠甜甜圈硬凑热量缺口根本撑不住，选高营养密度、低热量密度的天然原型食物。</div>
+      </div>
+      <div class="grid-cell">
+        <div>
+          <div class="cell-num">02 / 餐盘分区</div>
+          <div class="cell-title">告别机械算卡路里</div>
+        </div>
+        <div class="cell-body">用直观的餐盘分区分配蛋白、绿叶菜与主食，无需每天拿电子秤折磨自己。</div>
+      </div>
+      <div class="grid-cell">
+        <div>
+          <div class="cell-num">03 / 碳水共处</div>
+          <div class="cell-title">千万别彻底戒主食</div>
+        </div>
+        <div class="cell-body">极端断碳极易触发暴食反弹，把主食控制在餐盘合理一角才能吃满十年。</div>
+      </div>
+      <div class="grid-cell">
+        <div>
+          <div class="cell-num">04 / 心肺有氧</div>
+          <div class="cell-title">强心脏补代谢</div>
+        </div>
+        <div class="cell-body">随年龄基础代谢放缓，适度心肺有氧既弥补热量消耗，更是长期健康底盘。</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>食外 · 循证科普主理人</span>
+      <span>健康博主 / 运动康复科普</span>
+    </div>
+  </div>
+
+  <!-- 卡片 04: 打卡清单 -->
+  <div class="card" id="card4">
+    <div class="header">
+      <div class="tag">一周行动蓝图</div>
+      <div class="subtag">GRAPHITE KINETIC · 04</div>
+    </div>
+
+    <div class="title">40岁+照抄模板：<span>稳健增肌4步打卡</span></div>
+
+    <div class="step-list">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div>
+          <div class="step-head">固定周频：3练全身 或 4练上下肢分化</div>
+          <div class="step-body">推荐周一上肢、周二下肢、周三彻底休息、周四上肢、周五下肢，给关节留恢复期。</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div>
+          <div class="step-head">周初冲力量（5次/组），周后慢放增肌（4秒起落）</div>
+          <div class="step-body">惯性不是肌肉！放慢节奏用目标肌群全程发力，肩膝不再隐隐作痛。</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div>
+          <div class="step-head">周末补适度心肺有氧，减少刷屏攀比焦虑</div>
+          <div class="step-body">只和镜子里昨天的自己比，累积微小胜场，把自律熬成自然习惯。</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <div>
+          <div class="step-head">每餐按分区盛饭，碳水控量不妖魔化</div>
+          <div class="step-body">稳住应酬与加餐之外的23小时，体脂自然平稳回落。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="warn-box">
+      ⚠️ <strong>安全提醒</strong>：已有心血管基础病、严重脊柱关节旧伤或长期异常乏力者，开展抗阻训练或激素筛查前请先咨询专科医师。
+    </div>
+
+    <div class="footer">
+      <span>食外 · 循证科普主理人</span>
+      <span>健康博主 / 运动康复科普</span>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,26 @@
+[
+  {
+    "dir": "articles/20261123-102658",
+    "title": "做凯格尔别再死夹屁股了！80%男人都练错了，一份深层控尿跟练指南",
+    "wechat_media_id": "HbIbdPKCxVEYs2lDI5JYjWn-LdWkVwtpAlYSGtinxbqnwIspKi02aE9e0ygGVe83",
+    "toutiao_pgc_id": "7711196962741158454",
+    "weitoutiao_gid": "1882616480103435",
+    "step_11": true,
+    "step_12": false,
+    "errors": [
+      "Command failed with code 1: python3 scripts/validate_workflow.py final articles/20261123-102658"
+    ]
+  },
+  {
+    "dir": "articles/20261123-102721",
+    "title": "饭后总胀气反酸？根源可能真不是胃酸过多！揭秘上消化系统的多米诺骨牌",
+    "wechat_media_id": "HbIbdPKCxVEYs2lDI5JYjQGx0NlYkv0x4y2_3BdO1cyReKI7dBKLm2L3m7MveMTN",
+    "toutiao_pgc_id": "7711197316262167076",
+    "weitoutiao_gid": "1882616563582026",
+    "step_11": true,
+    "step_12": false,
+    "errors": [
+      "Command failed with code 1: python3 scripts/validate_workflow.py final articles/20261123-102721"
+    ]
+  }
+]

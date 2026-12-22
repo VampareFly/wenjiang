@@ -1,0 +1,56 @@
+{
+  "channels": [
+    {
+      "name": "Natalie Crawford, MD (Reproductive Endocrinology)",
+      "channel_id": "UCRZamIB-DWuVPJuc0bKhwzg",
+      "custom_url": "https://www.youtube.com/@NatalieCrawfordMD",
+      "category": "科学备孕与卵巢储备"
+    },
+    {
+      "name": "Emma Hubbard (Pediatric Occupational Therapist)",
+      "channel_id": "UCs_CXnifPUvP1zKIpgAYwqw",
+      "custom_url": "https://www.youtube.com/@EmmaHubbard",
+      "category": "婴幼儿发育与睡眠管理"
+    },
+    {
+      "name": "Huberman Lab Clips",
+      "channel_id": "UC5fdyC4LxyyYv8Am6nDrkmg",
+      "custom_url": "https://www.youtube.com/@hubermanlabclips",
+      "category": "生殖健康与激素优化"
+    }
+  ],
+  "keywords": [
+    {
+      "query": "preconception egg quality nutrition science",
+      "category": "科学备孕与卵巢储备",
+      "max_results": 3
+    },
+    {
+      "query": "prenatal vitamins folate choline evidence",
+      "category": "孕期营养与复合维他命避坑",
+      "max_results": 3
+    },
+    {
+      "query": "gestational diabetes pregnancy nutrition science",
+      "category": "妊娠糖尿病与孕期控糖饮食",
+      "max_results": 3
+    },
+    {
+      "query": "baby brain development 0-1 year science habits",
+      "category": "婴幼儿早期大脑发育与亲子微互动",
+      "max_results": 3
+    },
+    {
+      "query": "baby sleep circadian rhythm newborn science",
+      "category": "婴儿睡眠节律与哄睡防崩溃",
+      "max_results": 3
+    }
+  ],
+  "filters": {
+    "min_duration_seconds": 180,
+    "max_duration_seconds": 3600,
+    "published_within_days": 365,
+    "preferred_languages": ["en", "zh-Hans", "zh"],
+    "default_recommend_count": 5
+  }
+}

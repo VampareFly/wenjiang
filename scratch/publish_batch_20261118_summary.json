@@ -1,0 +1,57 @@
+[
+  {
+    "dir": "articles/20261118-175631",
+    "title": "40岁后怎么安全增肌减脂？护关节抗阻与23小时饮食法",
+    "wechat_media_id": null,
+    "toutiao_pgc_id": null,
+    "weitoutiao_gid": null,
+    "step_12": false,
+    "errors": [
+      "Command failed (1): python3 scripts/workflow_state.py approve articles/20261118-175631"
+    ]
+  },
+  {
+    "dir": "articles/20261118-175700",
+    "title": "走路还是跑步更减脂长寿？对比5大维度，很多人选错了节奏",
+    "wechat_media_id": null,
+    "toutiao_pgc_id": null,
+    "weitoutiao_gid": null,
+    "step_12": false,
+    "errors": [
+      "Command failed (1): python3 scripts/workflow_state.py approve articles/20261118-175700"
+    ]
+  },
+  {
+    "dir": "articles/20261118-175717",
+    "title": "50岁后夜尿频多？前列腺养护的11种天然食材与饮食避坑",
+    "wechat_media_id": null,
+    "toutiao_pgc_id": null,
+    "weitoutiao_gid": null,
+    "step_12": false,
+    "errors": [
+      "Command failed (1): python3 scripts/workflow_state.py approve articles/20261118-175717"
+    ]
+  },
+  {
+    "dir": "articles/20261118-175733",
+    "title": "脂肪肝人群日常怎么喝？这5种常见饮品，喝对时间更关键",
+    "wechat_media_id": "HbIbdPKCxVEYs2lDI5JYjeOfA4eEOWco5J8hmLzUw14NADR0Am_7p1wmfzc_TUzq",
+    "toutiao_pgc_id": "7709463888714154515",
+    "weitoutiao_gid": "1882193374078984",
+    "step_12": false,
+    "errors": [
+      "Command failed (1): python3 scripts/workflow_state.py pass articles/20261118-175733 step_11"
+    ]
+  },
+  {
+    "dir": "articles/20261118-175810",
+    "title": "喝完酒第二天头疼乏力，宿醉为什么让人全身难受？",
+    "wechat_media_id": "HbIbdPKCxVEYs2lDI5JYjY23-uNnv5LIOTawO8P_r1CgdjJGnr0tFRQuX_Bz1nKw",
+    "toutiao_pgc_id": "7709464222769431083",
+    "weitoutiao_gid": "1882193455121484",
+    "step_12": false,
+    "errors": [
+      "Command failed (1): python3 scripts/workflow_state.py pass articles/20261118-175810 step_11"
+    ]
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "mode": "evergreen",
+  "researched_at": null,
+  "primary_keyword": "二区有氧",
+  "secondary_keywords": [
+    "有氧运动时长",
+    "步行",
+    "室内骑行"
+  ],
+  "search_intent": "初练者只有二十分钟是否值得练",
+  "content_angle": "区分起步与适应后的时长",
+  "trend_evidence": [],
+  "external_facts_used": false,
+  "fact_boundaries": [
+    "仅使用字幕中的经验判断",
+    "不承诺特定减脂效果"
+  ],
+  "cta_mode": "omit",
+  "cta_reason": "笔记内完整解答"
+}

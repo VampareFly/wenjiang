@@ -1,0 +1,32 @@
+[
+  {
+    "image": "articles/20261117-150635/配图1.png",
+    "prompt": "Minimalist editorial medical infographic diagram, showing a close-up cross-section of human scalp and hair follicle anatomy. The hair bulb and dermal papilla are clearly surrounded by delicate red micro-capillaries providing nourishing nutrients to matrix cells. Warm academic style, beige parchment paper background, precise dark charcoal line art and subtle terracotta red accents. All text labels and medical annotations must be exclusively in Simplified Chinese characters, absolutely NO English words or letters. Clearly label in Chinese: '毛乳头', '微血管微循环', '真皮层'. Clean, scientific, high editorial publication quality, 16:9 aspect ratio.",
+    "aspectRatio": "16:9"
+  },
+  {
+    "image": "articles/20261117-150635/配图2.png",
+    "prompt": "Top-down editorial flat-lay photography of hair-nourishing whole foods. Neatly arranged on a rustic warm beige slate board: fresh crisp dark kale leaves, a neat bundle of dried natural sea kelp, a small ceramic ramekin of golden nutritional yeast flakes, and dried green horsetail herb. Warm natural window lighting, rich textures, minimalist Monocle magazine editorial styling. All labels or descriptions must be in Simplified Chinese characters, absolutely NO English text. Clearly label in Chinese: '角蛋白原料', '微量元素', '全谱B族'. High detail, balanced composition, 16:9 aspect ratio.",
+    "aspectRatio": "16:9"
+  },
+  {
+    "image": "articles/20261117-150635/配图3.png",
+    "prompt": "Clean and elegant biochemistry pathway diagram, academic publication style. Diagram showing the enzymatic conversion of testosterone into dihydrotestosterone (DHT) catalyzed by 5-alpha reductase enzyme, with an illustrated botanical nettle root element showing gentle inhibition at the enzyme site. Warm academic parchment aesthetic, dark slate line illustration, muted terracotta red and herbal green accents. All text labels and chemical pathway titles must be exclusively in Simplified Chinese characters, absolutely NO English words or letters. Clearly label in Chinese: '睾酮', '5α-还原酶', '双氢睾酮DHT', '草本抑制通路'. Clean layout, 16:9 aspect ratio.",
+    "aspectRatio": "16:9"
+  },
+  {
+    "image": "articles/20261117-150635/toutiao-cover-1.png",
+    "prompt": "Editorial macro still life photograph. A close-up view of several strands of shed hair gently lying on a clean minimalist white ceramic basin, with soft bathroom morning light creating gentle shadows. High tactile texture, melancholic but realistic and relatable lifestyle mood, Kinfolk aesthetic, clean visual without any English text, 16:9 aspect ratio.",
+    "aspectRatio": "16:9"
+  },
+  {
+    "image": "articles/20261117-150635/toutiao-cover-2.png",
+    "prompt": "Minimalist editorial medical diagram of a healthy vibrant hair follicle rooted deep within skin tissue, with micro-vessels delivering vital nutrients. Warm academic beige background, crisp fine lines, terracotta red details. All annotations in Simplified Chinese characters: '毛囊生化结构', '微血管微循环'. Absolutely NO English text, 16:9 aspect ratio.",
+    "aspectRatio": "16:9"
+  },
+  {
+    "image": "articles/20261117-150635/toutiao-cover-3.png",
+    "prompt": "Editorial food photography of natural nutrient-dense ingredients for hair health. Fresh organic leafy greens, dried sea kelp, and golden nutritional yeast flakes in modern ceramic dishes on a textured wooden table. Soft morning illumination, authentic textures, clean visual without any English text, 16:9 aspect ratio.",
+    "aspectRatio": "16:9"
+  }
+]

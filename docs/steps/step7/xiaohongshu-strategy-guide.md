@@ -53,8 +53,8 @@ articles/<YYYYMMDD-HHMMSS>/xiaohongshu-strategy.json
   ],
   "external_facts_used": false,
   "fact_boundaries": ["不得把可能写成确定", "不得新增字幕外剂量"],
-  "cta_mode": "include",
-  "cta_reason": "长文包含文案未展开的证据边界"
+  "cta_mode": "omit",
+  "cta_reason": "平台严禁主页及跨平台引流，笔记内完整闭环"
 }
 ```
 
@@ -68,14 +68,12 @@ articles/<YYYYMMDD-HHMMSS>/xiaohongshu-strategy.json
 - 热点与文章证据不匹配时放弃热点，优先保证准确性。
 - 健康内容不用焦虑、恐惧、治疗承诺或假装确定的机制追热点。
 
-## 条件式长文引导
+## 严禁跨平台与主页引导
 
-先在策略中决定 `cta_mode`：
+小红书当前审核规范严禁任何引导至个人主页、同名长文、详情页或其他平台的内容，否则无法通过审核：
 
-- `include`：小红书内容确实省略了长文中的机制、证据比较、步骤细节或重要边界。
-- `omit`：小红书内容已经完整回答问题，或引导只会重复固定模板。
-
-不得因为工作流有引导能力就默认选择 `include`。
+- `cta_mode` 必须固定为 `"omit"`，严禁设为 `"include"`。
+- `cta_reason` 明确记录站内闭环与不引导的原因；所有后续卡片和文案均在本篇笔记内自洽收尾，不向主页、完整版长文或站外导流。
 
 完成后运行：
 

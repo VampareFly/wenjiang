@@ -1,0 +1,19 @@
+{
+  "jobs": 1,
+  "tasks": [
+    {
+      "id": "20261123-102658_配图3",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-102658/配图3.png",
+      "prompt": "A 16:9 widescreen structured infographic table showing the progressive 3-stage training protocol for male core and pelvic floor strength. Three horizontal progressive ladder blocks: Stage 1 (Weeks 1-2: 3 seconds hold, 3 sets daily, gentle neural connection); Stage 2 (Weeks 3-6: 5 seconds hold, max force, 3 sets daily); Stage 3 (Month 2+: 10 seconds hold, 8-12 reps per set, endurance mastery). Clean modern Swiss design layout, dark charcoal slate background, emerald green and gold accent bars, crisp white typography. All text labels, headers, and descriptions must be exclusively in Simplified Chinese characters, absolutely NO English words or letters. Clearly label in Chinese: '第一阶段：基础感知（3秒）', '第二阶段：肌力强化（5秒）', '第三阶段：耐力达标（10秒）', '呼吸平稳', '勿代偿'. Clean professional aesthetic."
+    },
+    {
+      "id": "20261123-102658_toutiao_2",
+      "provider": "codex-cli",
+      "ar": "16:9",
+      "image": "/Users/parkerpan/Desktop/wenjiang/articles/20261123-102658/toutiao-cover-2.png",
+      "prompt": "A 16:9 split-screen comparative editorial photo showing correct vs incorrect workout posture. On the left: a man lying on a workout mat straining hips excessively with tense compensation, highlighted with a red warning cross indicating incorrect outer compensation. On the right: an upright man sitting comfortably on an ergonomic chair with perfect tall posture, deep relaxed breathing and relaxed thighs, highlighted with a green checkmark indicating accurate subtle deep core activation. Clean gym/home interior, soft editorial lighting. All text labels, signage, and tags must be exclusively in Simplified Chinese characters, absolutely NO English words or letters. Clearly label in Chinese: '错误：死夹臀肌代偿', '正确：深层核心微提'."
+    }
+  ]
+}

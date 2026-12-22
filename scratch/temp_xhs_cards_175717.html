@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>小红书卡片 · 翡翠纸质 Forest Ink</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background: #d8ddd4;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 48px;
+  }
+
+  /* 1080 x 1440 Forest Ink Canvas */
+  .card {
+    width: 1080px;
+    height: 1440px;
+    background:
+      radial-gradient(circle at 92% 8%, rgba(27, 73, 49, 0.08) 0%, rgba(27, 73, 49, 0) 42%),
+      radial-gradient(circle at 8% 92%, rgba(200, 138, 53, 0.09) 0%, rgba(200, 138, 53, 0) 44%),
+      linear-gradient(165deg, #F6F8F2 0%, #F1F4EC 55%, #EEF2E8 100%);
+    position: relative;
+    overflow: hidden;
+    padding: 48px 52px 44px;
+    display: flex;
+    flex-direction: column;
+    color: #1F2E26;
+  }
+
+  /* Subtle organic botanical frame accent */
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 18px;
+    border: 1.5px solid rgba(27, 73, 49, 0.14);
+    border-radius: 26px;
+    pointer-events: none;
+  }
+
+  .content-fill {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Top Header Row */
+  .top-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #1B4931;
+    color: #F4F6F0;
+    padding: 10px 24px;
+    border-radius: 999px;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+  .pill-gold {
+    background: rgba(200, 138, 53, 0.15);
+    color: #8C5B16;
+    border: 1.5px solid rgba(200, 138, 53, 0.45);
+  }
+  .page-num {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1B4931;
+    letter-spacing: 2px;
+    opacity: 0.72;
+  }
+
+  /* Headlines */
+  .hero-title {
+    font-size: 60px;
+    line-height: 1.24;
+    font-weight: 800;
+    color: #153826;
+    letter-spacing: -0.5px;
+    margin-bottom: 20px;
+  }
+  .hero-title .accent {
+    color: #B4741E;
+    text-decoration: underline;
+    text-decoration-color: rgba(200, 138, 53, 0.45);
+    text-underline-offset: 8px;
+    text-decoration-thickness: 5px;
+  }
+  .section-title {
+    font-size: 52px;
+    line-height: 1.25;
+    font-weight: 800;
+    color: #153826;
+    margin-bottom: 16px;
+  }
+  .section-sub {
+    font-size: 26px;
+    line-height: 1.55;
+    color: #46594E;
+    margin-bottom: 22px;
+  }
+
+  /* P1 Hero Image Container (>= 480px tall, matches 16:9 width 976px -> 549px cleanly) */
+  .hero-visual-box {
+    position: relative;
+    width: 100%;
+    height: 552px;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 20px 44px rgba(27, 73, 49, 0.14);
+    border: 2px solid rgba(27, 73, 49, 0.16);
+    background: #F4EFE6;
+  }
+  .hero-visual-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .hero-glass-bar {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    background: rgba(244, 246, 240, 0.92);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(27, 73, 49, 0.18);
+    border-radius: 18px;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .hero-glass-text {
+    font-size: 26px;
+    font-weight: 700;
+    color: #1B4931;
+    line-height: 1.4;
+  }
+  .hero-glass-tag {
+    background: #C88A35;
+    color: #FFFFFF;
+    font-size: 24px;
+    font-weight: 700;
+    padding: 8px 18px;
+    border-radius: 12px;
+    white-space: nowrap;
+    margin-left: 16px;
+  }
+
+  /* P1 Bottom 3 Metric Columns */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 22px;
+  }
+  .metric-card {
+    background: #FFFFFF;
+    border: 1.5px solid rgba(27, 73, 49, 0.14);
+    border-top: 5px solid #1B4931;
+    border-radius: 20px;
+    padding: 24px 20px;
+    box-shadow: 0 8px 20px rgba(27, 73, 49, 0.05);
+  }
+  .metric-card.gold {
+    border-top-color: #C88A35;
+  }
+  .metric-num {
+    font-size: 38px;
+    font-weight: 800;
+    color: #1B4931;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .metric-card.gold .metric-num {
+    color: #A86A17;
+  }
+  .metric-desc {
+    font-size: 24px;
+    line-height: 1.45;
+    color: #46594E;
+    font-weight: 500;
+  }
+
+  /* Takeaway / Footer Bar */
+  .bottom-banner {
+    margin-top: 22px;
+    background: #1B4931;
+    color: #F4F6F0;
+    border-radius: 20px;
+    padding: 22px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 25px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .bottom-banner .gold-dot {
+    color: #F3C376;
+    font-weight: 800;
+  }
+
+  /* P2 Visual + Split Contrast Cards */
+  .mid-visual-box {
+    width: 100%;
+    height: 520px;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 2px solid rgba(27, 73, 49, 0.16);
+    box-shadow: 0 12px 28px rgba(27, 73, 49, 0.10);
+    background: #F5F6F1;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mid-visual-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .split-two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    flex: 1;
+  }
+  .panel {
+    background: #FFFFFF;
+    border-radius: 22px;
+    padding: 22px 24px;
+    border: 1.5px solid rgba(27, 73, 49, 0.14);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 8px 22px rgba(27, 73, 49, 0.05);
+  }
+  .panel.amber {
+    background: #FDFBF6;
+    border-color: rgba(200, 138, 53, 0.35);
+    border-top: 6px solid #C88A35;
+  }
+  .panel.emerald {
+    background: #F9FBF8;
+    border-color: rgba(27, 73, 49, 0.25);
+    border-top: 6px solid #1B4931;
+  }
+  .panel-title {
+    font-size: 29px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    line-height: 1.25;
+  }
+  .panel.amber .panel-title { color: #9A6114; }
+  .panel.emerald .panel-title { color: #1B4931; }
+  .bullet-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    justify-content: space-evenly;
+  }
+  .bullet-list li {
+    font-size: 24px;
+    line-height: 1.42;
+    color: #2B3B31;
+    padding-left: 22px;
+    position: relative;
+  }
+  .bullet-list li::before {
+    content: "●";
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-size: 20px;
+  }
+  .panel.amber .bullet-list li::before { color: #C88A35; }
+  .panel.emerald .bullet-list li::before { color: #1B4931; }
+  .bullet-list strong {
+    color: #153826;
+  }
+
+  /* P3 2x2 Matrix */
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 22px;
+    flex: 1;
+    margin: 8px 0 22px;
+  }
+  .matrix-card {
+    background: #FFFFFF;
+    border-radius: 22px;
+    padding: 30px 28px;
+    border: 1.5px solid rgba(27, 73, 49, 0.16);
+    box-shadow: 0 10px 24px rgba(27, 73, 49, 0.06);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .matrix-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid rgba(27, 73, 49, 0.12);
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+  }
+  .matrix-badge {
+    background: #1B4931;
+    color: #F4F6F0;
+    font-size: 24px;
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: 10px;
+  }
+  .matrix-badge.gold {
+    background: #C88A35;
+  }
+  .matrix-title {
+    font-size: 31px;
+    font-weight: 800;
+    color: #153826;
+  }
+  .food-items {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+    justify-content: center;
+  }
+  .food-row {
+    font-size: 25px;
+    line-height: 1.48;
+    color: #2E3D34;
+  }
+  .food-row b {
+    color: #1B4931;
+    font-weight: 800;
+  }
+
+  /* P4 Checklist Layout (Layout E) */
+  .checklist-group {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin: auto 0;
+  }
+  .check-item {
+    background: #FFFFFF;
+    border-radius: 22px;
+    padding: 26px 30px;
+    border: 1.5px solid rgba(27, 73, 49, 0.15);
+    border-left: 8px solid #1B4931;
+    box-shadow: 0 8px 20px rgba(27, 73, 49, 0.05);
+    display: flex;
+    align-items: flex-start;
+    gap: 22px;
+  }
+  .check-item.warn {
+    background: #FFFBF4;
+    border-color: rgba(185, 28, 28, 0.25);
+    border-left: 8px solid #B45309;
+  }
+  .check-num {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: #1B4931;
+    color: #F4F6F0;
+    font-size: 28px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .check-item.warn .check-num {
+    background: #B45309;
+  }
+  .check-body h3 {
+    font-size: 31px;
+    font-weight: 800;
+    color: #153826;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .check-item.warn .check-body h3 {
+    color: #92400E;
+  }
+  .check-body p {
+    font-size: 25px;
+    line-height: 1.52;
+    color: #3C4D43;
+  }
+
+  .card-footer {
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1.5px solid rgba(27, 73, 49, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 24px;
+    color: #53665B;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+  <!-- P1: 封面卡片（画报三段流） -->
+  <div id="card1" class="card">
+    <div class="content-fill">
+      <div>
+        <div class="top-meta">
+          <div class="pill">🍃 50岁+男性代谢食养志</div>
+          <div class="page-num">01 / 04</div>
+        </div>
+        <h1 class="hero-title">50岁后夜尿频多？<br><span class="accent">11类护腺天然食材</span>清单</h1>
+        <p class="section-sub" style="margin-bottom:0;">腺体膨大与高胰岛素双线拆解 · 日常三餐红黑榜一图看全</p>
+      </div>
+
+      <div class="hero-visual-box">
+        <img src="file:///Users/parkerpan/Desktop/wenjiang/articles/20261118-175717/配图3.png" alt="11类护腺天然食材实景图" />
+        <div class="hero-glass-bar">
+          <div class="hero-glass-text">稳住胰岛素 + 抗炎促舒张，餐桌减负指南</div>
+          <div class="hero-glass-tag">循证整理</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="metrics-row">
+          <div class="metric-card">
+            <div class="metric-num">超 50%</div>
+            <div class="metric-desc">50岁后男性常见前列腺增生困扰</div>
+          </div>
+          <div class="metric-card gold">
+            <div class="metric-num">核桃➔橙子</div>
+            <div class="metric-desc">腺体膨大顶压膀胱，夜尿频次上升</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-num">11吃·6少碰</div>
+            <div class="metric-desc">天然食材红黑榜，日常三餐可照做</div>
+          </div>
+        </div>
+
+        <div class="bottom-banner">
+          <span><span class="gold-dot">核心原则：</span>先戒深夜加餐稳血糖，再把护腺食材端上桌</span>
+          <span>右滑看清单 ➔</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- P2: 机理剖析 + 鉴别排查 -->
+  <div id="card2" class="card">
+    <div class="content-fill">
+      <div>
+        <div class="top-meta">
+          <div class="pill">01 · 先查原因再调理</div>
+          <div class="page-num">02 / 04</div>
+        </div>
+        <h2 class="section-title">夜尿多未必全怪前列腺，先分清两类推手</h2>
+        <p class="section-sub">腺体增生会压缩储尿空间，但高血糖、饮水时机与代谢失衡同样会让夜间尿量暴增。</p>
+      </div>
+
+      <div class="mid-visual-box">
+        <img src="file:///Users/parkerpan/Desktop/wenjiang/articles/20261118-175717/配图1.png" alt="核桃与橙子对比及膀胱压迫图" />
+      </div>
+
+      <div class="split-two">
+        <div class="panel amber">
+          <div class="panel-title">容易漏查的“多尿”诱因</div>
+          <ul class="bullet-list">
+            <li><strong>血糖偏高/糖尿病前期：</strong>高糖饮食靠排尿带走多余糖分与水分</li>
+            <li><strong>睡前集中喝水：</strong>建议把主要饮水和盐分放白天或晚餐</li>
+            <li><strong>酒精与晚间咖啡因：</strong>直接刺激夜间排尿、打乱深睡</li>
+            <li><strong>利尿药与睡眠呼吸暂停：</strong>打鼾缺氧也会诱发夜间尿多</li>
+          </ul>
+        </div>
+        <div class="panel emerald">
+          <div class="panel-title">前列腺增生4条生理线索</div>
+          <ul class="bullet-list">
+            <li><strong>胰岛素抵抗：</strong>腰围增粗与深夜加餐推高生长因子信号</li>
+            <li><strong>二氢睾酮局部活跃：</strong>虽总睾酮走低，局部转化活性仍强</li>
+            <li><strong>维D与镁缺口：</strong>局部易发炎钙化；甘氨酸镁吸收约80%</li>
+            <li><strong>激素相对失衡：</strong>睾酮降幅大于雌激素，受环境塑料干扰</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <span>🍃 翡翠纸质 · 循证食养笔记</span>
+        <span>营养素补充需先查血值遵医嘱</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- P3: 11类护腺天然食材 2x2 矩阵 -->
+  <div id="card3" class="card">
+    <div class="content-fill">
+      <div>
+        <div class="top-meta">
+          <div class="pill">02 · 11类友好食材全览</div>
+          <div class="page-num">03 / 04</div>
+        </div>
+        <h2 class="section-title">日常护腺怎么吃？4大类食材照着搭</h2>
+      </div>
+
+      <div class="matrix-grid">
+        <div class="matrix-card">
+          <div class="matrix-head">
+            <div class="matrix-title">稳糖抗炎打底</div>
+            <div class="matrix-badge">① ② ⑩</div>
+          </div>
+          <div class="food-items">
+            <div class="food-row"><b>1. 低碳水原则：</b>肉、蛋、蔬菜为主，减少精碳隐形糖</div>
+            <div class="food-row"><b>2. 野生三文鱼/沙丁鱼：</b>富含Omega-3，温和抗炎</div>
+            <div class="food-row"><b>10. 餐前少量苹果醋：</b>充分稀释助稳餐后糖（胃酸多慎用）</div>
+          </div>
+        </div>
+
+        <div class="matrix-card">
+          <div class="matrix-head">
+            <div class="matrix-title">促一氧化氮舒张</div>
+            <div class="matrix-badge gold">③ ④ ⑪</div>
+          </div>
+          <div class="food-items">
+            <div class="food-row"><b>3. 芝麻菜：</b>十字花科+高一氧化氮，辅助排尿更顺畅</div>
+            <div class="food-row"><b>4. 甜菜根：</b>与芝麻菜做沙拉，进一步支持血管舒张</div>
+            <div class="food-row"><b>11. 适量西瓜：</b>含电解质，仅限白天早些少量吃，睡前别碰</div>
+          </div>
+        </div>
+
+        <div class="matrix-card">
+          <div class="matrix-head">
+            <div class="matrix-title">植化素与经典护腺</div>
+            <div class="matrix-badge">⑤ ⑦ ⑧</div>
+          </div>
+          <div class="food-items">
+            <div class="food-row"><b>5. 南瓜籽/南瓜籽油：</b>温和调节5α-还原酶活性</div>
+            <div class="food-row"><b>7. 绿茶/低因绿茶：</b>白天饮用，茶多酚温和护腺</div>
+            <div class="food-row"><b>8. 番茄与纯番茄膏：</b>富含番茄红素，加热更易吸收</div>
+          </div>
+        </div>
+
+        <div class="matrix-card">
+          <div class="matrix-head">
+            <div class="matrix-title">关键微营养协同</div>
+            <div class="matrix-badge gold">⑥ ⑨</div>
+          </div>
+          <div class="food-items">
+            <div class="food-row"><b>6. 低糖高可可黑巧：</b>多酚促一氧化氮，自带镁助结合草酸</div>
+            <div class="food-row"><b>9. 鱼肝油/罐装鳕鱼肝：</b>兼具Omega-3、维D与维A</div>
+            <div class="food-row"><b>贴心提示：</b>天然食补优先，大剂量维D/镁切勿盲目自补</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-banner">
+        <span><span class="gold-dot">搭配思路：</span>鱼肉蔬菜稳血糖 + 芝麻菜甜菜根助舒张 + 南瓜籽番茄常驻</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- P4: 6类避坑 + 就医边界（版式E：打卡流） -->
+  <div id="card4" class="card">
+    <div class="content-fill">
+      <div>
+        <div class="top-meta">
+          <div class="pill pill-gold">03 · 饮食减法与医学底线</div>
+          <div class="page-num">04 / 04</div>
+        </div>
+        <h2 class="section-title">先撤掉6类加压食物，守住4条就医红线</h2>
+      </div>
+
+      <div class="checklist-group">
+        <div class="check-item">
+          <div class="check-num">1</div>
+          <div class="check-body">
+            <h3>晚饭后彻底收口，戒掉深夜加餐</h3>
+            <p>高频零食和夜宵会让胰岛素整夜居高不下，既加重前列腺负担，也直接诱发夜间多尿。</p>
+          </div>
+        </div>
+
+        <div class="check-item">
+          <div class="check-num">2</div>
+          <div class="check-body">
+            <h3>撤掉甜食、精制淀粉与含糖/代糖汽水</h3>
+            <p>白面包、面条、甜麦片、饼干与汽水快速拉高血糖；部分人对人工甜味剂也较敏感，易诱发刺激不适。</p>
+          </div>
+        </div>
+
+        <div class="check-item">
+          <div class="check-num">3</div>
+          <div class="check-body">
+            <h3>远离油炸种子油、晚间酒精，商业牛奶酌情观察</h3>
+            <p>精炼种子油与高温油炸加重炎症与胰岛素抵抗；酒精刺激夜尿充血；商业牛奶可先减量观察体感。</p>
+          </div>
+        </div>
+
+        <div class="check-item warn">
+          <div class="check-num">!</div>
+          <div class="check-body">
+            <h3>出现以下4种信号，务必第一时间去泌尿外科</h3>
+            <p>① 严重排尿困难、尿线变细中断或尿潴留；② 肉眼/镜下血尿；③ 排尿灼痛伴发热；④ 体检 PSA 指标异常升高。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <span>⚠️ 食养仅为日常健康支持，不可替代诊疗或自行停药</span>
+        <span>建议收藏自查</span>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

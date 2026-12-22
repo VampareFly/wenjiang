@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    body { background: #E8EBE4; display: flex; flex-direction: column; gap: 40px; align-items: center; padding: 40px; }
+    .card {
+      width: 1080px;
+      height: 1440px;
+      background: #F4F6F0;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 56px 64px;
+      color: #1C1917;
+      border: 1px solid rgba(27, 73, 49, 0.2);
+    }
+    .header { display: flex; justify-content: space-between; align-items: center; }
+    .tag {
+      background: #1B4931;
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 800;
+      padding: 8px 24px;
+      border-radius: 999px;
+      letter-spacing: 1px;
+    }
+    .subtag { font-size: 24px; color: #57534E; font-weight: 600; letter-spacing: 1px; }
+    .title { font-size: 48px; line-height: 1.28; font-weight: 800; color: #1C1917; margin: 18px 0 14px; letter-spacing: 0.5px; }
+    .title span { color: #1B4931; }
+    .title .gold { color: #C88A35; }
+
+    .hero-img-box {
+      width: 100%;
+      height: 520px;
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 16px 36px rgba(27, 73, 49, 0.15);
+      border: 2px solid rgba(27, 73, 49, 0.25);
+    }
+    .hero-img-box img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-glass {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px 28px;
+      background: rgba(244, 246, 240, 0.92);
+      backdrop-filter: blur(12px);
+      color: #1B4931;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.4;
+      border-top: 1.5px solid rgba(27, 73, 49, 0.3);
+    }
+
+    .metrics-row { display: flex; gap: 20px; margin-top: 16px; }
+    .metric-card {
+      flex: 1;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(27, 73, 49, 0.15);
+      border-radius: 20px;
+      padding: 20px 14px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(27, 73, 49, 0.05);
+    }
+    .metric-value { font-size: 34px; font-weight: 800; color: #1B4931; margin-bottom: 6px; }
+    .metric-label { font-size: 22px; color: #57534E; font-weight: 600; }
+
+    .action-bar {
+      background: #FFFFFF;
+      color: #1C1917;
+      border: 1.5px solid rgba(27, 73, 49, 0.25);
+      border-radius: 18px;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 14px rgba(27, 73, 49, 0.06);
+    }
+
+    .section-box {
+      background: #FFFFFF;
+      border: 1.5px solid rgba(27, 73, 49, 0.15);
+      border-radius: 20px;
+      padding: 28px 32px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(27, 73, 49, 0.05);
+    }
+    .box-title { font-size: 28px; font-weight: 800; color: #1B4931; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+    .box-content { font-size: 24px; line-height: 1.6; color: #292524; }
+
+    .img-box-mid {
+      width: 100%;
+      height: 440px;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      border: 1.5px solid rgba(27, 73, 49, 0.2);
+    }
+    .img-box-mid img { width: 100%; height: 100%; object-fit: cover; }
+  </style>
+</head>
+<body>
+
+  <!-- CARD 1 -->
+  <div class="card" id="card1">
+    <div class="header">
+      <span class="tag">消化健康科普</span>
+      <span class="subtag">食外 · 循证营养</span>
+    </div>
+
+    <div>
+      <h1 class="title">饭后总<span>胀气反酸？</span><br>根源可能不是胃酸过多！</h1>
+    </div>
+
+    <div class="hero-img-box">
+      <img src="file:///Users/parkerpan/Desktop/wenjiang/articles/20261123-102721/配图1.png" alt="上消化系统生化联动">
+      <div class="hero-glass">
+        胃酸是启动胆汁与胰酶分泌的发令枪，酸度不足连锁全乱
+      </div>
+    </div>
+
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-value">pH 1-3</div>
+        <div class="metric-label">强酸发令枪</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">4大连锁</div>
+        <div class="metric-label">下游器官失调</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">2步调理</div>
+        <div class="metric-label">温和促排空</div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <span>深层生化机理 · 避开盲目吃抑酸剂</span>
+      <span style="color:#C88A35;">滑动查看真相 ➔</span>
+    </div>
+  </div>
+
+  <!-- CARD 2 -->
+  <div class="card" id="card2">
+    <div class="header">
+      <span class="tag">误区纠偏</span>
+      <span class="subtag">02 / 胃酸真相</span>
+    </div>
+
+    <div>
+      <h2 class="title">一烧心反酸就吃抑酸药？<br><span class="gold">小心陷入恶性循环</span></h2>
+    </div>
+
+    <div class="section-box" style="border-left: 6px solid #DC2626;">
+      <div class="box-title" style="color: #DC2626;">❌ 传统直觉误区</div>
+      <div class="box-content">
+        以为反酸烧心就是『胃酸过多』，盲目大剂量吃抑酸药；结果胃内酸度越来越弱，餐后腹胀、打嗝嗳气反而越来越严重。
+      </div>
+    </div>
+
+    <div class="section-box" style="border-left: 6px solid #1B4931;">
+      <div class="box-title" style="color: #1B4931;">✔ 生理学解剖真相</div>
+      <div class="box-content">
+        食道下段的贲门括约肌是一个『酸敏感阀门』：只有当胃内酸度足够高（pH 1~3）时，阀门才能紧密闭合！如果胃酸不足、酸度太弱，阀门反而松弛关不紧，哪怕只有微量弱酸也会反流灼伤食道。
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <span>酸度不够阀门才松弛 · 盲目抑酸适得其反</span>
+      <span style="color:#1B4931;">下页看连锁反应 ➔</span>
+    </div>
+  </div>
+
+  <!-- CARD 3 -->
+  <div class="card" id="card3">
+    <div class="header">
+      <span class="tag">连锁机理</span>
+      <span class="subtag">03 / 多米诺骨牌</span>
+    </div>
+
+    <div>
+      <h2 class="title">胃酸不仅是消化液：<br><span>更是消化链条的发令枪</span></h2>
+    </div>
+
+    <div class="img-box-mid">
+      <img src="file:///Users/parkerpan/Desktop/wenjiang/articles/20261123-102721/配图2.png" alt="胃酸不足的多米诺连锁骨牌">
+    </div>
+
+    <div class="section-box">
+      <div class="box-content" style="font-size: 23px; line-height: 1.65;">
+        <strong style="color:#DC2626;">① 贲门松弛：</strong>酸度不足导致阀门闭合不严，出现反酸烧心。<br>
+        <strong style="color:#C88A35;">② 胆汁停滞：</strong>缺少强酸刺激，胆囊不排空，油脂无法乳化。<br>
+        <strong style="color:#1B4931;">③ 胰酶休眠：</strong>消化酶未被激活，蛋白质在胃肠内腐败发酵胀气。<br>
+        <strong style="color:#0284C7;">④ 肠道失润：</strong>缺乏胆汁的天然润滑与刺激，引发排便困难。
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <span>牵一发而动全身 · 核心在于恢复强酸环境</span>
+      <span style="color:#C88A35;">下页看调理法 ➔</span>
+    </div>
+  </div>
+
+  <!-- CARD 4 -->
+  <div class="card" id="card4">
+    <div class="header">
+      <span class="tag">日常调理</span>
+      <span class="subtag">04 / 温和改善方案</span>
+    </div>
+
+    <div>
+      <h2 class="title">告别餐后鼓包胀气：<br><span class="gold">3步温和调理促消化</span></h2>
+    </div>
+
+    <div class="section-box" style="border-left: 6px solid #1B4931;">
+      <div class="box-title" style="color: #1B4931;">🥗 餐前温水调酸（唤醒胃酸）</div>
+      <div class="box-content">
+        餐前 10-15 分钟，用半杯温水稀释 1-2 茶匙天然苹果醋饮用，降低胃内 pH 值，提前触发消化酶分泌与贲门闭合。
+      </div>
+    </div>
+
+    <div class="section-box" style="border-left: 6px solid #C88A35;">
+      <div class="box-title" style="color: #C88A35;">🥬 苦味蔬菜刺激胆汁</div>
+      <div class="box-content">
+        正餐搭配芝麻菜、苦菊等苦味绿叶菜，刺激舌根苦味受体，天然促动胆囊排空与胆汁流动，帮助乳化脂肪。
+      </div>
+    </div>
+
+    <div class="section-box" style="border-left: 6px solid #DC2626;">
+      <div class="box-title" style="color: #DC2626;">⚠️ 禁忌提醒</div>
+      <div class="box-content">
+        处于活动期胃溃疡、严重胃糜烂急性期者禁用酸性饮水，请遵医嘱。
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <span>循证健康管理 · 倾听身体反馈</span>
+      <span style="color:#1B4931;">评论区聊聊体会</span>
+    </div>
+  </div>
+
+ </body>
+ </html>

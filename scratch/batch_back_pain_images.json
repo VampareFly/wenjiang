@@ -1,0 +1,32 @@
+[
+  {
+    "image": "articles/20261117-154823/配图1.png",
+    "prompt": "Minimalist editorial biomechanics infographic diagram, showing the human lumbar spine and deep back musculature under prolonged sitting tension. Clear anatomical side view highlighting the L4-L5 vertebrae, the erector spinae, and quadratus lumborum muscles in a protective spasm loop. Dark graphite background, crisp fine white line art, energetic orange highlights indicating tension vectors and muscle spindle activity. All text labels and anatomical callouts must be exclusively in Simplified Chinese characters, absolutely NO English words or letters. Clearly label in Chinese: '腰椎受压点', '肌梭神经痉挛回路', '深层腰方肌'. Clean, scientific, high editorial publication quality, 16:9 aspect ratio.",
+    "aspectRatio": "16:9"
+  },
+  {
+    "image": "articles/20261117-154823/配图2.png",
+    "prompt": "Editorial health lifestyle photography showing the positional release technique for low back relief. A person lying prone comfortably on a firm yoga mat, with a supportive neutral-toned pillow placed beneath their abdomen and hips to alleviate lumbar lordosis pressure. Warm natural window light, tranquil atmosphere, Kinfolk editorial aesthetic. Minimalist instructional callouts in Simplified Chinese characters: '腹部垫枕卸压', '腰肌被动松弛'. Absolutely NO English text, 16:9 aspect ratio.",
+    "aspectRatio": "16:9"
+  },
+  {
+    "image": "articles/20261117-154823/配图3.png",
+    "prompt": "Clean and elegant biomechanics instructional diagram, top-down perspective, demonstrating unilateral positional release micro-adjustments for acute back tightness. Showing the comfortable half-frog leg abduction posture and gentle pelvic shift that slackens the ipsilateral erector spinae muscles. Crisp charcoal and off-white palette with energetic orange directional arrows. All annotations must be exclusively in Simplified Chinese characters, absolutely NO English words or letters. Clearly label in Chinese: '半蛙式微调', '骨盆微移卸压', '零痛感松弛体位'. Clean, modern educational publication quality, 16:9 aspect ratio.",
+    "aspectRatio": "16:9"
+  },
+  {
+    "image": "articles/20261117-154823/toutiao-cover-1.png",
+    "prompt": "Editorial realistic lifestyle photography. An office worker in business casual clothing standing up from a modern desk chair, with one hand gently touching their lower back in a subtle moment of stiffness and fatigue. Natural ambient workplace lighting, relatable daily life scene, clean visual without any English text, 16:9 aspect ratio.",
+    "aspectRatio": "16:9"
+  },
+  {
+    "image": "articles/20261117-154823/toutiao-cover-2.png",
+    "prompt": "Minimalist editorial medical diagram of human lumbar spine alignment, contrasting spinal compression under sitting versus spinal decompression during prone positional release. Dark graphite aesthetic, crisp white line illustration, warm orange accents. Annotations in Simplified Chinese characters: '腰椎减压', '肌纤维放松'. Absolutely NO English text, 16:9 aspect ratio.",
+    "aspectRatio": "16:9"
+  },
+  {
+    "image": "articles/20261117-154823/toutiao-cover-3.png",
+    "prompt": "Editorial lifestyle photography of a person comfortably resting prone on a soft woven rug at home, hugging a linen pillow with relaxed posture, basking in gentle afternoon sunlight through blinds. High tactile texture, tranquil mindful mood, clean visual without any English text, 16:9 aspect ratio.",
+    "aspectRatio": "16:9"
+  }
+]
