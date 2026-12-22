@@ -106,7 +106,21 @@ class TestToutiaoPublisher(unittest.TestCase):
         self.assertIn("已上传 (3张16:9写实封面)", text)
 
     def test_main_dry_run(self):
-        ret = post_to_toutiao.main([str(self.article_dir), "--dry-run"])
+        arguments = [str(self.article_dir), "--dry-run"]
+        self.assertEqual(post_to_toutiao.main(arguments), 1)
+        (self.article_dir / "今日头条文章.md").write_text(
+            "# 起床觉得累？看看睡眠，留意这三点\n\n先看看睡眠习惯。", encoding="utf-8"
+        )
+        self.assertEqual(post_to_toutiao.main(arguments), 1)
+        (self.article_dir / "置顶首评.txt").write_text(
+            "【建议归属微信合集】\n5 分钟居家护关节\n【微信公众号置顶首评】\n多久活动一次？\n"
+            "【今日头条置顶首评】\n你一般在哪儿锻炼？\n【小红书置顶首评】\n怎么安排时间？",
+            encoding="utf-8",
+        )
+        micro = self.article_dir / "微头条.txt"
+        text = micro.read_text().replace("。1.", "。\n1.").replace("评论区聊聊👇", "有回1，没有回2。")
+        micro.write_text(text, encoding="utf-8")
+        ret = post_to_toutiao.main(arguments)
         self.assertEqual(ret, 0)
 
     def test_upload_article_media_default_and_toggle(self):

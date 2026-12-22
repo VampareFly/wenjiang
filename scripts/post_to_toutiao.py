@@ -17,6 +17,11 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+if __package__:
+    from . import validate_workflow as validator
+else:
+    import validate_workflow as validator
+
 SCRIPTS_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPTS_DIR.parent
 PUBLISHER_JS = SCRIPTS_DIR / "toutiao_publisher.js"
@@ -745,6 +750,16 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     print(f"==> 正在准备今日头条自动化草稿推送: {article_dir.name}")
+
+    errors = []
+    if args.type in {"all", "article"}:
+        errors.extend(validator.validate_toutiao_article(article_dir))
+    if args.type in {"all", "weitoutiao"}:
+        errors.extend(validator.validate_toutiao_micro(article_dir))
+        errors.extend(validator.validate_toutiao_comment(article_dir))
+    if errors:
+        print("头条文案校验失败，返回 Step 9 修订并复检：", *errors, sep="\n", file=sys.stderr)
+        return 1
 
     article_data = None
     weitoutiao_data = None

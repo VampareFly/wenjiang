@@ -249,7 +249,7 @@ class ValidatorTests(unittest.TestCase):
             "cover.png",
             "配图1.png",
             "公众号草稿信息.txt",
-            "小红书卡片-01.png",
+            *(f"小红书卡片-{i:02d}.png" for i in range(1, 5)),
             "小红书文案.txt",
             "workflow-state.json",
             "source.srt",
@@ -603,8 +603,7 @@ class ValidatorTests(unittest.TestCase):
         self.write(
             "今日头条文章.md",
             "# 斯坦福最新研究：难怪你越节食越馋，原来大脑藏着食欲开关\n\n"
-            "很多人以为食欲靠意志力就能控制，其实大错特错。\n\n"
-            "## 标题候选\n1. 标题一（短标题）\n2. 标题二\n3. 标题三\n",
+            "很多人以为食欲靠意志力就能控制，其实大错特错。\n\n",
         )
         self.assertEqual([], validator.validate_toutiao_article(self.root))
 
@@ -624,6 +623,40 @@ class ValidatorTests(unittest.TestCase):
         errors = validator.validate_toutiao_article(self.root)
         self.assertTrue(any("违规" in e for e in errors))
 
+
+    def test_toutiao_paragraph_boundaries(self):
+        title = "# 快走还是跑步？看看时间，再选运动\n\n"
+        for body, valid in [
+            ("**" + "走" * 49 + "**。", True),
+            ("走" * 50 + "。", False),
+            ("先走。再跑！停下", False),
+            ("先走？！再跑。", True),
+            ("走" * 30 + "\n" + "跑" * 21, False),
+            ("走" * 30 + "\n\n" + "跑" * 21, True),
+            ("正文。\n\n【配图1：" + "图" * 60 + "】\n\n> 免责声明：" + "文" * 60, True),
+            ("正文。\n\n## 标题候选\n1. 其他", False),
+            ("正文。\n\n" + title, False),
+        ]:
+            with self.subTest(body=body):
+                self.write("今日头条文章.md", title + body)
+                self.assertEqual(not valid, bool(validator.validate_toutiao_article(self.root)))
+
+    def test_micro_ending_and_comment(self):
+        base = "以为走路没用？走路也能锻炼。\n1. 甲\n2. 乙\n3. " + "文" * 300 + "。\n你更喜欢哪种？"
+        for ending, valid in [
+            ("快走回 1，慢跑回 2。", True), ("快走选1，慢跑选2。", True),
+            ("快走还是慢跑？请选1或2。", True), ("每天运动1次，每次2分钟。", False),
+            ("回1次，回2次。", False), ("回1，回2。后续另有安排。", False),
+            ("欢迎留言。", False),
+        ]:
+            with self.subTest(ending=ending):
+                self.write("微头条.txt", base + ending + "\n#健康# #运动# #健身#")
+                self.assertEqual(not valid, bool(validator.validate_toutiao_micro(self.root)))
+        for question, valid in [("你更喜欢哪种？", False), ("早起回1，晚上回2。你呢？", False),
+                                ("你每天几点出门？", True)]:
+            self.write("置顶首评.txt", "【建议归属微信合集】\n合集\n【微信公众号置顶首评】\n微信\n"
+                       "【小红书置顶首评】\n笔记\n【今日头条置顶首评】\n" + question)
+            self.assertEqual(not valid, bool(validator.validate_toutiao_comment(self.root)))
 
     def test_toutiao_covers_validation(self):
         # 写入合规的 16:9 PNG 封面
@@ -651,26 +684,27 @@ class ValidatorTests(unittest.TestCase):
     def test_toutiao_micro_validation(self):
         self.write(
             "微头条.txt",
-            "很多男士30岁后总觉得精力下滑，其实可能是训练顺序搞反了。\n\n"
+            "很多男士30岁后总觉得精力下滑，其实可能是训练顺序搞反了。先看安排。\n\n"
             "记住这 3 点：\n" + "用于验证篇幅的示例文字。" * 16 +
-            "1. 同场训练先力量后有氧，避免皮质醇过度飙升；\n"
+            "\n1. 同场训练先力量后有氧，避免皮质醇过度飙升；\n"
             "2. 清晨户外自然光照 2~10 分钟唤醒节律；\n"
             "3. 白天尽量保持鼻呼吸减少夜间打鼾缺氧。\n\n"
-            "你平时运动先跑步还是先撸铁？欢迎评论区聊聊。\n\n"
-            "#男性健康# #健康科普#\n",
+            "你平时运动先跑步还是先撸铁？跑步回1，撸铁回2。\n\n"
+            "#男性健康# #健康科普# #运动#\n",
         )
         self.assertEqual([], validator.validate_toutiao_micro(self.root))
 
         for size in (299, 300, 500, 501):
             with self.subTest(size=size):
-                self.write("微头条.txt", "文" * (size - 4) + "\n\n #健康#")
+                base = "以为走路没用？也能运动。\n1. 甲\n2. 乙\n3. 丙\n快走回1，慢跑回2。\n#健康# #运动# #健身#"
+                self.write("微头条.txt", "文" * (size - len("".join(base.split()))) + base)
                 errors = validator.validate_toutiao_micro(self.root)
                 self.assertEqual(size not in (300, 500), bool(errors))
 
         # 残留附图标记、Markdown 列表符、标签空格
         self.write(
             "微头条.txt",
-            "很多男士30岁后总觉得精力下滑，其实可能是训练顺序搞反了。\n\n"
+            "很多男士30岁后总觉得精力下滑，其实可能是训练顺序搞反了。先看安排。\n\n"
             "* 先力量后有氧，避免皮质醇飙升，保护恢复节奏。\n"
             "* 清晨户外自然光照唤醒生物钟，减少夜间蓝光干扰。\n\n"
             "【附图：配图1.png、配图2.png】\n\n"

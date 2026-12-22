@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-23T07:28:17+00:00",
+  "updated_at": "2026-12-19T07:28:43+00:00",
   "entries": [
     {
       "url_original": "https://youtu.be/qB2PpDoUh30?si=RS8_k5gylkYajAjH",
@@ -1351,6 +1351,332 @@
       "media_id": "HbIbdPKCxVEYs2lDI5JYjcWcZJXwLIbJW5mmZ0E6i4GmwjYfZzlVuN8wH38DHHSZ",
       "title": "只有二十分钟，也值得出门走一趟吗？",
       "processed_at": "2026-11-23T07:28:17+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/ZP_buVujEWw",
+      "url_normalized": "https://youtu.be/ZP_buVujEWw",
+      "article_dir": "articles/20261123-154148",
+      "subtitle_file": "youtube_ZP_buVujEWw.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjYwCsqin9xPVqh6CkqsJYD-nB80epnFwxJ7S6ZFljy7y",
+      "title": "糙米和白米，差在哪一层？",
+      "processed_at": "2026-11-23T08:10:20+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/AIbhXK2UJ6w",
+      "url_normalized": "https://youtu.be/AIbhXK2UJ6w",
+      "article_dir": "articles/20261123-154629",
+      "subtitle_file": "youtube_AIbhXK2UJ6w.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjXF-PgmM6dTZvCUY5k315PfFH8mtYrmB7KuCTTPo4Lht",
+      "title": "夜尿多、尿线细？可能不是睾酮惹的祸，带你看懂前列腺增生与雌激素",
+      "processed_at": "2026-11-23T08:18:08+00:00",
+      "youtube_url": "https://youtu.be/AIbhXK2UJ6w",
+      "channel": "Dr. Eric Berg DC",
+      "status": "draft_saved"
+    },
+    {
+      "url_original": "https://youtu.be/K2iBcjJsEwg",
+      "url_normalized": "https://youtu.be/K2iBcjJsEwg",
+      "article_dir": "articles/20261123-154643",
+      "subtitle_file": "youtube_K2iBcjJsEwg.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjQ_3S3ldlrbJd1vvNSMl61WwIVS7VbloS5jL5yOOC6rR",
+      "title": "精力下降、充盈不足？核心机能其实是血管晴雨表，教你5步调理",
+      "processed_at": "2026-11-23T08:19:30+00:00",
+      "youtube_url": "https://youtu.be/K2iBcjJsEwg",
+      "channel": "Dr. Eric Berg DC",
+      "status": "draft_saved"
+    },
+    {
+      "url_original": "https://youtu.be/eEWa7cpiyD8",
+      "url_normalized": "https://youtu.be/eEWa7cpiyD8",
+      "article_dir": "articles/20261125-174857",
+      "subtitle_file": "youtube_eEWa7cpiyD8.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjV0GG6uuH0qMI-FwVYm4q8MyfMjFrB6Yu57HS6xAlNts",
+      "title": "没凑够一万步，零碎散步对血管和骨骼有用吗？",
+      "processed_at": "2026-11-25T10:45:19+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/hmflDZ30ipc",
+      "url_normalized": "https://youtu.be/hmflDZ30ipc",
+      "article_dir": "articles/20261126-164459",
+      "subtitle_file": "youtube_hmflDZ30ipc.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjeZ8MJ08EAobBRiKlJsyIe_uRTuevuTZGYKvVxNRVab6",
+      "title": "喝咖啡不止提神，它还会牵动胃酸、血管与药物矿物质代谢",
+      "processed_at": "2026-11-27T06:23:27+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/7SuvKNiUW4E",
+      "url_normalized": "https://youtu.be/7SuvKNiUW4E",
+      "article_dir": "articles/20261126-164544",
+      "subtitle_file": "youtube_7SuvKNiUW4E.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjcEHDh3cZTIH_bovmXUbN1id5aHMo5Yv3dDRSzDSBtbE",
+      "title": "骨关节炎挑补剂，乳香和姜黄素证据强过氨糖",
+      "processed_at": "2026-11-27T06:23:49+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/I9k3wLJafI0",
+      "url_normalized": "https://youtu.be/I9k3wLJafI0",
+      "article_dir": "articles/20261126-164529",
+      "subtitle_file": "youtube_I9k3wLJafI0.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjbTloFAM7BOQSOVXsTZ40iNjGqsdZJXlqq4Pxzt72O39",
+      "title": "眼前飘飞蚊多半不用急，出现闪光或黑影遮挡得快查",
+      "processed_at": "2026-11-27T06:23:49+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/Z9-X9yfv5R8",
+      "url_normalized": "https://youtu.be/Z9-X9yfv5R8",
+      "article_dir": "articles/20261126-164514",
+      "subtitle_file": "youtube_Z9-X9yfv5R8.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjZj4Pv5Eyx_uuSb5zg7SV3yLbd1m-oLabv97dQ0ZA4Pg",
+      "title": "肩胛骨缝痛还顺着胳膊发麻，先给颈部神经腾空间再轻轻滑动",
+      "processed_at": "2026-11-27T06:23:49+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/V4wumYo-yWs",
+      "url_normalized": "https://youtu.be/V4wumYo-yWs",
+      "article_dir": "articles/20261126-164559",
+      "subtitle_file": "youtube_V4wumYo-yWs.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjTTv4ckz_IllPFZKMtddoy9b8OD5Aw2qCCaWuscm0ODq",
+      "title": "蓝莓果昔里别加香蕉，换成半颗牛油果更护多酚",
+      "processed_at": "2026-11-27T06:23:50+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/m49d9FT9IgE",
+      "url_normalized": "https://youtu.be/m49d9FT9IgE",
+      "article_dir": "articles/20261201-174222",
+      "subtitle_file": "youtube_m49d9FT9IgE.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjb2pN6uokhr4Qt0dSe62ZgJK-KcRiAQYOxiUcJj9R24Z",
+      "title": "打呼噜到什么程度，才算睡眠呼吸暂停的信号？",
+      "processed_at": "2026-12-01T10:17:31+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/2kui0fFKMyE",
+      "url_normalized": "https://youtu.be/2kui0fFKMyE",
+      "article_dir": "articles/20261208-171910",
+      "subtitle_file": "youtube_2kui0fFKMyE.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjQMUlOHrKPh08NFsyPY7JyT6E94PWq-DUHq_Dma47rnt",
+      "title": "增肌一定要每周换动作、每组练到力竭吗？",
+      "processed_at": "2026-12-08T09:59:36+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/LhEFM7qerCI",
+      "url_normalized": "https://youtu.be/LhEFM7qerCI",
+      "article_dir": "articles/20261209-151556",
+      "subtitle_file": "youtube_LhEFM7qerCI.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjQHuYoEKlDdOdc5yMdbMKl55rdcBqX3srViRydjvdbfV",
+      "title": null,
+      "processed_at": "2026-12-09T08:19:43+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/BlWuZx_s--c",
+      "url_normalized": "https://youtu.be/BlWuZx_s--c",
+      "article_dir": "articles/20261216-145413",
+      "subtitle_file": "youtube_BlWuZx_s--c.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjUAKU3RSkh9cdXNJAO_JRYE2FA83EUAHrZxoYta_FgMv",
+      "title": "举手肩膀发紧别急着猛掰，仰卧测两个角度分清前后受限",
+      "processed_at": "2026-12-16T07:54:53+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/Ehzter47STk",
+      "url_normalized": "https://youtu.be/Ehzter47STk",
+      "article_dir": "articles/20261215-155607",
+      "subtitle_file": "youtube_Ehzter47STk.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjS8Zl_frnxPbl9n-28-CWrVt_WTeRrEnl08AG1kEO-BX",
+      "title": "男士突然尿急总憋不住？先坐下缓呼吸，再练两步盆底控尿",
+      "processed_at": "2026-12-16T09:30:04+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/O34umLP5Hw8",
+      "url_normalized": "https://youtu.be/O34umLP5Hw8",
+      "article_dir": "articles/20261215-155639",
+      "subtitle_file": "youtube_O34umLP5Hw8.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjd2qtjfDctlqKblle8VHCZxfqx8xRNw4R8J3ylRmnnSD",
+      "title": "肌酸每天吃5克够不够？大脑骨骼门槛与体检肌酐一次看清",
+      "processed_at": "2026-12-16T09:30:05+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/UCUSDXJLTEM",
+      "url_normalized": "https://youtu.be/UCUSDXJLTEM",
+      "article_dir": "articles/20261215-155623",
+      "subtitle_file": "youtube_UCUSDXJLTEM.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjfysGYw1gwDvrz1JToxLrK5yJgtJYqCClb9z4mJJ1OU5",
+      "title": "连练30天手臂没废反粗近2厘米？盲测拆解高频增肌边界",
+      "processed_at": "2026-12-16T09:30:05+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/dgF7w6KawYI",
+      "url_normalized": "https://youtu.be/dgF7w6KawYI",
+      "article_dir": "articles/20261211-133441",
+      "subtitle_file": "youtube_dgF7w6KawYI.vtt",
+      "link_file": "links.txt",
+      "media_id": "SKIPPED_NOT_IN_WECHAT_DRAFT",
+      "title": "腰只痛左边或右边一侧？别光揉痛点，按四部位拉长再强化",
+      "processed_at": "2026-12-16T10:14:42+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/GrJxl6F0D2E",
+      "url_normalized": "https://youtu.be/GrJxl6F0D2E",
+      "article_dir": "articles/20261211-133455",
+      "subtitle_file": "youtube_GrJxl6F0D2E.vtt",
+      "link_file": "links.txt",
+      "media_id": "SKIPPED_NOT_IN_WECHAT_DRAFT",
+      "title": "40岁后女性练力量总没变化？放下2磅小哑铃，留半年打底换较重少次",
+      "processed_at": "2026-12-16T10:14:43+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/ldCPTP1hVtY",
+      "url_normalized": "https://youtu.be/ldCPTP1hVtY",
+      "article_dir": "articles/20261211-133512",
+      "subtitle_file": "youtube_ldCPTP1hVtY.vtt",
+      "link_file": "links.txt",
+      "media_id": "SKIPPED_NOT_IN_WECHAT_DRAFT",
+      "title": "前列腺术后漏尿别硬憋！拔管后卧位起步，两步找准盆底肌",
+      "processed_at": "2026-12-16T10:14:43+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/6TRlCF10e-M",
+      "url_normalized": "https://youtu.be/6TRlCF10e-M",
+      "article_dir": "articles/20261201-174131",
+      "subtitle_file": "youtube_6TRlCF10e-M.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjRvKBlviOoakwm8cjUBIdgSFgUJZU2T4GB-WWIef3zJd",
+      "title": "眼干滴眼药水只管几分钟？多半不是缺水，是眼睑油膜破了",
+      "processed_at": "2026-12-17T03:13:06+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/C0PWUoDCaeg",
+      "url_normalized": "https://youtu.be/C0PWUoDCaeg",
+      "article_dir": "articles/20261208-171943",
+      "subtitle_file": "youtube_C0PWUoDCaeg.vtt",
+      "link_file": "links.txt",
+      "media_id": "SKIPPED_NOT_IN_WECHAT_DRAFT",
+      "title": "减内脏脂肪别硬饿！吃对4类食物、微喘有氧和早睡更稳",
+      "processed_at": "2026-12-17T03:13:06+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/nm-fxV-bwWg",
+      "url_normalized": "https://youtu.be/nm-fxV-bwWg",
+      "article_dir": "articles/20261208-171925",
+      "subtitle_file": "youtube_nm-fxV-bwWg.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjXvJJmd3KaCbNujEHNuqiA6_NzTtj1H_gnjrDm0MLy2g",
+      "title": "久坐起身腰发紧？别硬捶后腰，6分钟从三个方向把髋松开",
+      "processed_at": "2026-12-17T03:13:06+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/_cbu-W3YuP4",
+      "url_normalized": "https://youtu.be/_cbu-W3YuP4",
+      "article_dir": "articles/20261201-112708",
+      "subtitle_file": "youtube__cbu-W3YuP4.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjc6CngbVSXtlTse3qWFJ7E2EHdagTfSX3j4TaufmHEyJ",
+      "title": "膝盖痛先别全怪关节炎！前侧、两侧与膝窝对应不同诱因",
+      "processed_at": "2026-12-17T04:03:55+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/elKNYiu24Jw",
+      "url_normalized": "https://youtu.be/elKNYiu24Jw",
+      "article_dir": "articles/20261201-174147",
+      "subtitle_file": "youtube_elKNYiu24Jw.vtt",
+      "link_file": "links.txt",
+      "media_id": "SKIPPED_NOT_IN_WECHAT_DRAFT",
+      "title": "50岁后半夜老抽筋？别只猛喝水，先查白天拉伸与睡姿",
+      "processed_at": "2026-12-17T04:03:55+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/te9-8S5aPCw",
+      "url_normalized": "https://youtu.be/te9-8S5aPCw",
+      "article_dir": "articles/20261201-174204",
+      "subtitle_file": "youtube_te9-8S5aPCw.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjZXFPWdhN4LmVAN-ch1FWqHuZV5jH8VhSXM0JbCEqpbh",
+      "title": "腿后侧发麻别乱拉！趴下试2步，分清梨状肌紧还是腰突",
+      "processed_at": "2026-12-17T04:03:55+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/Bft9Brda3TY",
+      "url_normalized": "https://youtu.be/Bft9Brda3TY",
+      "article_dir": "articles/20261209-151610",
+      "subtitle_file": "youtube_Bft9Brda3TY.vtt",
+      "link_file": "links.txt",
+      "media_id": "SKIPPED_NOT_IN_WECHAT_DRAFT",
+      "title": "下背连着髋部总返紧？光靠拉伸不够，先松解再强化更稳",
+      "processed_at": "2026-12-17T05:30:38+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/bbAviZAbOCI",
+      "url_normalized": "https://youtu.be/bbAviZAbOCI",
+      "article_dir": "articles/20261201-112724",
+      "subtitle_file": "youtube_bbAviZAbOCI.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjZpjQfnANko0nkwxqHiPn3fC6cFxkkckhrumnp8Ew-jP",
+      "title": "肾结石未必长出就痛，卡住3~4毫米输尿管才引发肾绞痛",
+      "processed_at": "2026-12-17T05:30:38+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/crPb62o-z_E",
+      "url_normalized": "https://youtu.be/crPb62o-z_E",
+      "article_dir": "articles/20261209-151626",
+      "subtitle_file": "youtube_crPb62o-z_E.vtt",
+      "link_file": "links.txt",
+      "media_id": "SKIPPED_NOT_IN_WECHAT_DRAFT",
+      "title": "减脂期拼命加有氧，体重只掉预期一小半？先避开这5个坑",
+      "processed_at": "2026-12-17T05:30:39+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/qBaC3TcKdv4",
+      "url_normalized": "https://youtu.be/qBaC3TcKdv4",
+      "article_dir": "articles/20261206-084206",
+      "subtitle_file": "youtube_qBaC3TcKdv4.vtt",
+      "link_file": "links.txt",
+      "media_id": "SKIPPED_NOT_IN_WECHAT_DRAFT",
+      "title": "40岁后继续练力量，保肌不伤关节要做好这8处升级",
+      "processed_at": "2026-12-17T05:30:39+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/2N9vCIJov5k",
+      "url_normalized": "https://youtu.be/2N9vCIJov5k",
+      "article_dir": "articles/20261219-135253",
+      "subtitle_file": "youtube_2N9vCIJov5k.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjbhYePsL9WQGy9iVsdGwayk6W2PdZj7M2h3uHVDmuHos",
+      "title": "多数人总跳过的深绿叶菜，护脑、护骨还藏着营养基质学问",
+      "processed_at": "2026-12-19T07:28:43+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/TxShq1J-vuc",
+      "url_normalized": "https://youtu.be/TxShq1J-vuc",
+      "article_dir": "articles/20261219-135309",
+      "subtitle_file": "youtube_TxShq1J-vuc.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjcNQ2QNF5i8RTJFBnZaFi8zh1--YjHrLjO-3t1IxhElX",
+      "title": "年纪轻轻白头发越冒越多？先排查毛囊氧化与4类常见缺口",
+      "processed_at": "2026-12-19T07:28:43+00:00"
+    },
+    {
+      "url_original": "https://youtu.be/yg0Y3eNSANg",
+      "url_normalized": "https://youtu.be/yg0Y3eNSANg",
+      "article_dir": "articles/20261219-135237",
+      "subtitle_file": "youtube_yg0Y3eNSANg.vtt",
+      "link_file": "links.txt",
+      "media_id": "HbIbdPKCxVEYs2lDI5JYjSYFK32DuGMggyirIJra9w0WaH79lSFsoqBbulzw3kG_",
+      "title": "不用戒掉米面！6个餐桌习惯稳住餐后血糖波动",
+      "processed_at": "2026-12-19T07:28:43+00:00"
     }
   ]
 }

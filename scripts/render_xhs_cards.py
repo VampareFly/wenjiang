@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Parameterized Xiaohongshu card rendering engine (1080x1440, 4 themes, 5 layouts).
+"""Parameterized Xiaohongshu card rendering engine (1080x1440, dynamic page count).
 
 Generates compliant 1080x1440 PNG cards via Playwright Chrome tall-viewport clip capture
 and writes real DOM-measured metrics to xiaohongshu-card-check.json.
@@ -8,6 +8,7 @@ and writes real DOM-measured metrics to xiaohongshu-card-check.json.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -21,6 +22,8 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPTS_DIR.parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
+
+import xhs_plan
 
 from ocr_check import find_redirect_terms
 
@@ -162,67 +165,31 @@ SUPPORTED_LAYOUTS = (
     "timeline",
     "matrix",
     "checklist",
+    "action",
+    "recap",
     "data-dashboard",
     "photo-params",
 )
 
 EXAMPLE_SPEC: dict[str, Any] = {
-    "theme": "warm-academic",
-    "brand": "食外 · 循证健康笔记",
+    "theme": "shiwai-teal",
+    "brand": "食外",
     "pages": [
-        {
-            "layout": "cover",
-            "kicker": "力量与关节保护",
-            "title": "40岁以后练力量，最容易伤肩的3个细节",
-            "subtitle": "不是重量太轻，而是动作轨迹和恢复节奏没跟上",
-            "images": [
-                {"src": "配图1.png", "caption": "关节承压对比"}
-            ],
-            "badges": ["循证要点", "动作避坑", "可执行清单"],
-        },
-        {
-            "layout": "contrast",
-            "kicker": "误区拆解",
-            "title": "以为在增肌，其实在磨关节",
-            "pairs": [
-                {
-                    "myth_label": "常见做法",
-                    "myth": "每次训练都直接上最大重量，追求力竭酸痛感",
-                    "truth_label": "更稳妥思路",
-                    "truth": "先做肩袖热身，保留 1~2 次余力更能稳定进步",
-                },
-                {
-                    "myth_label": "常见做法",
-                    "myth": "忽视背部拉类训练，只盯着卧推和二头肌",
-                    "truth_label": "更稳妥思路",
-                    "truth": "推拉比例保持平衡，减少圆肩导致的肩峰撞击",
-                },
-            ],
-            "callout": "疼痛不是进步勋章，关节发出刺痛信号应立即减重或换动作。",
-        },
-        {
-            "layout": "checklist",
-            "kicker": "本周自查清单",
-            "title": "下次进健身房前，先核对这 3 件事",
-            "items": [
-                {
-                    "step": "01",
-                    "heading": "把前 5 分钟留给关节激活",
-                    "detail": "弹力带外旋与肩胛下沉到位，再碰杠铃和哑铃。",
-                },
-                {
-                    "step": "02",
-                    "heading": "把推类动作改为微收肘轨迹",
-                    "detail": "上臂与躯干呈约 45 度夹角，减轻肩前侧挤压。",
-                },
-                {
-                    "step": "03",
-                    "heading": "每周留出完整恢复日",
-                    "detail": "肌腱恢复慢于肌肉，给结缔组织足够修复时间。",
-                },
-            ],
-            "closing_prompt": "你平时练胸或练肩时，哪个动作最容易觉得关节发紧？评论区聊聊。",
-        },
+        {"layout": "cover-sticker", "surface": "light", "image": "配图1.png",
+         "title": "工位护颈", "subtitle": "坐着练，先看顺序"},
+        {"layout": "action", "title": "练习前", "image": "配图1.png",
+         "detail": "这里说明适用范围和注意事项。"},
+        {"layout": "action", "title": "活动肩颈", "image": "配图2.png",
+         "detail": "按字幕写热身方法和次数。"},
+        {"layout": "action", "title": "侧颈拉伸", "image": "配图3.png",
+         "detail": "按字幕写方向、换边和时间。"},
+        {"layout": "action", "title": "收下巴", "image": "配图4.png",
+         "detail": "按字幕写动作和易错点。"},
+        {"layout": "recap", "title": "顺序速查", "items": [
+            {"heading": "活动肩颈", "detail": "热身次数"},
+            {"heading": "侧颈拉伸", "detail": "每侧时间"},
+            {"heading": "收下巴", "detail": "动作要领"}],
+         "note": "在这里保留原示范的注意事项。"},
     ],
 }
 
@@ -294,7 +261,7 @@ def validate_spec(
     if not isinstance(spec, dict):
         return ["spec 顶层必须是 JSON 对象"]
 
-    theme = spec.get("theme", "forest-ink")
+    theme = spec.get("theme", "shiwai-teal")
     if theme not in THEMES:
         errors.append(f"不支持的主题色系：{theme}（可选：{', '.join(THEMES)}）")
 
@@ -323,6 +290,16 @@ def validate_spec(
 
         # P1 mandatory image rule
         raw_images = _extract_page_images(page)
+        if layout == "action" and (len(raw_images) != 1 or not str(page.get("detail", "")).strip()):
+            errors.append(f"第 {idx} 页 action 需要一张示范图和 detail")
+        if layout == "recap":
+            rows = page.get("items")
+            if not isinstance(rows, list) or not 2 <= len(rows) <= xhs_plan.MAX_PAGES - 2 or any(
+                not isinstance(row, dict) or not row.get("heading") or not row.get("detail") for row in rows
+            ):
+                errors.append(f"第 {idx} 页 recap 需要 2–7 行 heading 和 detail")
+        if layout == "checklist" and len(page.get("items", [])) > 4:
+            errors.append(f"第 {idx} 页清单超过 4 项，请用 recap 或拆页")
         if idx == 1 and not raw_images:
             errors.append("第 1 页（首图）必须包含至少 1 张真实配图（image 或 images），严禁纯文字封面")
         for img_entry in raw_images:
@@ -603,7 +580,7 @@ def build_html(
     allow_missing_images: bool = False,
 ) -> str:
     """Compile a card deck JSON spec into a self-contained 1080x1440 HTML document."""
-    theme_id = spec.get("theme", "forest-ink")
+    theme_id = spec.get("theme", "shiwai-teal")
     t = THEMES[theme_id]
     brand = _esc(spec.get("brand", "食外 · 循证健康笔记"))
     pages = spec.get("pages", [])
@@ -794,6 +771,18 @@ def build_html(
 
         if layout == "cover":
             body_html = _render_cover_body(page, dirs, allow_missing_images)
+        elif layout == "action":
+            src = _extract_page_images(page)[0]["src"]
+            uri = _resolve_image_uri(src, dirs, allow_missing=allow_missing_images)
+            body_html = (
+                f'<div class="demo"><img src="{_esc(uri)}" alt="动作示范"></div>'
+                f'<p class="demo-copy">{_esc(page["detail"])}</p>'
+            )
+        elif layout == "recap":
+            body_html = "".join(
+                f'<div class="quick-row"><strong>{_esc(row["heading"])}</strong>'
+                f'<span>{_esc(row["detail"])}</span></div>' for row in page["items"]
+            )
         elif layout == "contrast":
             body_html = _render_contrast_body(page, dirs, allow_missing_images)
         elif layout == "timeline":
@@ -807,6 +796,8 @@ def build_html(
         else:
             body_html = _render_checklist_body(page)
 
+        if layout in ("action", "recap") and page.get("note"):
+            body_html += f'<p class="quick-note">{_esc(page["note"])}</p>'
         kicker_html = f'<div class="kicker">{kicker}</div>' if kicker else ""
         title_cls = "page-title cover-title" if layout == "cover" else "page-title"
         rendered_pages.append(
@@ -1395,6 +1386,18 @@ def build_html(
       font-weight: 800;
     }}
 
+    .demo {{ flex: 1; min-height: 0; }}
+    .demo img {{ width: 100%; height: 100%; object-fit: contain; }}
+    .demo-copy, .quick-row, .quick-note {{
+      font-size: 36px; line-height: 1.5; color: {t["text"]}; margin: 0;
+    }}
+    .quick-row {{
+      flex: 1; display: flex; align-items: center; justify-content: space-between;
+      gap: 24px; border-bottom: 2px solid {t["border"]};
+    }}
+    .quick-row strong {{ flex: 0 0 40%; }}
+    .quick-row span {{ color: {t["accent"]}; }}
+    .quick-note {{ padding: 26px; border-radius: 22px; background: {t["accent_soft"]}; }}
     .card-footer {{
       margin-top: 28px;
       padding-top: 18px;
@@ -1788,6 +1791,9 @@ const fs = require('fs');
           min_font_px: Math.round(minFont),
           footer_gap_px: footerGap,
           background_layer: backgroundLayer,
+          text: (content || card).innerText,
+          has_image: Array.from(card.querySelectorAll('img')).some(img =>
+            img.naturalWidth && img.clientWidth && img.clientHeight),
         };
       }, i);
 
@@ -1804,6 +1810,8 @@ const fs = require('fs');
         min_font_px: metrics.min_font_px,
         footer_gap_px: metrics.footer_gap_px,
         background_layer: metrics.background_layer,
+        text: metrics.text,
+        has_image: metrics.has_image,
       });
     }
 
@@ -1813,6 +1821,20 @@ const fs = require('fs');
   }
 })();
 """
+
+
+def load_plan(out_dir, spec):
+    path = out_dir / "xiaohongshu-strategy.json"
+    if not path.exists() and not (out_dir / "workflow-state.json").exists():
+        return None  # Standalone layout previews are not production reports.
+    strategy = json.loads(path.read_text(encoding="utf-8"))
+    plan = strategy.get("card_plan") if isinstance(strategy, dict) else None
+    errors = xhs_plan.validate_plan(plan)
+    if errors:
+        raise ValueError("\n".join(errors))
+    if len(spec["pages"]) != len(plan["pages"]):
+        raise ValueError("渲染页数与方案 C 计划不符")
+    return plan
 
 
 def render_deck(
@@ -1834,6 +1856,7 @@ def render_deck(
     if errors:
         raise ValueError("\n".join(errors))
 
+    plan = load_plan(out_dir, spec)
     html_doc = build_html(spec, search_dirs=search_dirs)
     env = os.environ.copy()
     existing_np = env.get("NODE_PATH", "")
@@ -1861,11 +1884,15 @@ def render_deck(
 
         pages_metrics = json.loads(proc.stdout.strip().splitlines()[-1])
 
+    for page in pages_metrics:
+        page["sha256"] = hashlib.sha256((out_dir / page["file"]).read_bytes()).hexdigest()
     review_flag = bool(reviewed)
     check_payload = {
         "schema_version": 1,
-        "theme": spec.get("theme", "forest-ink"),
+        "theme": spec.get("theme", "shiwai-teal"),
         "pages": pages_metrics,
+        "plan_sha256": xhs_plan.digest(plan) if plan else None,
+        "content_reviewed": False,
         "cover_review": {
             "reviewed": review_flag,
             "thumbnail_clear": review_flag,
@@ -1908,6 +1935,11 @@ def main(argv: list[str] | None = None) -> int:
         if errors:
             for err in errors:
                 print(f"ERROR: {err}", file=sys.stderr)
+            return 1
+        try:
+            load_plan(out_dir, spec)
+        except (ValueError, OSError) as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
             return 1
         build_html(spec, search_dirs=[out_dir, args.spec.parent.resolve()], allow_missing_images=True)
         print("OK")

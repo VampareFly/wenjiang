@@ -345,6 +345,16 @@ def main() -> int:
         )
         return 0
 
+    if (article_dir / "workflow-state.json").exists():
+        if __package__:
+            from .workflow_state import validate_approval
+        else:
+            from workflow_state import validate_approval
+        issues = validate_approval(article_dir)
+        if issues:
+            print("；".join(issues), file=sys.stderr)
+            return 1
+
     if not args.force:
         local_mid = read_existing_local_media_id(article_dir)
         if local_mid:

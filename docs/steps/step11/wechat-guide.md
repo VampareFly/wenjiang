@@ -19,7 +19,7 @@ python3 scripts/workflow_state.py start articles/<YYYYMMDD-HHMMSS> step_11
 
 ## 微信公众号贴图（`newspic`）草稿同步
 
-完成长文草稿上传后，立即执行贴图同步脚本，复用本篇 3:4 卡片（`小红书卡片-01~N.png`）与精炼纯文本，以 `article_type: "newspic"` 自动创建公众号贴图草稿（只存草稿、不直接发布；自带云端同标题幂等去重，发布时可选择“发表/不群发通知”获取公域流量且不占群发配额）：
+完成长文草稿上传后，立即执行贴图同步脚本，按方案 C 的实际页数和顺序复用本篇全部 3:4 卡片（`小红书卡片-01~N.png`）与精炼纯文本，以 `article_type: "newspic"` 自动创建公众号贴图草稿（只存草稿、不直接发布；自带云端同标题幂等去重，发布时可选择“发表/不群发通知”获取公域流量且不占群发配额）：
 
 ```bash
 python3 scripts/post_to_wechat_newspic.py articles/<YYYYMMDD-HHMMSS>

@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=540, initial-scale=1.0" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F4F3EE;
+    --card: #FFFFFF;
+    --ink: #1C1917;
+    --muted: #57534E;
+    --accent: #A9231B;
+    --accent-soft: #FAF1EF;
+    --orange: #D95D1E;
+    --green: #16794F;
+    --green-soft: #F1F6F1;
+    --border: rgba(28, 25, 23, 0.09);
+  }
+  html, body {
+    width: 540px;
+    height: 960px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Subtle editorial paper grid */
+  .stage {
+    position: relative;
+    width: 540px;
+    height: 960px;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(to right, rgba(28, 25, 23, 0.025) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(28, 25, 23, 0.025) 1px, transparent 1px);
+    background-size: 36px 36px;
+    display: flex;
+    flex-direction: column;
+    padding: 58px 30px 0 30px;
+  }
+
+  /* Top header bar (mobile safe zone) */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+    z-index: 10;
+  }
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0.5px;
+  }
+  .brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .step-tag {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid rgba(169, 35, 27, 0.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+
+  /* Main content viewport (stays cleanly above subtitle & bottom caption zone) */
+  .scene-body {
+    position: relative;
+    width: 480px;
+    height: 670px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  /* Scene 1: Hero Hook */
+  .hero-wrap {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 14px;
+  }
+  .hero-art-box {
+    position: relative;
+    width: 100%;
+    height: 410px;
+    background: #F4F3EE;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero-art-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: 82% bottom;
+    padding-top: 14px;
+    padding-left: 28px;
+    transform-origin: 65% 48%;
+    will-change: transform;
+  }
+  .sticker {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    background: var(--accent);
+    color: #fff;
+    padding: 8px 15px;
+    border-radius: 13px;
+    box-shadow: 0 10px 24px rgba(169, 35, 27, 0.25);
+    transform-origin: center;
+  }
+  .sticker-sub {
+    font-size: 11.5px;
+    opacity: 0.92;
+    letter-spacing: 0.5px;
+  }
+  .sticker-main {
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1.15;
+    margin-top: 2px;
+  }
+  .hero-text {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 4px 2px;
+  }
+  .hero-h1 {
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1.22;
+    letter-spacing: -0.5px;
+    color: var(--ink);
+  }
+  .hero-highlight {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    padding: 4px 14px 6px 14px;
+    border-radius: 10px;
+    margin-top: 6px;
+  }
+  .hero-sub {
+    font-size: 16px;
+    color: var(--muted);
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  /* Scene 2: Dual Angle Gauge Self-Test */
+  .scene-title {
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1.25;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  .gauge-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .gauge-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 18px 14px 16px 14px;
+    border: 2px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    transition: none;
+  }
+  .gauge-card.active-orange {
+    border-color: var(--orange);
+    box-shadow: 0 12px 26px rgba(217, 93, 30, 0.14);
+  }
+  .gauge-card.active-green {
+    border-color: var(--green);
+    box-shadow: 0 12px 26px rgba(22, 121, 79, 0.14);
+  }
+  .gauge-label {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .gauge-svg {
+    width: 170px;
+    height: 112px;
+    display: block;
+  }
+  .gauge-val {
+    font-size: 40px;
+    font-weight: 900;
+    line-height: 1.05;
+    margin-top: -12px;
+  }
+  .gauge-desc {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.45;
+    margin-top: 8px;
+  }
+  .detail-box {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .detail-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #F9F8F5;
+    border-left: 4px solid transparent;
+  }
+  .detail-badge {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .detail-text {
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .detail-text span {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  /* Scene 3: Animated Gap Bars Decision */
+  .bars-panel {
+    background: var(--card);
+    border-radius: 22px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-bottom: 14px;
+  }
+  .bar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .bar-name {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .bar-gap {
+    font-size: 16px;
+    font-weight: 900;
+  }
+  .bar-track {
+    width: 100%;
+    height: 16px;
+    border-radius: 999px;
+    background: #EFECE5;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+  .rule-callout {
+    background: var(--green-soft);
+    border: 1.5px solid rgba(22, 121, 79, 0.28);
+    border-radius: 18px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rule-title {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--green);
+  }
+  .rule-body {
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* Scene 4: Doorframe Wrong vs Right Comparison + Breathing Wave */
+  .compare-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+  }
+  .compare-card {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    background: var(--card);
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    height: 215px;
+  }
+  .compare-card.wrong {
+    background: var(--accent-soft);
+    border-color: rgba(169, 35, 27, 0.25);
+  }
+  .compare-card.right {
+    background: var(--green-soft);
+    border-color: rgba(22, 121, 79, 0.28);
+  }
+  .compare-img-box {
+    width: 215px;
+    height: 100%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    overflow: hidden;
+  }
+  .compare-img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .compare-info {
+    flex: 1;
+    padding: 16px 16px 16px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+  }
+  .cmp-pill {
+    align-self: flex-start;
+    padding: 4px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .cmp-title {
+    font-size: 19px;
+    font-weight: 900;
+    line-height: 1.25;
+  }
+  .cmp-desc {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .breath-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .breath-orb-wrap {
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .breath-orb {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(22,121,79,0.28) 0%, rgba(22,121,79,0.08) 70%);
+    border: 2.5px solid var(--green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--green);
+  }
+  .breath-meta {
+    flex: 1;
+  }
+  .breath-meta b {
+    font-size: 15px;
+    color: var(--ink);
+    display: block;
+  }
+  .breath-meta span {
+    font-size: 13px;
+    color: var(--muted);
+    display: block;
+    margin-top: 3px;
+  }
+
+  /* Scene 5: Elastic Band + Safety Redline + Outro */
+  .outro-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+  }
+  .band-box {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    background: #F4F3EE;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .band-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .param-pill {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: #fff;
+    border: 2px solid var(--orange);
+    border-radius: 14px;
+    padding: 8px 14px;
+    text-align: center;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.06);
+  }
+  .param-pill b {
+    display: block;
+    font-size: 18px;
+    color: var(--orange);
+    font-weight: 900;
+  }
+  .param-pill span {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .safety-card {
+    background: var(--accent-soft);
+    border: 1.5px solid rgba(169, 35, 27, 0.25);
+    border-radius: 16px;
+    padding: 13px 16px;
+  }
+  .safety-card b {
+    display: block;
+    font-size: 14.5px;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .safety-card p {
+    font-size: 13.5px;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .cta-card {
+    background: #1C1917;
+    color: #F8F7F4;
+    border-radius: 18px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cta-q {
+    font-size: 18px;
+    font-weight: 900;
+    color: #FDE68A;
+    line-height: 1.35;
+  }
+  .cta-brand {
+    font-size: 13px;
+    color: rgba(248, 247, 244, 0.78);
+  }
+
+  /* Floating Subtitle Bar (safely above platform bottom captions) */
+  .subtitle-zone {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 122px;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 30;
+  }
+  .subtitle-pill {
+    background: rgba(24, 22, 20, 0.90);
+    color: #FAF8F5;
+    padding: 11px 20px;
+    border-radius: 14px;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.38;
+    text-align: center;
+    max-width: 486px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+    letter-spacing: 0.3px;
+  }
+  .subtitle-pill .hl {
+    color: #FDE047;
+  }
+
+  /* Bottom Minimal Progress Bar */
+  .progress-wrap {
+    position: absolute;
+    left: 30px;
+    right: 30px;
+    bottom: 92px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(28, 25, 23, 0.10);
+    overflow: hidden;
+    z-index: 25;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 999px;
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="topbar">
+    <div class="brand-pill"><span class="brand-dot"></span><span id="brand-name">食外 · 循证动作自查</span></div>
+    <div class="step-tag" id="step-tag">01 / 05</div>
+  </div>
+  <div class="scene-body" id="scene-body"></div>
+  <div class="subtitle-zone">
+    <div class="subtitle-pill" id="subtitle-pill"></div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+</div>
+
+<script>
+  function clamp(v, min = 0, max = 1) { return Math.max(min, Math.min(max, v)); }
+  function easeOutCubic(t) { t = clamp(t); return 1 - Math.pow(1 - t, 3); }
+  function easeOutBack(t) {
+    t = clamp(t);
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+  function polarToCartesian(cx, cy, r, angleDeg) {
+    const rad = (angleDeg - 180) * Math.PI / 180.0;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  }
+  function describeArc(cx, cy, r, startDeg, endDeg) {
+    if (endDeg <= startDeg + 0.2) return "";
+    const s = polarToCartesian(cx, cy, r, startDeg);
+    const e = polarToCartesian(cx, cy, r, endDeg);
+    const largeArc = (endDeg - startDeg) <= 180 ? "0" : "1";
+    return `M ${s.x.toFixed(1)} ${s.y.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${e.x.toFixed(1)} ${e.y.toFixed(1)}`;
+  }
+
+  let ASSETS = {};
+  window.initAssets = function(assets) {
+    ASSETS = assets || {};
+  };
+
+  function formatSubtitle(text, highlights) {
+    let out = text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/\n/g, "<br/>");
+    if (Array.isArray(highlights)) {
+      for (const h of highlights) {
+        if (!h) continue;
+        out = out.split(h).join(`<span class="hl">${h}</span>`);
+      }
+    }
+    return out;
+  }
+
+  window.renderFrame = function(state) {
+    // state: { sceneId, sceneT, sceneDur, globalProgress, subtitle, highlights, stepTag, subIndex }
+    const { sceneId, sceneT, sceneDur, globalProgress, subtitle, highlights, stepTag, subIndex } = state;
+    document.getElementById("step-tag").textContent = stepTag || "";
+    document.getElementById("progress-fill").style.width = `${(clamp(globalProgress) * 100).toFixed(2)}%`;
+
+    const subEl = document.getElementById("subtitle-pill");
+    if (subtitle) {
+      subEl.style.display = "block";
+      subEl.innerHTML = formatSubtitle(subtitle, highlights);
+    } else {
+      subEl.style.display = "none";
+    }
+
+    const body = document.getElementById("scene-body");
+    const enter = easeOutCubic(sceneT / 0.55);
+
+    if (sceneId === "hero") {
+      const zoom = 1.0 + 0.065 * clamp(sceneT / Math.max(sceneDur, 1));
+      const panY = -6 * clamp(sceneT / Math.max(sceneDur, 1));
+      const stickScale = easeOutBack((sceneT - 0.15) / 0.45);
+      const h1Y = (1 - enter) * 24;
+      const hlEnter = easeOutCubic((sceneT - 0.35) / 0.45);
+      body.innerHTML = `
+        <div class="hero-wrap">
+          <div class="hero-art-box" style="opacity:${enter.toFixed(3)}">
+            <img class="hero-art-img" src="${ASSETS.hero}" style="transform: scale(${zoom.toFixed(4)}) translateY(${panY.toFixed(2)}px);" />
+            <div class="sticker" style="transform: rotate(-4deg) scale(${stickScale.toFixed(3)}); opacity:${clamp(stickScale).toFixed(3)}">
+              <div class="sticker-sub">居家两步自测</div>
+              <div class="sticker-main">70° / 90°</div>
+            </div>
+          </div>
+          <div class="hero-text" style="transform: translateY(${h1Y.toFixed(1)}px); opacity:${enter.toFixed(3)}">
+            <div class="hero-h1">
+              抬手肩膀隐隐痛？<br/>
+              <span class="hero-highlight" style="opacity:${hlEnter.toFixed(3)}; transform: scale(${(0.92 + 0.08 * hlEnter).toFixed(3)});">先别扶墙猛掰</span>
+            </div>
+            <div class="hero-sub">躺下 30 秒分清前侧紧还是后侧紧，再对症松解更稳妥</div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (sceneId === "angles") {
+      // subIndex 0 => focus internal 70°, subIndex 1 => focus external 90°
+      const focusIdx = subIndex || 0;
+      const g1Prog = focusIdx === 0 ? easeOutCubic((sceneT - 0.1) / 0.85) : 1;
+      const g2Prog = focusIdx === 1 ? easeOutCubic((sceneT - 0.1) / 0.85) : 0;
+      const deg1 = Math.round(70 * g1Prog);
+      const deg2 = Math.round(90 * g2Prog);
+      // Map 0..110 deg visually to 0..180 deg arc
+      const arc1 = describeArc(85, 98, 68, 0, (deg1 / 110) * 180);
+      const arc2 = focusIdx === 1 ? describeArc(85, 98, 68, 0, (deg2 / 110) * 180) : "";
+      const bgArc = describeArc(85, 98, 68, 0, 180);
+      const val2Text = focusIdx === 1 ? `${deg2}°` : "待测";
+
+      const c1Op = focusIdx === 0 ? 1 : 0.52;
+      const c2Op = focusIdx === 1 ? 1 : 0.42;
+      const c1Scale = focusIdx === 0 ? 1.02 : 0.97;
+      const c2Scale = focusIdx === 1 ? 1.02 : 0.97;
+
+      body.innerHTML = `
+        <div style="opacity:${enter.toFixed(3)}; transform: translateY(${((1 - enter) * 16).toFixed(1)}px);">
+          <div class="scene-title">第一步：仰卧测清两个参考角</div>
+          <div class="gauge-grid">
+            <div class="gauge-card ${focusIdx === 0 ? 'active-orange' : ''}" style="opacity:${c1Op}; transform: scale(${c1Scale});">
+              <div class="gauge-label">肩内旋 · 查前侧紧</div>
+              <svg class="gauge-svg" viewBox="0 0 170 112">
+                <path d="${bgArc}" fill="none" stroke="#EDEAE2" stroke-width="14" stroke-linecap="round"/>
+                <path d="${arc1}" fill="none" stroke="#D95D1E" stroke-width="14" stroke-linecap="round"/>
+              </svg>
+              <div class="gauge-val" style="color:#D95D1E">${deg1}°</div>
+              <div class="gauge-desc">理想参考 <b>70°</b><br/>肩头刚翘起立刻停</div>
+            </div>
+            <div class="gauge-card ${focusIdx === 1 ? 'active-green' : ''}" style="opacity:${c2Op}; transform: scale(${c2Scale});">
+              <div class="gauge-label">肩外旋 · 查后侧紧</div>
+              <svg class="gauge-svg" viewBox="0 0 170 112">
+                <path d="${bgArc}" fill="none" stroke="#EDEAE2" stroke-width="14" stroke-linecap="round"/>
+                <path d="${arc2}" fill="none" stroke="#16794F" stroke-width="14" stroke-linecap="round"/>
+              </svg>
+              <div class="gauge-val" style="color:#16794F; font-size:${focusIdx === 1 ? '40px' : '28px'}; padding-top:${focusIdx === 1 ? '0' : '8px'};">${val2Text}</div>
+              <div class="gauge-desc">理想参考 <b>90°</b><br/>不顶肋骨不转胸骨</div>
+            </div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-row" style="border-left-color:${focusIdx === 0 ? '#D95D1E' : 'transparent'}; opacity:${focusIdx === 0 ? 1 : 0.55};">
+              <div class="detail-badge" style="background:#D95D1E">1</div>
+              <div class="detail-text">测肩内旋：肘抬与肩平齐、屈肘 90°
+                <span>手掌向床面慢落；小于 70° 说明前侧与胸廓前侧偏紧</span>
+              </div>
+            </div>
+            <div class="detail-row" style="border-left-color:${focusIdx === 1 ? '#16794F' : 'transparent'}; opacity:${focusIdx === 1 ? 1 : 0.55};">
+              <div class="detail-badge" style="background:#16794F">2</div>
+              <div class="detail-text">测肩外旋：手臂贴身夹毛巾、屈肘 90°
+                <span>手背向外慢落；离 90° 越远说明肩胛缝后侧越紧</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (sceneId === "decision") {
+      const bars = [
+        { name: "例1：外旋仅 45°（优先攻后侧）", gap: "差 45°", pct: 90, color: "#B91C1C", delay: 0.1 },
+        { name: "例1：内旋 60°（受限较轻）", gap: "差 10°", pct: 22, color: "#64748B", delay: 0.25 },
+        { name: "例2：内旋仅 35°（优先攻前侧）", gap: "差 35°", pct: 72, color: "#D95D1E", delay: 0.45 },
+        { name: "例2：外旋 70°（次要处理）", gap: "差 20°", pct: 42, color: "#0F766E", delay: 0.6 },
+      ];
+      const ruleEnter = easeOutCubic((sceneT - 0.85) / 0.5);
+      const barsHtml = bars.map(b => {
+        const p = easeOutCubic((sceneT - b.delay) / 0.75);
+        return `
+          <div class="bar-item">
+            <div class="bar-head">
+              <span class="bar-name">${b.name}</span>
+              <span class="bar-gap" style="color:${b.color}; opacity:${p.toFixed(2)}">${b.gap}</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${(b.pct * p).toFixed(1)}%; background:${b.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      body.innerHTML = `
+        <div style="opacity:${enter.toFixed(3)}; transform: translateY(${((1 - enter) * 16).toFixed(1)}px);">
+          <div class="scene-title">测完怎么选？缺口大的优先练</div>
+          <div class="bars-panel">${barsHtml}</div>
+          <div class="rule-callout" style="opacity:${ruleEnter.toFixed(3)}; transform: translateY(${((1 - ruleEnter) * 14).toFixed(1)}px);">
+            <div class="rule-title">✓ 黄金判断口诀</div>
+            <div class="rule-body">对比内旋 70° 与外旋 90°，哪项离参考角差得更远就先练哪侧；若两项都明显卡顿，则前后两个动作一起练。</div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (sceneId === "doorframe") {
+      // subIndex 0 => focus wrong, subIndex 1 => focus right + breathing pulse
+      const focusIdx = subIndex || 0;
+      const wrongOp = focusIdx === 0 ? 1 : 0.48;
+      const rightOp = focusIdx === 1 ? 1 : 0.48;
+      const wrongScale = focusIdx === 0 ? 1.015 : 0.975;
+      const rightScale = focusIdx === 1 ? 1.015 : 0.975;
+      // Smooth breathing sine wave when focusing right
+      const breathPhase = Math.sin(sceneT * 2.1);
+      const orbScale = focusIdx === 1 ? (1 + 0.14 * breathPhase) : 0.95;
+      const orbLabel = breathPhase < 0 ? "慢呼" : "鼻吸";
+
+      body.innerHTML = `
+        <div class="compare-stack" style="opacity:${enter.toFixed(3)};">
+          <div class="scene-title" style="margin-bottom:4px;">第二步：靠呼吸开空间，忌蛮力硬掰</div>
+          <div class="compare-card wrong" style="opacity:${wrongOp}; transform: scale(${wrongScale});">
+            <div class="compare-img-box"><img src="${ASSETS.wrong}" /></div>
+            <div class="compare-info">
+              <div class="cmp-pill" style="background:#B91C1C;">✕ 常见伤肩误区</div>
+              <div class="cmp-title" style="color:#991B1B;">大跨步塌腰硬拧</div>
+              <div class="cmp-desc">耸肩与腰椎反弓代偿，反把肩前囊扯紧，越拉越酸。</div>
+            </div>
+          </div>
+          <div class="compare-card right" style="opacity:${rightOp}; transform: scale(${rightScale});">
+            <div class="compare-img-box"><img src="${ASSETS.right}" /></div>
+            <div class="compare-info">
+              <div class="cmp-pill" style="background:#16794F;">✓ 更稳妥门框呼吸</div>
+              <div class="cmp-title" style="color:#14532D;">微屈膝微圆背轻呼气</div>
+              <div class="cmp-desc">仅保持 <b>4~5 分</b> 温和拉伸感；前紧平肩扶，后紧低位抓握 &lt;60°。</div>
+            </div>
+          </div>
+          <div class="breath-bar" style="opacity:${focusIdx === 1 ? 1 : 0.6};">
+            <div class="breath-orb-wrap">
+              <div class="breath-orb" style="transform: scale(${orbScale.toFixed(3)});">${orbLabel}</div>
+            </div>
+            <div class="breath-meta">
+              <b>轻柔彻底呼尽 → 停顿 → 无声鼻吸</b>
+              <span>每动作 2~3 组 × 5~8 次慢呼吸 · 每天坚持（早晚各一次更佳）</span>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (sceneId === "outro") {
+      // subIndex 0 => focus elastic band, subIndex 1 => focus safety + CTA
+      const focusIdx = subIndex || 0;
+      const zoom = 1.0 + 0.05 * clamp(sceneT / Math.max(sceneDur, 1));
+      const safeEnter = focusIdx === 1 ? easeOutCubic((sceneT) / 0.45) : 0.72;
+      const ctaEnter = focusIdx === 1 ? easeOutCubic((sceneT - 0.15) / 0.5) : 0.55;
+
+      body.innerHTML = `
+        <div class="outro-wrap" style="opacity:${enter.toFixed(3)};">
+          <div class="scene-title" style="margin-bottom:2px;">第三步：真实活动度内稳固肩袖</div>
+          <div class="band-box" style="opacity:${focusIdx === 0 ? 1 : 0.86};">
+            <img src="${ASSETS.band}" style="transform: scale(${zoom.toFixed(4)});" />
+            <div class="param-pill">
+              <b>2组 × 15~20次</b>
+              <span>停在无代偿真实末端</span>
+            </div>
+          </div>
+          <div class="safety-card" style="opacity:${safeEnter.toFixed(3)}; transform: scale(${focusIdx === 1 ? 1.01 : 0.99});">
+            <b>⚠️ 出现以下情况，请及时就医评估</b>
+            <p>夜间静息痛、急性外伤、明显抬手无力或手臂麻木放射痛。居家动作科普不替代临床诊疗。</p>
+          </div>
+          <div class="cta-card" style="opacity:${ctaEnter.toFixed(3)}; transform: translateY(${((1 - ctaEnter) * 10).toFixed(1)}px);">
+            <div class="cta-q">你测完是内旋紧还是外旋紧？评论区说说 👇</div>
+            <div class="cta-brand">食外 · 循证健康笔记 ｜ 收藏备用，每天早晚练 2 组</div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+  };
+</script>
+</body>
+</html>

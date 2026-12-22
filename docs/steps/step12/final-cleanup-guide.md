@@ -14,6 +14,7 @@
 - `小红书文案.txt`
 - `今日头条文章.md`
 - `微头条.txt`
+- `置顶首评.txt`
 - `toutiao-cover-{1-3}.png`
 - `workflow-state.json`
 - 一个 `source.srt`、`source.vtt` 或 `source.txt`

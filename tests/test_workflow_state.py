@@ -1,4 +1,7 @@
+import hashlib
 import struct
+from unittest.mock import patch
+from scripts import xhs_plan
 import io
 import json
 import tempfile
@@ -13,6 +16,10 @@ class WorkflowStateTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
+        # Fixtures contain PNG headers only. Native OCR has a separate integration test.
+        ocr = patch.object(workflow_state.validator, "validate_card_ocr", return_value=[])
+        self.ocr = ocr.start()
+        self.addCleanup(ocr.stop)
 
     def tearDown(self):
         self.temp.cleanup()
@@ -67,10 +74,14 @@ class WorkflowStateTests(unittest.TestCase):
             ),
             encoding="utf-8",
         )
+        plan = {"version": "C", "kind": "correction", "reason": "解释后给出一项建议",
+                "pages": [{"role": r, "key": k} for r, k in zip(
+                    ["cover", "context", "point", "recap"], ["久坐", "原因", "活动节奏", "速查"])]}
         (self.root / "xiaohongshu-strategy.json").write_text(
             json.dumps(
                 {
                     "schema_version": 1,
+                    "card_plan": plan,
                     "mode": "evergreen",
                     "researched_at": None,
                     "primary_keyword": "久坐",
@@ -93,21 +104,27 @@ class WorkflowStateTests(unittest.TestCase):
             + b"IHDR"
             + struct.pack(">II", 1080, 1440)
         )
-        (self.root / "小红书卡片-01.png").write_bytes(card_data)
+        for i in range(1, 5):
+            (self.root / f"小红书卡片-{i:02d}.png").write_bytes(card_data + bytes([i]))
         (self.root / "xiaohongshu-card-check.json").write_text(
             json.dumps(
                 {
                     "schema_version": 1,
+                    "plan_sha256": xhs_plan.digest(plan),
+                    "content_reviewed": True,
                     "pages": [
                         {
-                            "file": "小红书卡片-01.png",
+                            "file": f"小红书卡片-{i:02d}.png",
+                            "sha256": hashlib.sha256(card_data + bytes([i])).hexdigest(),
+                            "text": text,
+                            "has_image": i == 1,
                             "width": 1080,
                             "height": 1440,
                             "overflow": False,
                             "min_font_px": 28,
                             "footer_gap_px": 24,
                             "background_layer": True,
-                        }
+                        } for i, text in enumerate(["久坐", "原因", "活动节奏", "速查活动节奏"], 1)
                     ],
                     "cover_review": {
                         "reviewed": True,
@@ -127,9 +144,12 @@ class WorkflowStateTests(unittest.TestCase):
             encoding="utf-8",
         )
         (self.root / "今日头条文章.md").write_text(
-            "# 为什么久坐后身体总是发沉？3招找回充沛精力\n\n"
-            "> 1. 《为什么久坐后身体总是发沉？3招找回充沛精力》（23字）\n\n"
-            "正文\n\n## 标题候选\n1. 标题一\n",
+            "# 久坐后身体发沉？起身活动，试试这三招\n\n正文\n",
+            encoding="utf-8",
+        )
+        (self.root / "置顶首评.txt").write_text(
+            "【建议归属微信合集】\n5 分钟居家护关节\n【微信公众号置顶首评】\n多久活动一次？\n"
+            "【今日头条置顶首评】\n你一般在哪儿锻炼？\n【小红书置顶首评】\n怎么安排时间？",
             encoding="utf-8",
         )
         (self.root / "微头条.txt").write_text(
@@ -139,8 +159,8 @@ class WorkflowStateTests(unittest.TestCase):
             "1. 每工作 45 分钟起身活动 2 分钟；\n"
             "2. 喝水并做简单拉伸；\n"
             "3. 保持深呼吸调动核心。\n\n"
-            "你平时也有久坐发沉的感觉吗？欢迎评论区聊聊！\n\n"
-            "#久坐健康# #健康科普#",
+            "你平时怎么活动？走动回1，拉伸回2。\n\n"
+            "#久坐健康# #健康科普# #运动#",
             encoding="utf-8",
         )
         for i in (1, 2, 3):
@@ -322,6 +342,26 @@ class WorkflowStateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "approve"):
             workflow_state.pass_step(self.root, "step_10")
 
+    def test_toutiao_revision_and_comment_approval(self):
+        self.write_approval_artifacts()
+        workflow_state.init_state(self.root)
+        self.mark_passed_through(8)
+        workflow_state.start_step(self.root, "step_9")
+        micro = self.root / "微头条.txt"
+        original = micro.read_text(encoding="utf-8")
+        micro.write_text(original.replace("走动回1，拉伸回2。", "欢迎留言。"), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "报数"):
+            workflow_state.pass_step(self.root, "step_9")
+        self.assertEqual("running", workflow_state.workflow_context(self.root)["status"])
+        micro.write_text(original, encoding="utf-8")
+        workflow_state.pass_step(self.root, "step_9")
+        workflow_state.start_step(self.root, "step_10")
+        workflow_state.approve(self.root)
+        with (self.root / "置顶首评.txt").open("a", encoding="utf-8") as file:
+            file.write("补充内容")
+        with self.assertRaisesRegex(ValueError, "确认已失效"):
+            workflow_state.start_step(self.root, "step_11")
+
     def test_approval_digest_becomes_stale_after_artifact_change(self):
         self.write_approval_artifacts()
         workflow_state.init_state(self.root)
@@ -390,6 +430,51 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertIsNone(state["steps"]["step_10"]["artifacts_sha256"])
         self.assertEqual("step_4", state["current_step"])
         self.assertEqual("用户要求调整排版", state["reopen_reason"])
+
+    def test_plan_c_approval_binds_review_and_cleanup_keeps_asset_checks(self):
+        self.write_approval_artifacts()
+        workflow_state.init_state(self.root)
+        self.mark_passed_through(9)
+        workflow_state.start_step(self.root, "step_10")
+        workflow_state.approve(self.root)
+        self.ocr.assert_called_once()
+        plan = self.root / "xiaohongshu-strategy.json"
+        old = plan.read_bytes()
+        plan.write_bytes(old + b" ")
+        self.assertTrue(workflow_state.validate_approval(self.root))
+        plan.write_bytes(old)
+        self.mark_passed_through(11)
+        workflow_state.start_step(self.root, "step_12")
+        plan.unlink()
+        (self.root / "xiaohongshu-card-check.json").unlink()
+        self.assertEqual([], workflow_state.validate_approval(self.root))
+        (self.root / "小红书卡片-04.png").unlink()
+        self.assertTrue(workflow_state.validate_approval(self.root))
+
+    def test_plan_c_rejects_missing_recap_body_and_changed_images(self):
+        self.write_approval_artifacts()
+        validator = workflow_state.validator
+        report = self.root / "xiaohongshu-card-check.json"
+        raw = json.loads(report.read_text())
+        self.assertEqual([], validator.validate_xiaohongshu_card_check(self.root))
+        raw["pages"][-1]["text"] = "速查"
+        report.write_text(json.dumps(raw))
+        (self.root / "小红书卡片-02.png").write_bytes(b"new")
+        errors = validator.validate_xiaohongshu_card_check(self.root)
+        self.assertIn("末页速查遗漏：活动节奏", errors)
+        self.assertIn("第 2 页图片与渲染记录不符", errors)
+        (self.root / "小红书文案.txt").write_text("久坐\n看第8张\n#活动节奏 #生活 #久坐")
+        errors = validator.validate_xiaohongshu_copy(self.root)
+        self.assertIn("小红书正文遗漏方案 C 核心要点：活动节奏", errors)
+        self.assertTrue(any("不存在" in error for error in errors))
+
+    def test_plan_c_step_eight_blocks_stale_pages_and_ocr_failures(self):
+        self.write_approval_artifacts()
+        self.ocr.return_value = ["引流"]
+        (self.root / "小红书卡片-05.png").write_bytes(b"old")
+        errors = workflow_state._validate_step(self.root, "step_8")
+        self.assertIn("引流", errors)
+        self.assertTrue(any("旧图残留" in error for error in errors))
 
     def test_step_twelve_revalidates_content_not_only_file_names(self):
         self.write_approval_artifacts()

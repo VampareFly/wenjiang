@@ -1,6 +1,6 @@
 # 文章生产工作流
 
-头条单篇复盘从作品实际发布时起算。下一批 6 条微头条用 3 对相近题材测试开头，每对先发场景式，再发问题式。在发布后 72 小时及第 7 天各记一次：作品链接、体裁、题材、开头原文、首图、实际发布时间、抓取时间、展现、阅读、收藏、评论、新增粉丝（不可见留空）。同体裁、同窗口且展现相近时比较，展现为零时比率留空。记录于 `scratch/头条单篇复盘.csv`，不可见指标留空，采样过晚须注明实际时间，归档无需等待数据回流。
+头条单篇复盘从作品实际发布时起算。新稿统一使用生活误区开场，次句据字幕纠正。在发布后 72 小时及第 7 天各记一次：作品链接、体裁、题材、开头原文、首图、实际发布时间、抓取时间、展现、阅读、收藏、评论、新增粉丝（不可见留空）。同体裁、同窗口且展现相近时比较，展现为零时比率留空。记录于 `scratch/头条单篇复盘.csv`，不可见指标留空，采样过晚须注明实际时间，归档无需等待数据回流。
 
 仅在收到“根据字幕生成公众号/小红书内容”任务时读取本文件。字幕必须先本地清洗，所有产物集中在 `articles/<YYYYMMDD-HHMMSS>/`。
 
@@ -20,7 +20,7 @@ python3 scripts/workflow_state.py context articles/<YYYYMMDD-HHMMSS>
 6. 确认后的文章、HTML、公众号图片、小红书策略、卡片或文案变化时，确认立即失效，必须重新预览。
 7. 公众号 HTML 使用 `config/wechat-brand.json` 固定品牌配置；不随机选择排版工具或主题。
 8. 小红书实时搜索只用于关键词、读者问题、标签和发布角度，不得把外部事实写入内容；无法可靠搜索时明确使用常青模式。
-9. 小红书卡片程序检查全部页面并只对首图做一次 AI 视觉复查，不默认逐张读图或重生成整套卡片。
+9. 小红书按方案 C 完整图解交付。Step 7 按内容生成逐页计划，Step 8 程序检测并逐页视觉复核，Step 9 正文独立回答，Step 10 全套预览。缺项回对应步骤修正。
 10. 全域生图纯中文铁律：公众号大封面（`cover.png`）、全部正文插图（`配图1~N.png`）与今日头条专属三图封面（`toutiao-cover-1~3.png`）内部的所有文字标注、指示标签、解剖说明、物体包装（如饮料罐）、流程图解与数据展示，必须 100% 为规范简体中文，严禁出现任何英文单词或英文字母。生图提示词中必须强制约束纯中文并单引号列出具体中文名词。
 
 常用状态命令：
@@ -179,7 +179,7 @@ python3 scripts/workflow_state.py pass articles/<YYYYMMDD-HHMMSS> step_6
 
 ### Step 7：小红书搜索意图与热点策略
 
-按 `docs/steps/step7/xiaohongshu-strategy-guide.md` 生成 `xiaohongshu-strategy.json`。优先通过已登录浏览器只读观察公开搜索结果；不可用时降级为常青搜索意图，不得伪造热点：
+按 `docs/steps/step7/xiaohongshu-strategy-guide.md` 生成含 `card_plan` 的 `xiaohongshu-strategy.json`。按主要任务和字幕要点定页数，含封面和速查，范围见 Step 7 指南。通过已登录的 Chrome 只读观察公开搜索结果；不可用时降级为常青搜索意图，不得伪造热点：
 
 ```bash
 python3 scripts/workflow_state.py start articles/<YYYYMMDD-HHMMSS> step_7
@@ -191,11 +191,12 @@ python3 scripts/workflow_state.py pass articles/<YYYYMMDD-HHMMSS> step_7
 
 ### Step 8：生成小红书卡片
 
-按 `docs/steps/step8/xiaohongshu-card-guide.md` 调用 `guizang-social-card-skill` 生成连续编号卡片和检查记录。首图用一个具体问题搭配一个可辨认的核心对象，按素材选特写、对照或图解。保留站内闭环要求。
+按 `docs/steps/step8/xiaohongshu-card-guide.md` 调用 `guizang-social-card-skill` 按计划生成连续编号卡片和检查记录。逐页核对示范、可选项、关键数字与边界，末页需独立速查。首图用一个具体问题搭配一个可辨认的核心对象，按素材选特写、对照或图解。保留站内闭环要求。
 
 ```bash
 python3 scripts/workflow_state.py start articles/<YYYYMMDD-HHMMSS> step_8
 python3 scripts/validate_workflow.py cards articles/<YYYYMMDD-HHMMSS>
+python3 scripts/validate_workflow.py card-ocr articles/<YYYYMMDD-HHMMSS>
 python3 scripts/validate_workflow.py xhs-card-check articles/<YYYYMMDD-HHMMSS>
 python3 scripts/workflow_state.py pass articles/<YYYYMMDD-HHMMSS> step_8
 ```
@@ -203,8 +204,9 @@ python3 scripts/workflow_state.py pass articles/<YYYYMMDD-HHMMSS> step_8
 ### Step 9：生成多平台分发文案（小红书 + 今日头条）
 
 按 `docs/steps/step9/xiaohongshu-copy-guide.md` 和 `docs/steps/step9/toutiao-guide.md` 完成小红书与今日头条专属资产生成与独立质检：
-1. **小红书**：生成 `小红书文案.txt`（爆款标题 + 精炼干货 + 站内互动收尾与标签；**严禁出现主页、长文、完整版或引导至其他平台的引流文案**）；
-2. **今日头条**：生成 `今日头条文章.md`（大白话、超短段落、痛点前置、3 个三段式标题候选）与 `微头条.txt`（300~500 字短平快干货）。
+1. **小红书**：生成 `小红书文案.txt`（具体问题 + 独立回答 + 全部核心要点和必要边界 + 站内收尾与标签；**严禁出现主页、长文、完整版或引导至其他平台的引流文案**）；
+2. **今日头条**：生成 `今日头条文章.md`（大白话、超短段落、痛点前置、单一定稿三段式标题≤30字，每段≤50字且≤2句）与 `微头条.txt`（300～500字，生活误区与纠正、三项要点、1/2报数、3～5个标签）。
+3. **三平台首评**：按 Step 9 生成 `置顶首评.txt`，头条用不同角度补充追问。Agent 对照字幕复核，校验失败则按报错改写并重新校验至通过。
 
 ```bash
 python3 scripts/workflow_state.py start articles/<YYYYMMDD-HHMMSS> step_9
@@ -219,7 +221,7 @@ python3 scripts/workflow_state.py pass articles/<YYYYMMDD-HHMMSS> step_9
 python3 scripts/workflow_state.py start articles/<YYYYMMDD-HHMMSS> step_10
 ```
 
-按 `docs/steps/step10/unified-approval-guide.md`，统一预览 `article.html`、公众号图片、小红书卡片、小红书文案、今日头条长文及微头条。Agent 必须停在这里等待用户确认；初始生成请求不等于上传授权。
+按 `docs/steps/step10/unified-approval-guide.md`，统一预览 `article.html`、公众号图片、小红书卡片、小红书文案、今日头条长文、微头条及三平台置顶首评。Agent 必须停在这里等待用户确认；初始生成请求不等于上传授权。
 
 用户在当前对话中明确回复确认（如“确认”、“没问题”、“可以存草稿”）后，**Agent 必须立即在后台自动连续执行以下动作，无需用户手动运行任何终端命令**：
 

@@ -14,6 +14,12 @@ from pathlib import Path
 from typing import Iterable
 
 
+if __package__:
+    from . import xhs_plan
+else:
+    import xhs_plan
+
+
 REQUIRED_FRONTMATTER = ("title", "description", "author")
 TITLE_MAX_LENGTH = 32
 TITLE_BANNED_WORDS = (
@@ -92,7 +98,7 @@ FINAL_FIXED = {
     "workflow-state.json",
 }
 SOURCE_MAPPING_OPTIONAL = {"source-link.txt", "source-map.json"}
-TOUTIAO_OPTIONAL = {"今日头条文章.md", "微头条.txt", "今日头条草稿信息.txt"}
+TOUTIAO_OPTIONAL = {"置顶首评.txt", "今日头条文章.md", "微头条.txt", "今日头条草稿信息.txt"}
 WECHAT_NEWSPIC_OPTIONAL = {"公众号贴图草稿信息.txt"}
 FINAL_OPTIONAL = SOURCE_MAPPING_OPTIONAL | TOUTIAO_OPTIONAL | WECHAT_NEWSPIC_OPTIONAL
 FINAL_PATTERNS = (
@@ -646,6 +652,7 @@ def validate_final(article_dir: Path | str) -> list[str]:
     ]
     if not body_images:
         errors.append("缺少正文配图最终资产")
+    errors.extend(_card_count_errors(article_dir, cards))
     if not cards:
         errors.append("缺少小红书卡片最终资产")
     if len(source_subtitles) != 1 or source_subtitles[0].stat().st_size == 0:
@@ -697,12 +704,29 @@ def validate_wechat_newspic(article_dir: Path | str) -> list[str]:
     return errors
 
 
+def _card_count_errors(root, cards):
+    if not xhs_plan.MIN_PAGES <= len(cards) <= xhs_plan.MAX_PAGES:
+        return [f"方案 C 应有 {xhs_plan.MIN_PAGES}–{xhs_plan.MAX_PAGES} 张卡片，实际 {len(cards)} 张"]
+    strategy = root / "xiaohongshu-strategy.json"
+    if strategy.exists():
+        data, errors = _read_json(strategy, "小红书策略")
+        if data is None:
+            return errors
+        plan = data.get("card_plan")
+        errors.extend(xhs_plan.validate_plan(plan))
+        if not errors and len(cards) != len(plan["pages"]):
+            errors.append("实际卡片数量与方案 C 计划不一致，请检查漏页或旧图残留")
+        return errors
+    return []
+
+
 def validate_cards(article_dir: Path | str) -> list[str]:
     article_dir = Path(article_dir)
     cards = sorted(article_dir.glob("小红书卡片-*.png"))
     if not cards:
         return ["缺少小红书卡片"]
     errors: list[str] = []
+    errors.extend(_card_count_errors(article_dir, cards))
     numbers: list[int] = []
     for path in cards:
         match = re.fullmatch(r"小红书卡片-(\d{2})\.png", path.name)
@@ -807,6 +831,7 @@ def validate_xiaohongshu_strategy(article_dir: Path | str) -> list[str]:
         return errors
     if payload.get("schema_version") != 1:
         errors.append("小红书策略 schema_version 必须为 1")
+    errors.extend(xhs_plan.validate_plan(payload.get("card_plan")))
     mode = payload.get("mode")
     if mode not in {"live", "evergreen"}:
         errors.append("小红书策略 mode 必须为 live 或 evergreen")
@@ -885,6 +910,10 @@ def validate_xiaohongshu_card_check(article_dir: Path | str) -> list[str]:
                 errors.append(f"卡片 footer 安全间距不足：{page.get('file')}")
             if page.get("background_layer") is not True:
                 errors.append(f"卡片缺少背景层：{page.get('file')}")
+    strategy, issues = _read_json(article_dir / "xiaohongshu-strategy.json", "小红书策略")
+    errors.extend(issues)
+    if strategy is not None:
+        errors.extend(xhs_plan.check_render(strategy.get("card_plan"), payload, article_dir))
     review = payload.get("cover_review")
     if not isinstance(review, dict):
         errors.append("小红书卡片检查记录缺少 cover_review")
@@ -946,6 +975,18 @@ def validate_xiaohongshu_copy(
         strategy, strategy_errors = _read_json(strategy_path, "小红书策略")
         errors.extend(strategy_errors)
     if strategy is not None:
+        plan = strategy.get("card_plan")
+        issues = xhs_plan.validate_plan(plan)
+        errors.extend(issues)
+        if not issues:
+            body = re.sub(r"#\S+", "", "\n".join(lines[1:]))
+            total = len(plan["pages"])
+            for n in re.findall(r"第\s*(\d+)\s*[张页]", body):
+                if not 1 <= int(n) <= total:
+                    errors.append(f"小红书正文引用了不存在的第 {n} 页，共 {total} 页")
+            missing = xhs_plan.missing_keys(plan, body)
+            if missing:
+                errors.append("小红书正文遗漏方案 C 核心要点：" + "、".join(missing))
         primary = strategy.get("primary_keyword")
         searchable_prefix = "".join(lines)[:120]
         if isinstance(primary, str) and primary not in searchable_prefix:
@@ -973,29 +1014,96 @@ def validate_toutiao_article(article_dir: Path | str) -> list[str]:
                 f"今日头条文章包含高限流风险词（易触发审核限流/零阅读）：{term}，"
                 "建议改用盆底肌、排尿顺畅度、血管微循环或精力状态等克制医学表述"
             )
-    # 校验主标题存在且长度不超过 30 字（单一定稿主标题即可，无需多条标题候选）
-    h1_match = re.search(r"^#\s+(.+)$", text, re.MULTILINE)
-    if not h1_match:
-        errors.append("今日头条文章缺少主标题（# 标题）")
+    lines = text.lstrip("\ufeff").strip().splitlines()
+    titles = [line for line in lines if re.match(r"^#\s+\S", line.strip())]
+    if len(titles) != 1 or titles[0] != lines[0]:
+        errors.append("今日头条文章首行须为唯一主标题（# 标题）")
     else:
-        main_title = h1_match.group(1).strip().strip("《》")
-        if len(main_title) > 30:
-            errors.append(f"今日头条主标题超过 30 字（当前为 {len(main_title)} 字）：{main_title}")
+        title = titles[0][1:].strip()
+        if len(title) > 30:
+            errors.append(f"今日头条主标题超过 30 字（当前为 {len(title)} 字）")
+        parts = re.split(r"[，,。！？!?：:、｜|]+", title)
+        if len([part for part in parts if part.strip()]) != 3:
+            errors.append("今日头条主标题须为三段式，用逗号、问号等标点分隔")
+    if re.search(r"(?m)^[ \t>#*]*(?:标题候选|候选标题|备选标题|[1-3][.、]\s*《)", text):
+        errors.append("今日头条文章只保留定稿主标题，删除标题候选区")
 
-    # 若历史文稿仍附带标题候选区，仅校验候选区内的条目不超过 30 字
-    cand_sec = re.search(
-        r"(?:^|\n)(?:##+\s*|>\s*\*\*)(?:标题候选|候选标题)[^\n]*\n(.*?)(?=\n##+\s+|\Z)",
-        text,
-        re.DOTALL,
-    )
-    if cand_sec:
-        cand_lines = re.findall(r"(?:^|\n)\s*(?:>\s*)?(?:[1-9]\.|\d+、)\s*《?([^》\r\n]+)》?", cand_sec.group(1))
-        for cand in cand_lines:
-            cand_clean = cand.strip().strip("《》*")
-            if len(cand_clean) > 30:
-                errors.append(f"今日头条标题候选超过 30 字（当前为 {len(cand_clean)} 字）：{cand_clean}")
+    body = "\n".join(line.rstrip() for line in lines[1:])
+    paragraphs = 0
+    # 与草稿编辑器相同，单个换行仍属于同一段。
+    for match in re.finditer(r"[^\n]+(?:\n[^\n]+)*", body):
+        block = match.group().strip()
+        if re.fullmatch(r"#{2,3}[ \t]+.+|【配图\d+(?:[：:][^】\n]*)?】", block):
+            continue
+        if match.end() == len(body) and re.fullmatch(r">[ \t]*免责声明[：:].+", block):
+            continue
+        visible = re.sub(r"\s+|\*\*", "", block)
+        if not visible:
+            continue
+        paragraphs += 1
+        sentences = [part for part in re.split(r"[。！？!?]+[”’」』）]*", visible) if part]
+        if len(visible) > 50 or len(sentences) > 2:
+            line = body.count("\n", 0, match.start()) + 2
+            errors.append(
+                f"今日头条文章第 {line} 行「{visible[:14]}…」共 {len(visible)} 字、"
+                f"{len(sentences)} 句，须 ≤50 字且 ≤2 句，请用空行分段或改写"
+            )
+    if not paragraphs:
+        errors.append("今日头条文章缺少正文")
     return errors
 
+
+# 数字必须紧跟互动动词，并在标点或句末结束，避免将次数、时长当成投票。
+_VOTE = re.compile(r"(?:回复?|选择?|打|扣|留言)\s*([12])(?=$|[\s，,。！？!?、；;）)或和还/])")
+_PAIR = re.compile(r"(?:回复?|选择?|打|扣|留言)\s*1\s*(?:或是?|还是|、|/)\s*2(?=$|[\s，,。！？!?；;）)])")
+
+
+def _validate_micro_structure(text: str) -> list[str]:
+    errors = []
+    tags = re.search(r"(?:#[^#\s]+#\s*)+\Z", text)
+    if not tags or not 3 <= tags.group().count("#") // 2 <= 5 or "#" in text[:tags.start()]:
+        errors.append("微头条末尾须有 3~5 个完整的 #话题#")
+    body = text[:tags.start()].rstrip() if tags else text
+    items = list(re.finditer(r"(?m)^[ \t]*(\d+)[.、．][ \t]*(?=\S)", body))
+    if [item[1] for item in items] != ["1", "2", "3"]:
+        errors.append("微头条须按顺序分行写 1. 2. 3. 三项要点")
+    opening = body[:items[0].start()] if items else body
+    if len(re.findall(r"[^。！？!?\s][。！？!?]+", opening)) < 2:
+        errors.append("微头条清单前须有两句完整开场，首句写生活误区，第二句用字幕纠正")
+    ending = body[items[-1].end():] if items else body
+    # 收尾可以分行。投票后只允许标点和话题，防止正文中间的数字冒充结尾。
+    ending = re.sub(r"[\s。！？!?）)]+$", "", ending)
+    votes = list(_VOTE.finditer(ending))
+    if any(pair.end() == len(ending) for pair in _PAIR.finditer(ending)):
+        return errors
+    if [vote[1] for vote in votes] != ["1", "2"] or votes[-1].end() != len(ending):
+        errors.append("微头条标签前须以两项报数收尾，如「快走回1，慢跑回2」或「请选1或2」")
+    return errors
+
+
+def validate_toutiao_comment(article_dir: Path | str) -> list[str]:
+    root = Path(article_dir)
+    text, errors = _read_text(root / "置顶首评.txt", "三平台置顶首评")
+    if text is None:
+        return errors
+    sections = re.split(r"(?m)^【([^】\n]+)】[ \t]*$", text.lstrip("\ufeff"))
+    comments = dict(zip(sections[1::2], sections[2::2]))
+    for key in ("建议归属微信合集", "微信公众号置顶首评", "今日头条置顶首评", "小红书置顶首评"):
+        if not comments.get(key, "").strip() or sections[1::2].count(key) != 1:
+            errors.append(f"置顶首评.txt 须有且仅有一个非空的【{key}】")
+    xhs = comments.get("小红书置顶首评", "")
+    if any(term in xhs for term in XHS_COPY_BANNED_TERMS) or any(p.search(xhs) for p in XHS_COPY_BANNED_PATTERNS):
+        errors.append("小红书置顶首评含引流或高风险表达")
+    comment = comments.get("今日头条置顶首评", "").strip()
+    if comment:
+        micro, _ = _read_text(root / "微头条.txt", "微头条文案")
+        questions = re.findall(r"[^。！？!?\n]+[？?]", comment)
+        body = re.sub(r"\W", "", micro or "")
+        if not questions or _VOTE.search(comment) or any(
+            re.sub(r"\W", "", question) in body for question in questions
+        ):
+            errors.append("今日头条置顶首评须换个角度追问，避免重复微头条问题或再次报数")
+    return errors
 
 
 def validate_toutiao_micro(article_dir: Path | str) -> list[str]:
@@ -1010,9 +1118,7 @@ def validate_toutiao_micro(article_dir: Path | str) -> list[str]:
     visible_length = len(re.sub(r"\s+", "", clean_text))
     if not 300 <= visible_length <= 500:
         errors.append(f"微头条须为 300~500 字（含标签，不计空白）：当前为 {visible_length} 字")
-    topics = re.findall(r"(?<!\w)#[^\s#]+", text)
-    if len(topics) < 1:
-        errors.append("微头条文案应包含至少 1 个话题标签（如 #健康#）")
+    errors.extend(_validate_micro_structure(clean_text))
     if re.search(r"【(?:附图|配图)[^】]*】", clean_text):
         errors.append("微头条文案不得残留【附图：...】或【配图...】占位标记")
     if re.search(r"(?m)^\s*[-*•]\s+", clean_text) or "**" in clean_text:
@@ -1046,6 +1152,7 @@ def validate_toutiao(article_dir: Path | str) -> list[str]:
     errors: list[str] = []
     errors.extend(validate_toutiao_article(article_dir))
     errors.extend(validate_toutiao_micro(article_dir))
+    errors.extend(validate_toutiao_comment(article_dir))
     errors.extend(validate_toutiao_covers(article_dir))
     return errors
 
@@ -1197,11 +1304,16 @@ def run_checks(article_dir: Path | str) -> list[str]:
         errors.extend(validate_html(article_dir))
     if (article_dir / "wechat-layout-check.json").exists():
         errors.extend(validate_wechat_layout(article_dir))
-    if (article_dir / "xiaohongshu-strategy.json").exists():
+    strategy = (article_dir / "xiaohongshu-strategy.json").exists()
+    report = (article_dir / "xiaohongshu-card-check.json").exists()
+    cards = any(article_dir.glob("小红书卡片-*.png"))
+    if strategy or report:
         errors.extend(validate_xiaohongshu_strategy(article_dir))
-    if (article_dir / "xiaohongshu-card-check.json").exists():
+    if cards or report:
         errors.extend(validate_cards(article_dir))
-        errors.extend(validate_xiaohongshu_card_check(article_dir))
+        if strategy or report:
+            errors.extend(validate_xiaohongshu_card_check(article_dir))
+            errors.extend(validate_card_ocr(article_dir))
     if (article_dir / "小红书文案.txt").exists():
         errors.extend(validate_xiaohongshu_copy(article_dir))
     if (article_dir / "今日头条文章.md").exists() or (article_dir / "微头条.txt").exists():

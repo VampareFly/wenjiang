@@ -90,7 +90,7 @@ STEP_CONTEXT: dict[str, dict[str, object]] = {
     "step_8": {
         "mode": "skill",
         "guides": ["docs/steps/step8/xiaohongshu-card-guide.md"],
-        "inputs": ["article.md", "xiaohongshu-strategy.json", "cover.png", "配图{1-N}.png"],
+        "inputs": ["article.md", "source.cleaned.txt", "xiaohongshu-strategy.json", "cover.png", "配图{1-N}.png"],
         "outputs": ["小红书卡片-{01-N}.png", "xiaohongshu-card-check.json"],
         "completion_command": "python3 scripts/workflow_state.py pass {article_dir} step_8",
     },
@@ -101,8 +101,10 @@ STEP_CONTEXT: dict[str, dict[str, object]] = {
             "docs/steps/step9/toutiao-guide.md",
         ],
         "rounds": ["平台文案轮", "独立健康表达与去 AI 质检轮"],
-        "inputs": ["article.md", "article.plan.md", "source.cleaned.txt", "xiaohongshu-strategy.json"],
-        "outputs": ["小红书文案.txt", "今日头条文章.md", "微头条.txt"],
+        "inputs": ["article.md", "article.plan.md", "source.cleaned.txt", "xiaohongshu-strategy.json", "xiaohongshu-card-check.json", "小红书卡片-{01-N}.png"],
+        "outputs": ["小红书文案.txt", "今日头条文章.md", "微头条.txt", "置顶首评.txt"],
+        "commands": ["python3 scripts/validate_workflow.py xhs-copy {article_dir}", "python3 scripts/validate_workflow.py toutiao {article_dir}"],
+        "on_failure": "按报错逐项回看字幕并改写，重复校验至通过，再执行 pass。",
         "completion_command": "python3 scripts/workflow_state.py pass {article_dir} step_9",
     },
     "step_10": {
@@ -114,10 +116,13 @@ STEP_CONTEXT: dict[str, dict[str, object]] = {
             "cover.png",
             "配图{1-N}.png",
             "xiaohongshu-strategy.json",
+            "xiaohongshu-strategy.json",
+            "xiaohongshu-card-check.json",
             "小红书卡片-{01-N}.png",
             "小红书文案.txt",
             "今日头条文章.md",
             "微头条.txt",
+            "置顶首评.txt",
         ],
         "outputs": ["workflow-state.json approval digest"],
         "completion_command": "python3 scripts/workflow_state.py approve {article_dir}",
@@ -125,7 +130,7 @@ STEP_CONTEXT: dict[str, dict[str, object]] = {
     "step_11": {
         "mode": "external_side_effect",
         "guides": ["docs/steps/step11/wechat-guide.md"],
-        "inputs": ["article.html", "cover.png", "Step 10 approval"],
+        "inputs": ["article.html", "cover.png", "小红书卡片-{01-N}.png", "小红书文案.txt", "Step 10 approval"],
         "outputs": ["公众号草稿信息.txt", "source-map.json", "link-registry.json"],
         "completion_command": "python3 scripts/workflow_state.py pass {article_dir} step_11",
     },
@@ -361,8 +366,10 @@ def _validate_step(article_dir: Path | str, step: str) -> list[str]:
         "step_5": (validator.validate_images,),
         "step_6": (validator.validate_html, validator.validate_wechat_layout),
         "step_7": (validator.validate_xiaohongshu_strategy,),
-        "step_8": (validator.validate_cards, validator.validate_xiaohongshu_card_check),
-        "step_9": (validator.validate_xiaohongshu_copy, validator.validate_toutiao),
+        "step_8": (validator.validate_xiaohongshu_strategy, validator.validate_cards,
+                   validator.validate_xiaohongshu_card_check, validator.validate_card_ocr),
+        "step_9": (validator.validate_xiaohongshu_strategy, validator.validate_xiaohongshu_card_check,
+                   validator.validate_xiaohongshu_copy, validator.validate_toutiao),
         "step_11": (validator.validate_draft_record,),
         "step_12": (
             validator.validate_article,
@@ -377,7 +384,7 @@ def _validate_step(article_dir: Path | str, step: str) -> list[str]:
 
     }
     errors: list[str] = []
-    if step == "step_11":
+    if step in {"step_11", "step_12"}:
         errors.extend(validate_approval(article_dir))
     for check in checks.get(step, ()):
         errors.extend(check(article_dir))
@@ -461,6 +468,7 @@ def _approval_artifacts(article_dir: Path | str) -> list[Path]:
         article_dir / "小红书文案.txt",
         article_dir / "今日头条文章.md",
         article_dir / "微头条.txt",
+        article_dir / "置顶首评.txt",
     ]
     body_images = sorted(
         article_dir.glob("配图*.png"),
@@ -479,6 +487,13 @@ def _approval_artifacts(article_dir: Path | str) -> list[Path]:
     if missing:
         raise ValueError("缺少 Step 10 确认资产：" + "、".join(missing))
     return fixed + body_images + cards + toutiao_covers
+
+
+def _xhs_review_digest(article_dir):
+    root = Path(article_dir)
+    return hashlib.sha256(b"\0".join((root / name).read_bytes() for name in (
+        "xiaohongshu-strategy.json", "xiaohongshu-card-check.json"
+    ))).hexdigest()
 
 
 def artifact_digest(article_dir: Path | str) -> str:
@@ -508,6 +523,7 @@ def approve(article_dir: Path | str) -> dict[str, object]:
         validator.validate_xiaohongshu_strategy,
         validator.validate_cards,
         validator.validate_xiaohongshu_card_check,
+        validator.validate_card_ocr,
         validator.validate_xiaohongshu_copy,
         validator.validate_toutiao,
     ):
@@ -523,6 +539,7 @@ def approve(article_dir: Path | str) -> dict[str, object]:
             "approved": True,
             "approved_at": timestamp,
             "artifacts_sha256": digest,
+            "xhs_review_sha256": _xhs_review_digest(article_dir),
             "validated_at": timestamp,
             "completed_at": timestamp,
             "reason": None,
@@ -547,7 +564,14 @@ def validate_approval(article_dir: Path | str) -> list[str]:
     except (OSError, ValueError) as exc:
         return [str(exc)]
     if expected != actual:
-        return ["Step 10 确认已失效：公众号或小红书资产在确认后发生变化"]
+        return ["Step 10 确认已失效：正式资产在确认后发生变化"]
+    # The two review files are removed only after Step 12 has started.
+    if _steps(state)["step_12"]["status"] not in {"running", "passed"}:
+        try:
+            if step.get("xhs_review_sha256") != _xhs_review_digest(article_dir):
+                return ["Step 10 确认已失效：方案 C 计划或卡片检查已变化，请复核"]
+        except OSError:
+            return ["Step 10 确认已失效：缺少方案 C 策略或卡片检查"]
     return []
 
 
