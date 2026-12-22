@@ -54,7 +54,7 @@ def fetch_wechat(days: int = 30) -> dict[str, Any]:
     with tempfile.TemporaryDirectory(prefix="wx-collect-") as td:
         raw_path = Path(td) / "wechat_raw.json"
         res = subprocess.run(
-            ["node", str(SCRIPTS_DIR / "wechat_stats_fetcher.js"), "fetch-stats", str(raw_path), "--days", str(days)],
+            ["node", str(SCRIPTS_DIR / "wechat_stats_fetcher.js"), "stats", str(raw_path), "--days", str(days)],
             env=_node_env(),
             capture_output=True,
             text=True,
@@ -67,11 +67,14 @@ def fetch_wechat(days: int = 30) -> dict[str, Any]:
         works = parsed.get("works", [])
         fan_days = parsed.get("fan_days", [])
         latest_fans = fan_days[-1]["cumulate_user"] if fan_days else 0
-        net_fans = sum(x.get("net_gain", 0) for x in fan_days)
-        daily_totals = parsed.get("daily_totals", {})
-        source_totals = parsed.get("source_totals", {})
-        rec_reads = source_totals.get("推荐", {}).get("read_user", 0)
-        total_src_reads = sum(v.get("read_user", 0) for v in source_totals.values()) or 1
+        net_fans = sum(x.get("netgain_user", 0) for x in fan_days)
+        daily_totals = parsed.get("daily_totals") or []
+        source_totals = parsed.get("source_totals") or {}
+        period_reads = sum(d.get("read_uv", 0) for d in daily_totals)
+        period_shares = sum(d.get("share_uv", 0) for d in daily_totals)
+        period_colls = sum(d.get("collection_uv", 0) for d in daily_totals)
+        rec_reads = source_totals.get("推荐", {}).get("read_uv", 0)
+        total_src_reads = sum(v.get("read_uv", 0) for v in source_totals.values()) or 1
         illegals = parsed.get("illegal_records", [])
         return {
             "ok": True,
@@ -79,9 +82,9 @@ def fetch_wechat(days: int = 30) -> dict[str, Any]:
             "nickname": parsed.get("nickname", "食外"),
             "fans_total": latest_fans,
             "fans_net_30d": net_fans,
-            "read_30d": daily_totals.get("read_user", 0),
-            "share_30d": daily_totals.get("share_user", 0),
-            "collect_30d": daily_totals.get("fav_user", 0),
+            "read_30d": period_reads,
+            "share_30d": period_shares,
+            "collect_30d": period_colls,
             "recommend_ratio": round(rec_reads / total_src_reads * 100, 1),
             "works_count": len(works),
             "illegal_count": len(illegals),
@@ -106,13 +109,13 @@ def fetch_toutiao() -> dict[str, Any]:
         parsed = pt.parse_stat_payload(raw)
         wtt = parsed.get("weitoutiao", [])
         art = parsed.get("articles", [])
-        wtt_reads = sum(x.get("read_count", 0) for x in wtt)
-        wtt_imps = sum(x.get("impression_count", 0) for x in wtt)
-        wtt_fav = sum(x.get("collect_count", 0) for x in wtt)
-        art_reads = sum(x.get("read_count", 0) for x in art)
-        art_imps = sum(x.get("impression_count", 0) for x in art)
-        art_fav = sum(x.get("collect_count", 0) for x in art)
-        earnings = round(sum(float(x.get("earnings", 0) or 0) for x in wtt + art), 2)
+        wtt_reads = sum(x.get("read", 0) for x in wtt)
+        wtt_imps = sum(x.get("impression", 0) for x in wtt)
+        wtt_fav = sum(x.get("repin", 0) for x in wtt)
+        art_reads = sum(x.get("read", 0) for x in art)
+        art_imps = sum(x.get("impression", 0) for x in art)
+        art_fav = sum(x.get("repin", 0) for x in art)
+        earnings = round(sum(float(x.get("income_yuan", 0) or 0) for x in wtt + art), 2)
         return {
             "ok": True,
             "fetched_at": raw.get("fetched_at", datetime.now().isoformat()),
@@ -136,7 +139,7 @@ def fetch_xiaohongshu() -> dict[str, Any]:
     with tempfile.TemporaryDirectory(prefix="xhs-collect-") as td:
         raw_path = Path(td) / "xhs_raw.json"
         res = subprocess.run(
-            ["node", str(SCRIPTS_DIR / "xhs_stats_fetcher.js"), "fetch-stats", str(raw_path)],
+            ["node", str(SCRIPTS_DIR / "xhs_stats_fetcher.js"), "stats", str(raw_path)],
             env=_node_env(),
             capture_output=True,
             text=True,
@@ -267,11 +270,11 @@ def build_report(cur: dict[str, Any], prev: dict[str, Any] | None, *, kind: str 
                 f"- 🔴 小红书：《{str(n.get('title',''))[:26]}》阅读 `{v}`｜赞 `{n.get('like_count',0)}` 藏 `{n.get('collect_count',0)}`"
             )
     if tt.get("ok") and tt.get("recent_wtt"):
-        top_tt = sorted(tt["recent_wtt"][:10], key=lambda x: x.get("read_count", 0), reverse=True)[:1]
+        top_tt = sorted(tt["recent_wtt"][:10], key=lambda x: x.get("read", 0), reverse=True)[:1]
         for x in top_tt:
             top_lines.append(
                 f"- 🟠 头条近10条微头条最佳（{x.get('publish_time','')[:16]}）："
-                f"「{str(x.get('summary',''))[:24]}…」阅读 `{x.get('read_count',0)}`｜CTR `{round(x.get('ctr',0)*100,2)}%`"
+                f"「{str(x.get('summary',''))[:24]}…」阅读 `{x.get('read',0)}`｜CTR `{x.get('click_rate_pct',0)}%`"
             )
     if not top_lines:
         top_lines.append("- 暂无可排序作品明细")
