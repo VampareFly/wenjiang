@@ -1,0 +1,302 @@
+{
+  "description": "中国 35-65 岁健康受众 12 个月时令热点 + 体检/节假日刚需反搜词库（国内定题 -> 反搜海外循证 YouTube 视频）",
+  "months": {
+    "1": [
+      {
+        "cn_topic": "深冬晨起血压飙升与心脑血管防线",
+        "cn_reason": "1月寒潮低温，中老年晨峰血压与心脑血管风险搜索高峰",
+        "collection": "50岁+稳糖与餐桌营养",
+        "category": "冬季血压与心血管养护",
+        "yt_query": "morning blood pressure spike cold weather cardiologist doctor"
+      },
+      {
+        "cn_topic": "腊月聚餐喝酒护肝与解酒误区",
+        "cn_reason": "年前应酬、聚餐饮酒增多，护肝与解酒刚需飙升",
+        "collection": "50岁+稳糖与餐桌营养",
+        "category": "肝脏代谢与饮食避坑",
+        "yt_query": "alcohol liver recovery hangover science doctor"
+      },
+      {
+        "cn_topic": "冬天手脚冰凉泡脚的正确温度与禁忌",
+        "cn_reason": "冬季泡脚热搜，糖尿病人与静脉曲张人群易踩烫伤坑",
+        "collection": "睡眠节律与日常自查",
+        "category": "冬季居家自查与微循环",
+        "yt_query": "cold feet poor circulation hot foot bath neuropathy doctor"
+      },
+      {
+        "cn_topic": "天冷起床腰背膝盖僵硬的5分钟热身",
+        "cn_reason": "低温关节滑液变黏，中老年晨僵搜索量高",
+        "collection": "5分钟居家护关节",
+        "category": "膝肩腰背痛与动作康复",
+        "yt_query": "morning joint stiffness knee lower back cold weather physical therapy"
+      }
+    ],
+    "2": [
+      {
+        "cn_topic": "春节大鱼大肉后快速稳糖消腹胀",
+        "cn_reason": "春节高油高糖饮食后，控糖消食与体重回落需求爆发",
+        "collection": "50岁+稳糖与餐桌营养",
+        "category": "控糖稳态与肠道消化",
+        "yt_query": "after heavy meal blood sugar spike bloating walk science"
+      },
+      {
+        "cn_topic": "节后作息紊乱、晚上睡不着白天犯困",
+        "cn_reason": "春节熬夜守岁后，节后复工倒时差与睡眠纠偏刚需",
+        "collection": "睡眠节律与日常自查",
+        "category": "神经科学与睡眠精力",
+        "yt_query": "reset circadian rhythm fix sleep schedule after holiday science"
+      },
+      {
+        "cn_topic": "过年久坐打牌/看电视后的颈腰自救",
+        "cn_reason": "假期长时间久坐低头，颈肩僵硬与腰痛集中爆发",
+        "collection": "5分钟居家护关节",
+        "category": "膝肩腰背痛与动作康复",
+        "yt_query": "sitting too long stiff neck lower back quick relief physical therapy"
+      }
+    ],
+    "3": [
+      {
+        "cn_topic": "春困犯困不只是没睡够，排查餐后血糖与缺铁",
+        "cn_reason": "3月换季春困高发，上班族与中老年午后犯困热搜",
+        "collection": "睡眠节律与日常自查",
+        "category": "精力恢复与代谢自查",
+        "yt_query": "always tired afternoon fatigue blood sugar iron deficiency doctor"
+      },
+      {
+        "cn_topic": "春季花粉过敏鼻塞与洗鼻正确手法",
+        "cn_reason": "3-4月北方杨柳絮与花粉季，过敏性鼻炎搜索高峰",
+        "collection": "睡眠节律与日常自查",
+        "category": "换季呼吸与日常自查",
+        "yt_query": "seasonal allergies nasal congestion saline rinse ENT doctor"
+      },
+      {
+        "cn_topic": "开春恢复快走跑步防伤膝盖指南",
+        "cn_reason": "气温回暖户外运动激增，久未运动易伤膝盖与足底",
+        "collection": "5分钟居家护关节",
+        "category": "膝肩腰背痛与动作康复",
+        "yt_query": "return to walking running knee pain prevention physical therapy"
+      }
+    ],
+    "4": [
+      {
+        "cn_topic": "春季体检季：甲状腺结节与肺结节怎么看报告",
+        "cn_reason": "单位春季集中体检，结节焦虑搜索量居高不下",
+        "collection": "睡眠节律与日常自查",
+        "category": "体检报告与日常自查",
+        "yt_query": "thyroid nodule lung nodule benign vs malignant doctor explained"
+      },
+      {
+        "cn_topic": "换季掉发增多，分清正常休止期与营养缺口",
+        "cn_reason": "春季换季脱发与发缝变宽高频焦虑",
+        "collection": "睡眠节律与日常自查",
+        "category": "脱发养护与日常自查",
+        "yt_query": "seasonal hair shedding telogen effluvium iron ferritin dermatologist"
+      },
+      {
+        "cn_topic": "减肚腩别盲目节食，春夏餐桌蛋白与纤维替换",
+        "cn_reason": "脱掉厚衣服前减腰围需求升温",
+        "collection": "50岁+稳糖与餐桌营养",
+        "category": "肝脏代谢与内脏脂肪",
+        "yt_query": "lose visceral belly fat without starving protein fiber science"
+      }
+    ],
+    "5": [
+      {
+        "cn_topic": "初夏出汗多，电解质与喝水节奏怎么补",
+        "cn_reason": "气温升高，盲目猛喝纯水易乏力抽筋",
+        "collection": "50岁+稳糖与餐桌营养",
+        "category": "水分电解质与代谢稳态",
+        "yt_query": "hydration electrolytes sodium potassium sweating science doctor"
+      },
+      {
+        "cn_topic": "天热晚睡早醒，如何守住深睡眠",
+        "cn_reason": "日照变长、早醒增多，睡眠时长被压缩",
+        "collection": "睡眠节律与日常自查",
+        "category": "神经科学与睡眠精力",
+        "yt_query": "waking up too early summer light deep sleep circadian science"
+      },
+      {
+        "cn_topic": "高尿酸人群吃烧烤喝啤酒的真实边界",
+        "cn_reason": "春夏夜宵烧烤季，痛风与尿酸飙升热搜",
+        "collection": "50岁+稳糖与餐桌营养",
+        "category": "尿酸代谢与餐桌避坑",
+        "yt_query": "uric acid gout diet fructose alcohol science doctor"
+      }
+    ],
+    "6": [
+      {
+        "cn_topic": "吹空调肩膀脖子僵硬、偏头痛的居家放松",
+        "cn_reason": "6月全面开空调，冷风直吹引发肩颈与头紧痛",
+        "collection": "5分钟居家护关节",
+        "category": "膝肩腰背痛与动作康复",
+        "yt_query": "stiff neck shoulder tension headache quick relief physical therapy"
+      },
+      {
+        "cn_topic": "夏天冰饮水果吃多伤胃反酸与升糖陷阱",
+        "cn_reason": "西瓜、荔枝、冷饮集中上市，餐后血糖与反酸高发",
+        "collection": "50岁+稳糖与餐桌营养",
+        "category": "控糖稳态与肠道消化",
+        "yt_query": "summer fruit blood sugar spike acid reflux gut doctor"
+      },
+      {
+        "cn_topic": "夏季出汗少尿诱发肾结石，每天喝水防线",
+        "cn_reason": "夏季是泌尿系结石绝对高发季",
+        "collection": "中老年排尿与盆底自查",
+        "category": "男性泌尿与盆底健康",
+        "yt_query": "kidney stones summer dehydration prevention urologist"
+      }
+    ],
+    "7": [
+      {
+        "cn_topic": "三伏天高血压别乱停药，夏季血压波动真相",
+        "cn_reason": "盛夏血管扩张，很多中老年误以为血压好了擅自停药",
+        "collection": "50岁+稳糖与餐桌营养",
+        "category": "血压与心血管养护",
+        "yt_query": "blood pressure drops in summer heat medication cardiologist"
+      },
+      {
+        "cn_topic": "夏天没胃口只吃凉面/粥，警惕肌少症与血糖过山车",
+        "cn_reason": "酷暑纯碳水饮食导致中老年掉肌肉与餐后犯困",
+        "collection": "50岁+稳糖与餐桌营养",
+        "category": "控糖稳态与餐桌营养",
+        "yt_query": "low protein carb only meal muscle loss blood sugar over 50"
+      },
+      {
+        "cn_topic": "炎热夜晚翻来覆去睡不着，降温助眠的科学细节",
+        "cn_reason": "高温失眠搜索峰值",
+        "collection": "睡眠节律与日常自查",
+        "category": "神经科学与睡眠精力",
+        "yt_query": "cant sleep in hot weather core body temperature sleep science"
+      }
+    ],
+    "8": [
+      {
+        "cn_topic": "立秋后防干燥咳嗽与咽喉异物感",
+        "cn_reason": "夏秋交替干燥，慢性咽炎与干咳增多",
+        "collection": "睡眠节律与日常自查",
+        "category": "换季呼吸与日常自查",
+        "yt_query": "dry cough throat clearing reflux post nasal drip ENT doctor"
+      },
+      {
+        "cn_topic": "高温运动后抽筋乏力，补钾补镁别只吃香蕉",
+        "cn_reason": "夏末闷热，夜间小腿抽筋与运动电解质流失高发",
+        "collection": "5分钟居家护关节",
+        "category": "膝肩腰背痛与动作康复",
+        "yt_query": "leg cramps magnesium potassium electrolytes exercise doctor"
+      },
+      {
+        "cn_topic": "少吃油却查出高血脂，看懂甘油三酯与精制主食",
+        "cn_reason": "夏末体检季血脂异常高频困惑",
+        "collection": "50岁+稳糖与餐桌营养",
+        "category": "血脂代谢与餐桌避坑",
+        "yt_query": "high triglycerides without eating fat refined carbs cardiologist"
+      }
+    ],
+    "9": [
+      {
+        "cn_topic": "换季昼夜温差大，晨起鼻塞与血压波动排查",
+        "cn_reason": "9月降温转凉，早晚温差诱发血压与呼吸道不适",
+        "collection": "50岁+稳糖与餐桌营养",
+        "category": "换季血压与心血管养护",
+        "yt_query": "blood pressure changes autumn cold weather cardiologist"
+      },
+      {
+        "cn_topic": "贴秋膘别贴出脂肪肝，中老年秋季吃肉选对部位",
+        "cn_reason": "中秋前后贴秋膘、吃月饼导致血脂与脂肪肝飙升",
+        "collection": "50岁+稳糖与餐桌营养",
+        "category": "肝脏代谢与内脏脂肪",
+        "yt_query": "fatty liver protein vs saturated fat diet doctor evidence"
+      },
+      {
+        "cn_topic": "秋季干燥眼干眼痒，盯屏护眼与热敷节奏",
+        "cn_reason": "秋燥干眼症搜索上升",
+        "collection": "睡眠节律与日常自查",
+        "category": "护眼与日常自查",
+        "yt_query": "dry eyes screen time warm compress blinking optometrist"
+      }
+    ],
+    "10": [
+      {
+        "cn_topic": "长假出游暴走后脚后跟痛、膝盖发酸怎么恢复",
+        "cn_reason": "国庆旅游日行两万步后足底筋膜炎与膝痛集中爆发",
+        "collection": "5分钟居家护关节",
+        "category": "膝肩腰背痛与动作康复",
+        "yt_query": "plantar fasciitis heel pain knee soreness after walking recovery physical therapy"
+      },
+      {
+        "cn_topic": "天凉夜尿变多，分清受凉、喝水晚还是前列腺信号",
+        "cn_reason": "10月气温明显下降，出汗少、中老年夜尿增多",
+        "collection": "中老年排尿与盆底自查",
+        "category": "男性泌尿与盆底健康",
+        "yt_query": "frequent urination at night nocturia prostate cold weather urologist"
+      },
+      {
+        "cn_topic": "深秋脱发加重与维生素D不足的关联",
+        "cn_reason": "日照缩短，脱发与情绪低落、精力差搜索攀升",
+        "collection": "睡眠节律与日常自查",
+        "category": "脱发养护与营养自查",
+        "yt_query": "vitamin D deficiency fatigue hair loss winter science doctor"
+      }
+    ],
+    "11": [
+      {
+        "cn_topic": "年底体检高峰：脂肪肝、胆固醇、糖化血红蛋白怎么看",
+        "cn_reason": "11-12月全国单位体检报告集中出炉，指标解读刚需爆发",
+        "collection": "50岁+稳糖与餐桌营养",
+        "category": "体检报告与代谢稳糖",
+        "yt_query": "HbA1c cholesterol ApoB liver enzymes blood test explained doctor"
+      },
+      {
+        "cn_topic": "天冷不想出门，客厅5分钟护关节抗阻与稳糖动作",
+        "cn_reason": "入冬户外活动减少，居家微运动需求猛增",
+        "collection": "5分钟居家护关节",
+        "category": "40岁+力量训练与关节防伤",
+        "yt_query": "5 minute home strength mobility routine over 50 physical therapy"
+      },
+      {
+        "cn_topic": "换季久咳不愈有痰，拍背排痰与就医红线",
+        "cn_reason": "秋冬季呼吸道感染高发，久咳与化痰热搜",
+        "collection": "睡眠节律与日常自查",
+        "category": "冬季呼吸与日常自查",
+        "yt_query": "lingering cough phlegm mucus clearance when to see doctor"
+      }
+    ],
+    "12": [
+      {
+        "cn_topic": "年底体检单：脂肪肝、转氨酶与低密度脂蛋白怎么看懂",
+        "cn_reason": "12月年底体检报告集中出炉，血脂/脂肪肝/糖化指标国内热搜峰值",
+        "collection": "50岁+稳糖与餐桌营养",
+        "category": "体检报告与代谢稳糖",
+        "yt_query": "fatty liver ALT LDL cholesterol blood test explained doctor"
+      },
+      {
+        "cn_topic": "深冬晨起血压飙升与护血管的3个起床细节",
+        "cn_reason": "12月寒潮降温，中老年晨起头晕、血压波动极高发",
+        "collection": "50岁+稳糖与餐桌营养",
+        "category": "冬季血压与心血管养护",
+        "yt_query": "morning blood pressure surge winter heart attack prevention cardiologist"
+      },
+      {
+        "cn_topic": "冬天久咳有痰、咽喉发紧，怎么排痰不乱喝止咳药",
+        "cn_reason": "12月冬季流感/支原体/冷空气刺激，咳嗽排痰国内高频刚需",
+        "collection": "睡眠节律与日常自查",
+        "category": "冬季呼吸与日常自查",
+        "yt_query": "productive cough phlegm mucus clearance home remedies doctor"
+      },
+      {
+        "cn_topic": "天冷起床腰背膝盖僵硬，被窝和床边5分钟温和唤醒",
+        "cn_reason": "冬季关节晨僵、老寒腿搜索量明显走高",
+        "collection": "5分钟居家护关节",
+        "category": "膝肩腰背痛与动作康复",
+        "yt_query": "morning knee back stiffness cold weather gentle stretches physical therapy"
+      },
+      {
+        "cn_topic": "冬季夜尿变多起夜冻醒，睡前饮水与盆底前列腺自查",
+        "cn_reason": "冬夜起夜最折磨中老年，且易诱发夜间受凉和血压波动",
+        "collection": "中老年排尿与盆底自查",
+        "category": "男性泌尿与盆底健康",
+        "yt_query": "stop waking up to pee at night nocturia prostate tips urologist"
+      }
+    ]
+  }
+}

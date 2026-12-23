@@ -22,9 +22,114 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 
 import fetch_youtube
 import link_registry
+import radar
 
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "config" / "sources.json"
+DEFAULT_CN_TOPICS_PATH = PROJECT_ROOT / "config" / "cn_seasonal_topics.json"
 DEFAULT_OUTPUT_MD = PROJECT_ROOT / "candidates.md"
+
+CORE_TRACK_KEYWORDS = (
+    "膝", "关节", "腰", "肩", "颈", "腿", "力", "肌", "跑", "走", "盆底", "排尿", "泌尿", "前列腺",
+    "血糖", "控糖", "稳糖", "脂肪肝", "内脏脂肪", "胆固醇", "血脂", "血压",
+)
+
+
+def load_cn_seasonal_topics(
+    month: int | None = None,
+    config_path: Path = DEFAULT_CN_TOPICS_PATH,
+) -> list[dict[str, str]]:
+    """Load domestic seasonal & physical-exam hot topics for the given month."""
+    if not config_path.exists():
+        return []
+    try:
+        data = json.loads(config_path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    m = month or datetime.now().month
+    months_map = data.get("months") or {}
+    return list(months_map.get(str(m), []))
+
+
+def classify_radar_bucket(item: dict[str, Any]) -> str:
+    if item.get("radar_bucket") == "cn_hot":
+        return "cn_hot"
+    cat = str(item.get("category") or "")
+    title = str(item.get("title") or "")
+    if any(k in cat for k in CORE_TRACK_KEYWORDS) or any(
+        k in title.lower()
+        for k in ("knee", "back pain", "shoulder", "pelvic", "kegel", "prostate", "nocturia", "blood sugar", "glucose", "fatty liver", "muscle", "strength")
+    ):
+        return "core"
+    return "evergreen"
+
+
+def select_balanced_candidates(
+    candidates: list[dict[str, Any]],
+    limit: int,
+    rows: list[dict[str, str]],
+) -> list[dict[str, Any]]:
+    """Select a balanced 3-tier mix: ~50% domestic hot reverse-search, ~33% core proven track, ~17% evergreen diversity."""
+    scored: list[dict[str, Any]] = []
+    for item in candidates:
+        enriched = dict(item)
+        if "base_score" not in enriched:
+            enriched["radar_score"] = score_candidate(enriched, rows)
+        enriched["radar_bucket"] = classify_radar_bucket(enriched)
+        scored.append(enriched)
+
+    scored.sort(
+        key=lambda x: (float(x.get("radar_score") or 0.0), int(x.get("views") or 0)),
+        reverse=True,
+    )
+
+    cn_quota = max(1, round(limit * 0.5)) if any(x["radar_bucket"] == "cn_hot" for x in scored) else 0
+    ev_quota = 1 if limit >= 4 and any(x["radar_bucket"] == "evergreen" for x in scored) else 0
+    core_quota = max(0, limit - cn_quota - ev_quota)
+
+    selected: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    seen_channels: set[str] = set()
+    seen_cn_topics: set[str] = set()
+
+    def pick_from(bucket: str, quota: int) -> None:
+        picked = 0
+        for strict_ch in (True, False):
+            if picked >= quota:
+                break
+            for it in scored:
+                if picked >= quota or len(selected) >= limit:
+                    break
+                vid = str(it.get("video_id") or it.get("url") or "")
+                if vid in seen_ids or it["radar_bucket"] != bucket:
+                    continue
+                ch = str(it.get("channel_name") or "")
+                cn_t = str(it.get("cn_hot_topic") or "")
+                if bucket == "cn_hot" and cn_t and cn_t in seen_cn_topics:
+                    continue
+                if strict_ch and ch and ch in seen_channels:
+                    continue
+                selected.append(it)
+                seen_ids.add(vid)
+                if ch:
+                    seen_channels.add(ch)
+                if cn_t:
+                    seen_cn_topics.add(cn_t)
+                picked += 1
+
+    pick_from("cn_hot", cn_quota)
+    pick_from("core", core_quota)
+    pick_from("evergreen", ev_quota)
+
+    # Fill any remaining slots by highest overall score
+    for it in scored:
+        if len(selected) >= limit:
+            break
+        vid = str(it.get("video_id") or it.get("url") or "")
+        if vid not in seen_ids:
+            selected.append(it)
+            seen_ids.add(vid)
+
+    return selected
 
 # Match the actual video title to the account's Chinese work summaries.
 # Channel categories are deliberately broad and cannot establish a topic match.
@@ -427,7 +532,8 @@ def select_ranked_candidates(
     scored: list[dict[str, Any]] = []
     for item in candidates:
         enriched = dict(item)
-        enriched["radar_score"] = score_candidate(enriched, rows)
+        if "base_score" not in enriched:
+            enriched["radar_score"] = score_candidate(enriched, rows)
         scored.append(enriched)
 
     scored.sort(
@@ -505,8 +611,8 @@ def generate_markdown_report(
         category = item.get("category", "健康生活")
         pub = item.get("published_at", "近期")
         views = item.get("views")
-        views_str = f"{views:,} 次播放" if isinstance(views, int) else "热门高赞"
-        duration_str = fetch_youtube.format_duration(item.get("duration")) if item.get("duration") else "标准长视频"
+        views_str = f"{views:,} 次播放" if isinstance(views, int) else "播放量未知"
+        duration_str = fetch_youtube.format_duration(item.get("duration")) if item.get("duration") else "时长未知"
         score = item.get("radar_score")
         score_str = f" | ⭐ 综合评分：`{score:.1f}`" if isinstance(score, (int, float)) else ""
 
@@ -516,8 +622,24 @@ def generate_markdown_report(
         format_type = rec.get("format_type", "")
         suggested_title = rec.get("suggested_title", "")
 
-        lines.append(f"### 🌟 选题 [{index:02d}]：{title}")
+        bucket = item.get("radar_bucket", "")
+        bucket_badge = {
+            "cn_hot": "🔥 国内热点反搜",
+            "core": "🎯 账号主力赛道",
+            "evergreen": "🌱 海外常青新题材",
+        }.get(bucket, "🌟 精选推荐")
+        lines.append(f"### {bucket_badge} [{index:02d}]：{title}")
+        if item.get("cn_hot_topic"):
+            cn_col = item.get("target_collection") or "待定"
+            lines.append(
+                f"- **🔥 对应国内当下热点**：`{item['cn_hot_topic']}`（{item.get('cn_hot_reason', '当月高需求')}）｜📂 建议合集：`{cn_col}`"
+            )
         lines.append(f"- **本号同题参考**：{item.get('account_evidence', '未提供本号快照。')}")
+        if "base_score" in item:
+            lines.append(f"- 评分拆分　基础 {item['base_score']}　历史 {item['history_score']:+}　外部线索不计分")
+            for note in item.get("domestic_notes", []):
+                lines.append(f"- {note}")
+            lines.append(f"- 百度联想 {item['demand_date']}（仅选题，须核字幕）　"+ " · ".join(item["queries"] or ["暂无匹配"]))
         lines.append(f"- **🏷️ 领域分类**: `{category}` | **👤 出处**: `{channel}`{score_str}")
         lines.append(f"- **📊 视频数据**: 📅 {pub} | 👁️ {views_str} | ⏱️ {duration_str}")
         lines.append(f"- **🔗 原始链接**: [{url}]({url})")
@@ -537,6 +659,9 @@ def generate_markdown_report(
     lines.append("```")
     lines.append("")
 
+    if output_path != DEFAULT_OUTPUT_MD:
+        import shlex
+        lines = [line.replace("--ingest-all", "--ingest-all --output " + shlex.quote(str(output_path))) for line in lines]
     output_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -560,8 +685,19 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument(
         "--limit",
         type=int,
-        default=5,
-        help="Number of recommended candidate videos to output (default: 5, range: 3-10).",
+        default=6,
+        help="Number of recommended candidate videos to output (default: 6, range: 3-10).",
+    )
+    parser.add_argument(
+        "--no-cn-trends",
+        action="store_true",
+        help="Disable domestic seasonal hot-topic reverse search on YouTube.",
+    )
+    parser.add_argument(
+        "--month",
+        type=int,
+        default=None,
+        help="Override current month (1-12) for domestic seasonal hot-topic lookup.",
     )
     parser.add_argument(
         "--days",
@@ -582,6 +718,10 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         action="store_true",
         help="Output raw candidates as JSON to stdout.",
     )
+    parser.add_argument("--replay", type=Path, help="离线回放本地候选池，禁用联网刷新及推送")
+    parser.add_argument("--linked", action="store_true", help="使用本地三平台历史和近期需求快照")
+    parser.add_argument("--refresh-signals", action="store_true", help="联动并联网刷新百度、Telegram 和封面")
+    parser.add_argument("--push-feishu", action="store_true", help="明确发送联动选题卡片")
     return parser.parse_args(argv)
 
 
@@ -608,6 +748,8 @@ def ingest_all_from_candidates(output_path: Path) -> int:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv or sys.argv[1:])
 
+    if args.replay and (args.ingest or args.ingest_all or args.refresh_signals or args.push_feishu):
+        raise ValueError("回放不可与建档、联网刷新或外发组合")
     if args.ingest:
         return fetch_youtube.main([args.ingest])
 
@@ -625,11 +767,44 @@ def main(argv: list[str] | None = None) -> int:
     min_views = int(filters.get("min_views", 0))
     exclude_shorts = bool(filters.get("exclude_shorts", True))
     recommend_limit = max(3, min(args.limit, 10))
-    ytdlp_cmd = fetch_youtube.get_ytdlp_command()
+    ytdlp_cmd = None if args.replay else fetch_youtube.get_ytdlp_command()
 
-    print("==> 正在扫描数据驱动健康科普雷达 (运动康复/泌尿盆底/代谢抗衰频道 + 高转关键词)...")
+    print("==> 正在扫描数据驱动健康科普雷达 (运动康复/泌尿盆底/代谢抗衰频道 + 高转关键词)...", file=sys.stderr)
     all_candidates: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
+
+    if args.replay:
+        args.linked = True
+        channels = []
+        for row in json.loads(args.replay.read_text()):
+            vid = row["video_id"]
+            if vid in seen_ids or not re.fullmatch(r"[a-zA-Z0-9_-]{11}", vid):
+                continue
+            seen_ids.add(vid)
+            row["url"] = "https://youtu.be/" + vid
+            for key in ("base_score","history_score","demand_score","account_evidence","radar_score","relative","delta"):
+                row.pop(key,None)
+            all_candidates.append(row)
+
+    # 0. Domestic seasonal & physical-exam hot topics -> reverse-search evidence-based YouTube videos
+    cn_topics = [] if (args.replay or args.no_cn_trends or not ytdlp_cmd) else load_cn_seasonal_topics(args.month)
+    if cn_topics and ytdlp_cmd:
+        print(f"==> 正在按国内 {args.month or datetime.now().month} 月热点/时令词反搜 YouTube 循证视频 ({len(cn_topics)} 个热点)...", file=sys.stderr)
+        for ct in cn_topics:
+            q = str(ct.get("yt_query", "")).strip()
+            cat = str(ct.get("category", "国内热点科普"))
+            if not q:
+                continue
+            vids = fetch_keyword_videos_ytdlp(q, cat, 3, ytdlp_cmd)
+            for v in vids:
+                vid = str(v["video_id"])
+                if vid not in seen_ids:
+                    v["radar_bucket"] = "cn_hot"
+                    v["cn_hot_topic"] = str(ct.get("cn_topic", ""))
+                    v["cn_hot_reason"] = str(ct.get("cn_reason", ""))
+                    v["target_collection"] = str(ct.get("collection", ""))
+                    seen_ids.add(vid)
+                    all_candidates.append(v)
 
     # 1. Scan Channels via RSS
     for ch in channels:
@@ -679,11 +854,26 @@ def main(argv: list[str] | None = None) -> int:
             continue
         fresh_candidates.append(item)
 
-    # 5. Rank by account performance + YouTube views with channel/category diversity
+    # 5. Rank by account performance + YouTube views with 3-tier domestic/core/evergreen balance
     _, stat_rows = load_latest_toutiao_rows(PROJECT_ROOT)
-    selected_candidates = select_ranked_candidates(fresh_candidates, recommend_limit, stat_rows)
+    linked = args.linked or args.refresh_signals or args.push_feishu
+    use_balanced = (not args.no_cn_trends) and any(c.get("radar_bucket") == "cn_hot" for c in fresh_candidates)
+    selector = select_balanced_candidates if use_balanced else select_ranked_candidates
+    baseline = selector(fresh_candidates, recommend_limit, stat_rows)
+    selected_candidates = baseline
+    if linked:
+        if args.refresh_signals:
+            try:
+                subprocess.run(["node", PROJECT_ROOT/"intelligence/collect.mjs"], check=True,
+                               timeout=300, stdout=sys.stderr)
+            except (OSError, subprocess.SubprocessError):
+                print("需求刷新失败，仅使用七天内有效缓存。", file=sys.stderr)
+        works = radar.load_history()
+        snapshot = radar.signals()
+        radar.enrich(fresh_candidates, works, snapshot, lambda item: score_candidate(item, []))
+        selected_candidates = selector(fresh_candidates, recommend_limit, [])
 
-    if not selected_candidates:
+    if not selected_candidates and not linked:
         evergreen_samples: list[dict[str, Any]] = [
             {
                 "source_type": "curated",
@@ -746,15 +936,25 @@ def main(argv: list[str] | None = None) -> int:
             c for c in evergreen_samples if c["video_id"] not in processed_ids
         ][:recommend_limit]
 
-    print(f"✓ 智能推荐已就绪！本次为您精选 {len(selected_candidates)} 篇数据驱动高潜选题。")
+    print(f"✓ 智能推荐已就绪！本次为您精选 {len(selected_candidates)} 篇数据驱动高潜选题。", file=sys.stderr)
 
-    add_account_evidence(selected_candidates, PROJECT_ROOT)
+    if linked:
+        run = radar.save(fresh_candidates, selected_candidates, baseline, works, snapshot,
+                         args.refresh_signals, args.push_feishu, replay=bool(args.replay))
+        print(f"联动复盘 {run / 'index.html'}", file=sys.stderr)
+        if not selected_candidates:
+            print("没有新候选，保留已有看板。", file=sys.stderr)
+            return 1
+        if args.output == DEFAULT_OUTPUT_MD:
+            args.output = run / "candidates.md"
+    else:
+        add_account_evidence(selected_candidates, PROJECT_ROOT)
     if args.json:
         print(json.dumps(selected_candidates, ensure_ascii=False, indent=2))
         return 0
 
     generate_markdown_report(selected_candidates, args.output)
-    print(f"✓ 已为您生成数据驱动选题雷达看板: {args.output.relative_to(PROJECT_ROOT)}")
+    print(f"✓ 已为您生成数据驱动选题雷达看板: {args.output}")
     return 0
 
 
